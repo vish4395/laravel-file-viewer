@@ -160,7 +160,8 @@ return [
 | ODF Pres.  | `.odp`                                       | WebODF (self-hosted)    |
 | CSV        | `.csv`                                       | Inline table            |
 | Text       | `.txt`, `.log`, `.md`, `.json`               | Syntax-highlighted text |
-| Archives   | `.zip`, `.rar`, `.tar`, `.gz`                | Details panel           |
+| ZIP        | `.zip`                                       | File tree (JSZip)       |
+| Archives   | `.rar`, `.tar`, `.gz`                        | Details panel           |
 | Other      | Any unsupported type                         | Office Online or Google Docs Viewer (if enabled) |
 
 ---

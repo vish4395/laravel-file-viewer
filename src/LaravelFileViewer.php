@@ -57,13 +57,14 @@ class LaravelFileViewer
                         return view('laravel-file-viewer::previewFileOdf', $viewdata);
                     case 'zip':
                     case 'x-zip-compressed':
+                        // The archive viewer reads entries with JSZip, which only understands ZIP.
                         return view('laravel-file-viewer::previewFileArchive', $viewdata);
                     case 'x-rar-compressed':
                     case 'vnd.rar':
                     case 'x-tar':
                     case 'gzip':
                     case 'x-gzip':
-                        return view('laravel-file-viewer::previewFileArchive', $viewdata);
+                        return view('laravel-file-viewer::previewFileDetails', $viewdata);
                     case 'json':
                     case 'javascript':
                         return view('laravel-file-viewer::previewFileText', $viewdata);
