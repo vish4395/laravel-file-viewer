@@ -152,4 +152,14 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString('id="fv-json-pane"', $this->render('data.json', '{"a":1}'));
         $this->assertStringNotContainsString('id="fv-json-pane"', $this->render('notes.txt', 'hello'));
     }
+
+    public function test_spreadsheets_render_in_an_isolated_sandbox(): void
+    {
+        $html = $this->render('book.xlsx', $this->zipBytes(['xl/workbook.xml' => '<workbook/>']));
+
+        // Luckysheet inserts cell text as HTML: it must run in an opaque-origin sandbox.
+        $this->assertStringContainsString('sandbox="allow-scripts"', $html);
+        $this->assertStringNotContainsString('allow-same-origin', $html);
+        $this->assertStringNotContainsString('<script src="http://localhost/vendor/laravel-file-viewer/luckysheet/luckysheet.umd.js"', $html);
+    }
 }

@@ -37,6 +37,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | U-09 | DOCX/ODF/Office/Google | Shell, states, theme-aware frames, Office font fallbacks | Verified | Browser (calibre demo.docx, POI sample.docx, ODT/ODS/ODP) |
 | U-10 | Demo | Product-style home page, host-app embed page | Verified | Browser screenshots at 1440×900 |
 | U-13 | JSON | Tree/Code modes, lazy nodes, expand/collapse all, search, invalid-JSON message | Verified | `ViewerUiTest`; browser (nested API sample, HTML-looking values stay text, broken.json) |
+| F-08 | XLSX isolation | Luckysheet in an opaque-origin sandbox (srcdoc, allow-scripts only), data via postMessage, memory storage shim, icon fonts as data: URLs | Verified | `ViewerUiTest`; browser (POI workbook renders; attack workbook payloads inert, cannot reach the page) |
 | U-15 | DOCX | Zoom, find with highlights, sanitized rendering (altChunk off, DOMPurify) | Verified | `ApiTest`; browser (calibre demo, attack DOCX with javascript: link and HTML altChunk neutralised) |
 | U-14 | Video/audio | Speed, picture-in-picture, unsupported-codec page | Verified | Browser (MP4, WAV, AVI) |
 | F-07 | Archive limits | `archive.max_size`, `archive.max_entries` | Verified | `ViewerUiTest`; browser |
