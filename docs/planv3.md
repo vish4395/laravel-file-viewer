@@ -16,9 +16,15 @@ Already implemented and tested on `develop/v3` (Phase 1, secure foundation):
 - Optional authorization gate `($user, $disk, $path)`, re-checked on every preview and stream request.
 - `Security\PathGuard` (traversal, null bytes, hidden segments, denied extensions) and a CSP sandbox on every streamed type except an allowlist of passive ones.
 - v2 `show()` kept; fluent `LaravelFileViewer::disk()->file()` (Responsable); `<x-laravel-file-viewer::viewer>` component; `file-viewer:install` and `file-viewer:formats` commands.
-- PHPUnit + Testbench suite (77 tests), CI matrix PHP 8.2–8.5 × Laravel 11–13 with prefer-lowest jobs, Pint, Testbench workbench demo.
+- PHPUnit + Testbench suite, CI matrix PHP 8.2–8.5 × Laravel 11–13 with prefer-lowest jobs, Pint, Testbench workbench demo.
 
-Next: Phase 2 (modern frontend) and Phase 3 (core renderer quality). See section 41 for status per phase.
+Also implemented (Phase 2 and part of Phase 3):
+
+- Shared viewer shell (`resources/assets/file-viewer/`): light/dark/system themes, accent colour, header and floating toolbars, loading and error states, keyboard shortcuts, responsive down to phone width.
+- Rebuilt image, PDF (thumbnails, search, zoom, password prompt, `isEvalSupported: false`), PPTX (presenter around patched PPTXjs), CSV, code and archive viewers; DOCX/ODF frames on the shared shell.
+- 86 tests; verified in Chromium on 31 real-world sample files.
+
+Next: the remaining Tier A items listed under "Next" in `docs/IMPLEMENTATION_STATUS.md`. See section 41 for status per phase.
 
 ### 0.2 Locked decisions
 
