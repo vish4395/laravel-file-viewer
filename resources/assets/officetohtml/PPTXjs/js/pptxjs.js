@@ -6840,6 +6840,9 @@
                                 var rx = X(a["wR"]), ry = Y(a["hR"]);
                                 var st = fvNum(a["stAng"]) / 60000 * Math.PI / 180;
                                 var sw = fvNum(a["swAng"]) / 60000 * Math.PI / 180;
+                                // Anything beyond one full turn draws the same; clamping also bounds the loop below.
+                                if (!isFinite(sw) || !isFinite(st)) return;
+                                sw = Math.max(-2 * Math.PI, Math.min(2 * Math.PI, sw));
                                 if (!rx || !ry || !sw) return;
                                 var cx = curX - rx * Math.cos(st), cy = curY - ry * Math.sin(st);
                                 // Split sweeps of a full turn or more so SVG can draw them.
