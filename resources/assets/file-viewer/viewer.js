@@ -218,6 +218,22 @@
         item.textContent = text;
     }
 
+    /**
+     * Scroll `container` so `target` is visible, without scrolling any ancestor (unlike
+     * scrollIntoView, which also moves overflow:hidden stages and can hide toolbars).
+     * block: 'nearest' (default), 'center' or 'start'.
+     */
+    function scrollWithin(container, target, block, smooth) {
+        if (!container || !target) return;
+        var c = container.getBoundingClientRect(), r = target.getBoundingClientRect();
+        var top = r.top - c.top + container.scrollTop, next = container.scrollTop;
+        if (block === 'center') next = top - (container.clientHeight - r.height) / 2;
+        else if (block === 'start') next = top - 12;
+        else if (r.top < c.top) next = top - 8;
+        else if (r.bottom > c.bottom) next = top + r.height - container.clientHeight + 8;
+        container.scrollTo({ top: Math.max(0, next), behavior: smooth ? 'smooth' : 'auto' });
+    }
+
     function init() {
         setTheme(root.getAttribute('data-fv-theme') || 'system', false);
 
@@ -263,7 +279,8 @@
         setTheme: setTheme,
         toggleFullscreen: toggleFullscreen,
         isFullscreen: function () { return !!fullscreenElement(); },
-        fullscreenSupported: fullscreenSupported
+        fullscreenSupported: fullscreenSupported,
+        scrollWithin: scrollWithin
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

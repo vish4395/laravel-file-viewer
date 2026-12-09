@@ -27,6 +27,7 @@ $initialCss = $defaultTheme === 'auto'
     : $defaultTheme;
 $codeExtension = $extension ?? strtolower(pathinfo((string) parse_url($fileUrl, PHP_URL_PATH), PATHINFO_EXTENSION));
 $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
+$isJson = $codeExtension === 'json';
 ?>
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
@@ -54,6 +55,45 @@ $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
     .fv-code-scroll.is-auto pre[class*="language-"] { background: var(--fv-surface) !important; }
     .fv-code-scroll.is-wrapped pre[class*="language-"] { padding-left: 20px !important; }
     @media (max-width: 640px) { .fv-code-info, .fv-code-theme-label { display: none; } }
+@if ($isJson)
+    /* JSON: tree / code modes */
+    .fv-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--fv-surface-2); margin-right: 6px; }
+    .fv-seg button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--fv-muted); font: 500 12.5px var(--fv-font); cursor: pointer; }
+    .fv-seg button:hover { color: var(--fv-text); }
+    .fv-seg button[aria-checked="true"] { background: var(--fv-surface); color: var(--fv-text); box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+    .fv-seg button:focus-visible, .fv-json-row:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: 1px; }
+    #fv-code-stage.json-tree .fv-code-scroll { display: none; }
+    #fv-code-stage.json-code .fv-json-pane { display: none; }
+    #fv-code-stage.json-tree #wrap-btn, #fv-code-stage.json-tree #format-btn { display: none; }
+    .fv-json-pane { position: absolute; inset: 44px 0 0 0; display: flex; flex-direction: column; background: var(--fv-surface); }
+    .fv-json-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--fv-border); flex-wrap: wrap; }
+    .fv-json-bar .fv-btn { height: 30px; font-size: 12.5px; }
+    .fv-json-search { position: relative; }
+    .fv-json-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--fv-muted); }
+    .fv-json-search input { width: 240px; height: 30px; padding: 0 10px 0 30px; border-radius: 8px; border: 1px solid var(--fv-border); background: var(--fv-surface-2); color: var(--fv-text); font: 13px var(--fv-font); }
+    .fv-json-search input:focus { outline: 2px solid var(--fv-accent); outline-offset: 1px; }
+    .fv-json-count { font-size: 12px; color: var(--fv-muted); font-variant-numeric: tabular-nums; }
+    .fv-json-tree { flex: 1; overflow: auto; padding: 10px 8px 40px; font: 13px/1.7 var(--fv-mono); color: var(--fv-text); }
+    .fv-json-tree ul { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 1px dashed var(--fv-border); margin-left: 7px; }
+    .fv-json-tree > ul { border: 0; margin: 0; padding: 0; }
+    .fv-json-row { display: flex; align-items: baseline; gap: 6px; padding: 0 6px; border-radius: 5px; white-space: nowrap; cursor: default; }
+    .fv-json-row:hover { background: var(--fv-surface-2); }
+    .fv-json-row.is-toggle { cursor: pointer; }
+    .fv-json-row.is-hit { background: rgba(250, 204, 21, .3); }
+    .fv-json-row.is-active { background: rgba(249, 115, 22, .35); }
+    .fv-json-caret { width: 12px; flex-shrink: 0; font-size: 10px; color: var(--fv-muted); transition: transform .12s var(--fv-ease); }
+    .fv-json-row[aria-expanded="false"] .fv-json-caret { transform: rotate(-90deg); }
+    .fv-json-key { color: #7c3aed; }
+    .fv-json-sum { color: var(--fv-muted); font-size: 12px; }
+    .fv-json-string { color: #0f7b0f; white-space: pre-wrap; word-break: break-word; }
+    .fv-json-number { color: #1d4ed8; }
+    .fv-json-boolean { color: #c2410c; }
+    .fv-json-null { color: var(--fv-muted); font-style: italic; }
+    :root[data-fv-theme="dark"] .fv-json-key { color: #c4b5fd; } :root[data-fv-theme="dark"] .fv-json-string { color: #86efac; } :root[data-fv-theme="dark"] .fv-json-number { color: #93c5fd; } :root[data-fv-theme="dark"] .fv-json-boolean { color: #fdba74; }
+    @media (prefers-color-scheme: dark) { :root[data-fv-theme="system"] .fv-json-key { color: #c4b5fd; } :root[data-fv-theme="system"] .fv-json-string { color: #86efac; } :root[data-fv-theme="system"] .fv-json-number { color: #93c5fd; } :root[data-fv-theme="system"] .fv-json-boolean { color: #fdba74; } }
+    .fv-json-error { margin: 24px; padding: 14px 16px; border-radius: 10px; background: color-mix(in srgb, var(--fv-danger) 10%, transparent); color: var(--fv-text); font: 13.5px/1.5 var(--fv-font); }
+    @media (max-width: 640px) { .fv-json-search, .fv-json-search input { width: 100%; } .fv-seg span { display: none; } }
+@endif
 @if ($isMarkdown)
     /* Markdown: code / split / preview modes */
     .fv-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--fv-surface-2); margin-right: 6px; }
@@ -120,6 +160,12 @@ $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
                 <span class="fv-code-lang" id="lang-badge"></span>
                 <span class="fv-code-info" id="fv-code-info"></span>
                 <div class="fv-code-tools">
+                    @if ($isJson)
+                        <div class="fv-seg" role="radiogroup" aria-label="{{ __('View mode') }}" id="fv-json-modes" hidden>
+                            <button type="button" role="radio" data-json="tree" aria-checked="false" data-tip="{{ __('Tree (T)') }}"><i class="fa-solid fa-sitemap" aria-hidden="true"></i><span>{{ __('Tree') }}</span></button>
+                            <button type="button" role="radio" data-json="code" aria-checked="false" data-tip="{{ __('Source (T)') }}"><i class="fa-solid fa-code" aria-hidden="true"></i><span>{{ __('Code') }}</span></button>
+                        </div>
+                    @endif
                     @if ($isMarkdown)
                         <div class="fv-seg" role="radiogroup" aria-label="{{ __('View mode') }}" id="fv-md-modes">
                             <button type="button" role="radio" data-md="code" aria-checked="false" data-tip="{{ __('Source (M)') }}"><i class="fa-solid fa-code" aria-hidden="true"></i><span>{{ __('Code') }}</span></button>
@@ -149,6 +195,21 @@ $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
                 <pre class="fv-code-gutter" id="fv-code-gutter" aria-hidden="true"></pre>
                 <pre id="text-preview" class="language-plaintext" tabindex="0"><code></code></pre>
             </div>
+            @if ($isJson)
+                <div class="fv-json-pane" id="fv-json-pane" hidden>
+                    <div class="fv-json-bar">
+                        <button type="button" class="fv-btn" data-jsonact="expand"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>{{ __('Expand all') }}</span></button>
+                        <button type="button" class="fv-btn" data-jsonact="collapse"><i class="fa-solid fa-angles-up" aria-hidden="true"></i><span>{{ __('Collapse all') }}</span></button>
+                        <label class="fv-json-search">
+                            <span class="fv-sr-only">{{ __('Search keys and values') }}</span>
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="fv-json-q" placeholder="{{ __('Search keys and values') }}" autocomplete="off">
+                        </label>
+                        <span class="fv-json-count" id="fv-json-count" aria-live="polite"></span>
+                    </div>
+                    <div class="fv-json-tree" id="fv-json-tree" role="tree" aria-label="{{ __('JSON tree') }}"></div>
+                </div>
+            @endif
             @if ($isMarkdown)
                 <div class="fv-md-preview" id="fv-md-preview" hidden tabindex="0" aria-label="{{ __('Rendered Markdown') }}">
                     <div class="fv-md-notice" id="fv-md-notice" hidden>
@@ -309,6 +370,7 @@ $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
             scroller.hidden = false;
             syncColours();
             if (window.FileViewerMarkdown) window.FileViewerMarkdown(text);
+            if (window.FileViewerJson) window.FileViewerJson(text);
         })
         .catch(function () {
             UI.state(stage, 'error', {
@@ -320,6 +382,189 @@ $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
         });
 })();
 </script>
+@if ($isJson)
+<script>
+(function () {
+    var UI = window.FileViewerUI;
+    var stage = document.getElementById('fv-code-stage');
+    var pane = document.getElementById('fv-json-pane');
+    var treeEl = document.getElementById('fv-json-tree');
+    var modes = document.getElementById('fv-json-modes');
+    var input = document.getElementById('fv-json-q');
+    var countEl = document.getElementById('fv-json-count');
+    var MODE_KEY = 'lfv_json_mode';
+    var TREE_LIMIT = 20 * 1024 * 1024;   // bigger files: code view only
+    var EXPAND_ALL_LIMIT = 5000;          // rows opened by "Expand all"
+    var MATCH_LIMIT = 500;
+    var t = {
+        items: @json(__('items')), item: @json(__('item')), keys: @json(__('keys')), key: @json(__('key')),
+        invalid: @json(__('This file is not valid JSON:')), matches: @json(__('matches')), none: @json(__('No matches'))
+    };
+    var data, mode = 'tree';
+
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+    function isBranch(v) { return v !== null && typeof v === 'object'; }
+    function summary(v) {
+        if (Array.isArray(v)) return '[' + v.length + ' ' + (v.length === 1 ? t.item : t.items) + ']';
+        var n = Object.keys(v).length;
+        return '{' + n + ' ' + (n === 1 ? t.key : t.keys) + '}';
+    }
+
+    function makeNode(key, value, path) {
+        var li = el('li');
+        li.setAttribute('role', 'treeitem');
+        li._path = path;
+        li._value = value;
+        var row = el('div', 'fv-json-row');
+        row.tabIndex = -1;
+        if (isBranch(value)) {
+            row.classList.add('is-toggle');
+            row.setAttribute('aria-expanded', 'false');
+            row.appendChild(el('i', 'fa-solid fa-chevron-down fv-json-caret'));
+            if (key !== null) row.appendChild(el('span', 'fv-json-key', JSON.stringify(key) + ':'));
+            row.appendChild(el('span', 'fv-json-sum', summary(value)));
+            row.addEventListener('click', function () { toggle(li); });
+        } else {
+            row.appendChild(el('span', 'fv-json-caret'));
+            if (key !== null) row.appendChild(el('span', 'fv-json-key', JSON.stringify(key) + ':'));
+            var type = value === null ? 'null' : typeof value;
+            row.appendChild(el('span', 'fv-json-' + type, type === 'string' ? JSON.stringify(value) : String(value)));
+        }
+        li.appendChild(row);
+        li._row = row;
+        return li;
+    }
+
+    function children(li) {
+        if (li._list) return li._list;
+        var ul = el('ul');
+        ul.setAttribute('role', 'group');
+        li._kids = {};
+        var v = li._value;
+        (Array.isArray(v) ? v.map(function (_, i) { return i; }) : Object.keys(v)).forEach(function (k) {
+            var child = makeNode(Array.isArray(v) ? null : k, v[k], li._path.concat([k]));
+            if (Array.isArray(v)) child._row.insertBefore(el('span', 'fv-json-sum', k + ':'), child._row.children[1]);
+            li._kids[k] = child;
+            ul.appendChild(child);
+        });
+        li.appendChild(ul);
+        li._list = ul;
+        return ul;
+    }
+
+    function setOpen(li, open) {
+        if (!isBranch(li._value)) return;
+        if (open) children(li).hidden = false; else if (li._list) li._list.hidden = true;
+        li._row.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function toggle(li) { setOpen(li, li._row.getAttribute('aria-expanded') !== 'true'); }
+
+    function expandAll() {
+        var budget = EXPAND_ALL_LIMIT;
+        (function walk(li) {
+            if (budget-- <= 0 || !isBranch(li._value)) return;
+            setOpen(li, true);
+            Array.prototype.forEach.call(li._list.children, walk);
+        })(root);
+        if (budget <= 0) UI.toast(@json(__('Expanded the first :n rows')).replace(':n', EXPAND_ALL_LIMIT));
+    }
+    function collapseAll() {
+        treeEl.querySelectorAll('.fv-json-row[aria-expanded="true"]').forEach(function (row) {
+            var li = row.parentNode;
+            if (li !== root) setOpen(li, false);
+        });
+    }
+
+    function reveal(path) {
+        var li = root;
+        for (var i = 0; i < path.length; i++) {
+            setOpen(li, true);
+            li = li._kids[path[i]];
+            if (!li) return null;
+        }
+        return li;
+    }
+
+    var hits = [], hitIndex = -1;
+    function search(q) {
+        treeEl.querySelectorAll('.is-hit, .is-active').forEach(function (r) { r.classList.remove('is-hit', 'is-active'); });
+        hits = []; hitIndex = -1;
+        q = q.trim().toLowerCase();
+        if (!q) { countEl.textContent = ''; return; }
+        var found = [], visited = 0;
+        (function walk(v, path) {
+            if (found.length >= MATCH_LIMIT || visited++ > 200000) return;
+            var last = path[path.length - 1];
+            var keyHit = typeof last === 'string' && last.toLowerCase().indexOf(q) !== -1;
+            var valueHit = !isBranch(v) && String(v).toLowerCase().indexOf(q) !== -1;
+            if (path.length && (keyHit || valueHit)) found.push(path);
+            if (isBranch(v)) (Array.isArray(v) ? v.map(function (_, i) { return i; }) : Object.keys(v)).forEach(function (k) { walk(v[k], path.concat([k])); });
+        })(data, []);
+        found.forEach(function (path) {
+            var li = reveal(path);
+            if (li) { li._row.classList.add('is-hit'); hits.push(li); }
+        });
+        countEl.textContent = hits.length ? hits.length + (found.length >= MATCH_LIMIT ? '+' : '') + ' ' + t.matches : t.none;
+        step(1);
+    }
+    function step(d) {
+        if (!hits.length) return;
+        if (hits[hitIndex]) hits[hitIndex]._row.classList.remove('is-active');
+        hitIndex = (hitIndex + d + hits.length) % hits.length;
+        var row = hits[hitIndex]._row;
+        row.classList.add('is-active');
+        // Scroll only the tree (scrollIntoView would also scroll the stage and hide the toolbar).
+        var top = row.getBoundingClientRect().top - treeEl.getBoundingClientRect().top + treeEl.scrollTop;
+        treeEl.scrollTop = Math.max(0, top - treeEl.clientHeight / 2);
+    }
+
+    function setMode(next, persist) {
+        mode = next;
+        stage.classList.toggle('json-tree', mode === 'tree');
+        stage.classList.toggle('json-code', mode === 'code');
+        modes.querySelectorAll('[data-json]').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-json') === mode ? 'true' : 'false'); });
+        if (persist) { try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} }
+    }
+
+    var root;
+    window.FileViewerJson = function (text) {
+        if (text.length > TREE_LIMIT) return;
+        modes.hidden = false;
+        pane.hidden = false;
+        try {
+            data = JSON.parse(text);
+        } catch (e) {
+            treeEl.appendChild(el('div', 'fv-json-error', t.invalid + ' ' + e.message));
+            pane.querySelector('.fv-json-bar').hidden = true;
+            setMode('code', false);
+            return;
+        }
+        var ul = el('ul');
+        root = makeNode(null, data, []);
+        ul.appendChild(root);
+        treeEl.appendChild(ul);
+        setOpen(root, true);
+        if (isBranch(data)) Array.prototype.forEach.call(root._list.children, function (li) {
+            if (Array.isArray(data) ? data.length <= 20 : Object.keys(data).length <= 50) setOpen(li, true);
+        });
+        var saved = null;
+        try { saved = localStorage.getItem(MODE_KEY); } catch (e) {}
+        setMode(saved === 'code' ? 'code' : 'tree', false);
+    };
+
+    modes.addEventListener('click', function (e) { var b = e.target.closest('[data-json]'); if (b) setMode(b.getAttribute('data-json'), true); });
+    pane.querySelector('.fv-json-bar').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-jsonact]');
+        if (!b) return;
+        if (b.getAttribute('data-jsonact') === 'expand') expandAll(); else collapseAll();
+    });
+    var timer;
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { search(input.value); }, 200); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); } });
+    UI.keys({ t: function () { if (!modes.hidden && data !== undefined) setMode(mode === 'tree' ? 'code' : 'tree', true); } });
+})();
+</script>
+@endif
 @if ($isMarkdown)
 <script>
 (function () {
@@ -444,7 +689,7 @@ $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
         if (!a) return;
         e.preventDefault();
         var target = document.getElementById(slug(a.getAttribute('data-fv-anchor'))) || document.getElementById(a.getAttribute('data-fv-anchor'));
-        if (target && body.contains(target)) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (target && body.contains(target)) UI.scrollWithin(pane, target, 'start', true);
     });
 
     // ── Modes ─────────────────────────────────────────────────────────────

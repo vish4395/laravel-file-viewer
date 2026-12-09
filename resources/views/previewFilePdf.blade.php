@@ -277,7 +277,7 @@
         toolbar.querySelector('[data-pdf="next"]').disabled = n >= pages.length;
         thumbs.querySelectorAll('.fv-thumb').forEach(function (b, i) { b.setAttribute('aria-current', i === n - 1 ? 'true' : 'false'); });
         var active = thumbs.children[n - 1];
-        if (active && !thumbs.hidden) active.scrollIntoView({ block: 'nearest' });
+        if (active && !thumbs.hidden) UI.scrollWithin(thumbs, active);
     }
 
     function scrollToPage(n, instant) {
@@ -289,6 +289,8 @@
     function onScroll() {
         var mid = stage.scrollTop + stage.clientHeight / 3, n = 1;
         for (var i = 0; i < pages.length; i++) { if (pages[i].el.offsetTop <= mid) n = i + 1; else break; }
+        // The last pages may never reach the top third: at the bottom, the last page is current.
+        if (stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 2) n = pages.length;
         if (n !== current) setCurrent(n);
         refreshVisible();
     }
@@ -317,7 +319,7 @@
             num.textContent = i + 1;
             btn.appendChild(frame);
             btn.appendChild(num);
-            btn.addEventListener('click', function () { scrollToPage(i + 1); });
+            btn.addEventListener('click', function () { scrollToPage(i + 1, true); });
             thumbs.appendChild(btn);
             btn._render = function () {
                 if (btn._done) return;
@@ -548,7 +550,7 @@
 
     gotoInput.addEventListener('change', function () {
         var n = parseInt(gotoInput.value, 10);
-        if (isNaN(n)) gotoInput.value = current; else scrollToPage(n);
+        if (isNaN(n)) gotoInput.value = current; else scrollToPage(n, true);
     });
     gotoInput.addEventListener('focus', function () { gotoInput.select(); });
 
@@ -571,8 +573,8 @@
         r: function () { rotation = (rotation + 90) % 360; layoutPages(true); },
         PageDown: function () { scrollToPage(current + 1); },
         PageUp: function () { scrollToPage(current - 1); },
-        Home: function () { scrollToPage(1); },
-        End: function () { scrollToPage(pages.length); },
+        Home: function () { scrollToPage(1, true); },
+        End: function () { scrollToPage(pages.length, true); },
         n: function () { scrollToPage(current + 1); },
         j: function () { scrollToPage(current + 1); },
         p: function () { scrollToPage(current - 1); },

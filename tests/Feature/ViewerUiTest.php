@@ -146,4 +146,10 @@ class ViewerUiTest extends TestCase
         $this->assertMatchesRegularExpression('/var MAX_BYTES = 10;/', $html);
         $this->assertStringContainsString('This archive is too large to preview', $html);
     }
+
+    public function test_json_gets_a_tree_view_and_other_text_does_not(): void
+    {
+        $this->assertStringContainsString('id="fv-json-pane"', $this->render('data.json', '{"a":1}'));
+        $this->assertStringNotContainsString('id="fv-json-pane"', $this->render('notes.txt', 'hello'));
+    }
 }

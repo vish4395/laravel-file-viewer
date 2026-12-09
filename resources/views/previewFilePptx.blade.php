@@ -280,7 +280,7 @@
         var label = t.slideOf.replace(':current', current + 1).replace(':total', slides.length);
         frame.setAttribute('aria-label', label);
         announce.textContent = label;
-        thumbButtons[current].scrollIntoView({ block: 'nearest' });
+        if (!thumbs.hidden) UI.scrollWithin(thumbs, thumbButtons[current]);
         if (focusThumb) thumbButtons[current].focus();
         showNotes();
         if (isPresenting()) prepareBuild(current, direction < 0); else resetBuild();
@@ -502,7 +502,7 @@
         if (open) {
             Array.prototype.forEach.call(gridInner.children, function (b, i) { b.setAttribute('aria-current', i === current ? 'true' : 'false'); });
             var active = gridInner.children[current];
-            if (active) { active.scrollIntoView({ block: 'center' }); active.focus({ preventScroll: true }); }
+            if (active) { UI.scrollWithin(grid, active, 'center'); active.focus({ preventScroll: true }); }
         }
     }
 
@@ -531,7 +531,7 @@
         thumbs.hidden = !open;
         toolbar.querySelector('[data-pptx="thumbs"]').setAttribute('aria-pressed', open ? 'true' : 'false');
         layout();
-        if (open) thumbButtons[current].scrollIntoView({ block: 'nearest' });
+        if (open) UI.scrollWithin(thumbs, thumbButtons[current]);
     }
 
     function zoom(step) {
