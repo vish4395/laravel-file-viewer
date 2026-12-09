@@ -2,8 +2,8 @@
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('vendor/laravel-file-viewer/luckysheet/css/pluginsCss.css') }}">
-<link rel="stylesheet" href="{{ asset('vendor/laravel-file-viewer/luckysheet/css/plugins.css') }}">
+<link rel="stylesheet" href="{{ asset('vendor/laravel-file-viewer/luckysheet/plugins/css/pluginsCss.css') }}">
+<link rel="stylesheet" href="{{ asset('vendor/laravel-file-viewer/luckysheet/plugins/plugins.css') }}">
 <link rel="stylesheet" href="{{ asset('vendor/laravel-file-viewer/luckysheet/css/luckysheet.css') }}">
 <link rel="stylesheet" href="{{ asset('vendor/laravel-file-viewer/luckysheet/assets/iconfont/iconfont.css') }}">
 @endpush
@@ -28,8 +28,8 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('vendor/laravel-file-viewer/luckysheet/js/plugin.js') }}"></script>
-<script src="{{ asset('vendor/laravel-file-viewer/luckysheet/js/luckysheet.umd.js') }}"></script>
+<script src="{{ asset('vendor/laravel-file-viewer/luckysheet/plugins/js/plugin.js') }}"></script>
+<script src="{{ asset('vendor/laravel-file-viewer/luckysheet/luckysheet.umd.js') }}"></script>
 <script src="{{ asset('vendor/laravel-file-viewer/luckyexcel/luckyexcel.umd.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
