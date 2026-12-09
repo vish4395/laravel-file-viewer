@@ -30,6 +30,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | U-05 | PPTX | Presenter (fit scaling, thumbnails, zoom, keys, swipe, slideshow), PPTXjs patches 1–3 | Verified | `AssetsTest::test_pptxjs_carries_the_documented_local_patches`; browser (5 Apache POI decks, generated 8-slide deck with chart, table, images) |
 | U-06 | CSV | Delimiter detection, BOM, sort, filter, row numbers, sticky header | Verified | Browser |
 | U-07 | Code | Line numbers, wrap, copy, auto theme, 1 MB highlight limit | Verified | `RendererResolutionTest`; browser |
+| U-11 | Markdown | Code/Split/Preview, synced scroll, marked + DOMPurify, remote images on consent, heading anchors | Verified | `ViewerUiTest` (2 tests), `HelpersTest`; browser XSS fixture (script, onerror, javascript:, iframe, style, form, svg onload all neutralised) |
 | U-08 | Archive | Collapsible tree, type icons, folder count from tree | Verified | Browser (nested.zip) |
 | U-09 | DOCX/ODF/Office/Google | Shell, states, theme-aware frames, Office font fallbacks | Verified | Browser (calibre demo.docx, POI sample.docx, ODT/ODS/ODP) |
 | U-10 | Demo | Product-style home page, host-app embed page | Verified | Browser screenshots at 1440×900 |
@@ -63,5 +64,5 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 1. Disk allowlist `security.allowed_disks` (planv3 §27).
 2. DOCX viewer: zoom and in-document search (planv3 §15).
-3. JSON tree view and rendered Markdown preview with sanitization (planv3 §18; Markdown is Tier B).
+3. JSON tree view (planv3 §18).
 4. Browser checks in Firefox and Safari, and on a phone-sized viewport.

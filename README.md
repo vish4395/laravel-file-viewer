@@ -26,7 +26,7 @@
 - ✨ Fluent API, the classic `show()` method, and an embeddable Blade component
 - 🏠 Fully self-hosted: every script, style and font ships with the package; no CDN, no third-party viewer unless you opt in
 - 🎨 Modern interface with **light, dark and system themes**, keyboard shortcuts, loading and error states, and a configurable accent colour
-- 🔍 Rich viewers: PDF with thumbnails, search and zoom; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV tables; code with line numbers
+- 🔍 Rich viewers: PDF with thumbnails, search and zoom; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV tables; code with line numbers; Markdown with a split source / rendered preview
 - 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen, theme)
 - 🔌 Auto-discovered
 
@@ -268,6 +268,7 @@ If you discover any security issues, please email [vishal@newai.in](mailto:visha
 
 - [Vishal Sharma](https://github.com/vish4395)
 - [VolodymyrBaydalka/docxjs](https://github.com/VolodymyrBaydalka/docxjs)
+- [marked](https://github.com/markedjs/marked) (MIT) and [DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 / MPL-2.0) for the Markdown preview
 - [PDF.js](https://github.com/mozilla/pdf.js), [Viewer.js](https://github.com/fengyuanchen/viewerjs), [Video.js](https://github.com/videojs/video.js), [Prism](https://github.com/PrismJS/prism), [js-beautify](https://github.com/beautifier/js-beautify), [JSZip](https://github.com/Stuk/jszip)
 - [Luckysheet](https://github.com/dream-num/Luckysheet) and [LuckyExcel](https://github.com/dream-num/Luckyexcel), [PPTXjs](https://github.com/meshesha/PPTXjs)
 - [officeParser](https://github.com/harshankur/officeParser) — MIT, ODF-only build in `resources/assets/odf-viewer/` (bundled licenses in `THIRD-PARTY-LICENSES.txt`)

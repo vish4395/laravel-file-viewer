@@ -21,6 +21,8 @@ final class PreviewFile
         'csv' => 'text/csv',
         'json' => 'application/json',
         'svg' => 'image/svg+xml',
+        'md' => 'text/markdown',
+        'markdown' => 'text/markdown',
     ];
 
     private const GENERIC_MIME_TYPES = [
@@ -75,7 +77,8 @@ final class PreviewFile
 
         $base = strtolower(trim((string) strtok($detected, ';')));
 
-        if (in_array($extension, ['odt', 'ods', 'odp'], true) || in_array($base, self::GENERIC_MIME_TYPES, true)) {
+        // ODF files sniff as zip, and Markdown that contains HTML tags sniffs as text/html: always trust the extension.
+        if (in_array($extension, ['odt', 'ods', 'odp', 'md', 'markdown'], true) || in_array($base, self::GENERIC_MIME_TYPES, true)) {
             return $known;
         }
 

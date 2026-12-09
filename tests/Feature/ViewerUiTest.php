@@ -84,4 +84,22 @@ class ViewerUiTest extends TestCase
 
         $this->assertStringContainsString('isEvalSupported: false', $html);
     }
+
+    public function test_markdown_gets_the_split_preview_with_a_sanitizer(): void
+    {
+        $html = $this->render('readme.md', "# Title\n\n<script>alert(1)</script>\n");
+
+        $this->assertStringContainsString('id="fv-md-modes"', $html);
+        $this->assertStringContainsString('vendor/laravel-file-viewer/marked/lib/marked.umd.js', $html);
+        $this->assertStringContainsString('vendor/laravel-file-viewer/dompurify/dist/purify.min.js', $html);
+        $this->assertStringContainsString('DOMPurify.sanitize(', $html);
+    }
+
+    public function test_plain_text_does_not_load_the_markdown_tools(): void
+    {
+        $html = $this->render('notes.txt', 'hello');
+
+        $this->assertStringNotContainsString('fv-md-modes', $html);
+        $this->assertStringNotContainsString('marked.umd.js', $html);
+    }
 }

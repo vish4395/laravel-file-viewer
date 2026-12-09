@@ -36,6 +36,8 @@ class HelpersTest extends TestCase
         $this->assertSame('application/vnd.oasis.opendocument.text', PreviewFile::resolveMimeType('application/zip', 'a.odt'));
         $this->assertSame('application/vnd.oasis.opendocument.text', PreviewFile::resolveMimeType('application/octet-stream', 'a.ODT'));
         $this->assertSame('text/csv', PreviewFile::resolveMimeType('text/plain', 'a.csv'));
+        $this->assertSame('text/markdown', PreviewFile::resolveMimeType('text/html', 'README.md'));
+        $this->assertSame('text/markdown', PreviewFile::resolveMimeType('text/plain', 'notes.markdown'));
         $this->assertSame('application/vnd.openxmlformats-officedocument.wordprocessingml.document', PreviewFile::resolveMimeType('application/zip', 'a.docx'));
         $this->assertSame('application/pdf', PreviewFile::resolveMimeType('application/pdf', 'a.docx'));
         $this->assertSame('text/plain', PreviewFile::resolveMimeType('text/plain', 'a.txt'));
