@@ -25,7 +25,9 @@
 - 🧩 Extensible: register your own renderers, replace or disable built-in ones
 - ✨ Fluent API, the classic `show()` method, and an embeddable Blade component
 - 🏠 Fully self-hosted: every script, style and font ships with the package; no CDN, no third-party viewer unless you opt in
-- 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen)
+- 🎨 Modern interface with **light, dark and system themes**, keyboard shortcuts, loading and error states, and a configurable accent colour
+- 🔍 Rich viewers: PDF with thumbnails, search and zoom; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV tables; code with line numbers
+- 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen, theme)
 - 🔌 Auto-discovered
 
 ---
@@ -148,8 +150,11 @@ Publish with `php artisan file-viewer:install --config`. Main options:
 | `renderers.register` / `renderers.disable` | — | `[]` | Add renderer classes / turn off built-in renderers by name |
 | `toolbar.*` | `FILE_VIEWER_TOOLBAR_*` | `true` | Show the download, new-tab, copy-link and fullscreen buttons |
 | `csv_row_limit` | `FILE_VIEWER_CSV_ROW_LIMIT` | `5000` | Rows shown in the CSV viewer |
-| `pptx_slides_scale` | `FILE_VIEWER_PPTX_SLIDES_SCALE` | `50%` | Slide scale in the PowerPoint viewer |
-| `code_theme` | `FILE_VIEWER_CODE_THEME` | `prism-tomorrow` | Default syntax-highlight theme (users can switch in the viewer) |
+| `ui.theme` | `FILE_VIEWER_THEME` | `system` | `system` (follows the OS), `light` or `dark` |
+| `ui.theme_switcher` | `FILE_VIEWER_THEME_SWITCHER` | `true` | Show the theme button; the user's choice is remembered in the browser |
+| `ui.accent` | `FILE_VIEWER_ACCENT` | `#4f46e5` | Accent colour (hex) for buttons and highlights |
+| `pptx_slides_scale` | `FILE_VIEWER_PPTX_SLIDES_SCALE` | `50%` | Deprecated and ignored: slides scale to fit the window |
+| `code_theme` | `FILE_VIEWER_CODE_THEME` | `auto` | Syntax-highlight theme; `auto` follows light/dark mode (users can switch in the viewer) |
 
 Streaming from a local disk supports HTTP range requests (video seeking), `ETag` and `Last-Modified`. Other disks are streamed in full through PHP unless `stream.use_temporary_urls` is on.
 

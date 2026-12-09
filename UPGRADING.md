@@ -20,7 +20,7 @@ Requirements are unchanged: PHP 8.2+ and Laravel 11, 12 or 13. Existing `Laravel
 
    You may delete `public/vendor/laravel-file-viewer` first to drop files that no longer exist in the package.
 
-3. If you published the views (`resources/views/vendor/laravel-file-viewer`), compare them with the package's views and re-apply your changes, or delete them to use the new ones. The Excel, text, archive, audio, video, ODF and details views changed in 3.0.
+3. If you published the views (`resources/views/vendor/laravel-file-viewer`), compare them with the package's views and re-apply your changes, or delete them to use the new ones. Every view changed in 3.0 (new shared interface), and the layout now loads `file-viewer/viewer.css` and `file-viewer/viewer.js`.
 
 4. If you published the config, the new keys work with their defaults and don't need to be added. Compare with `config/config.php` in the package to see the new options.
 
@@ -36,6 +36,9 @@ Requirements are unchanged: PHP 8.2+ and Laravel 11, 12 or 13. Existing `Laravel
 | Paths containing `..` | Passed to the disk | 404 | n/a |
 | Package routes | Closures without middleware | Controllers in the `web` group, all signed | `routes.middleware` |
 | Download button | Same URL as the preview | Forces a download for streamed files | n/a |
+| Viewer look | Tailwind header, per-viewer styles | New shared interface with light/dark/system themes | `ui.theme => 'light'`, `ui.theme_switcher => false` |
+| `code_theme` default | `prism-tomorrow` | `auto` (follows light/dark mode) | `FILE_VIEWER_CODE_THEME=prism-tomorrow` |
+| `pptx_slides_scale` | Fixed slide scale | Ignored: slides scale to fit | n/a |
 
 Route names (`laravel-file-viewer.docx-frame`, `laravel-file-viewer.odf-frame`) and their signed `url` parameter are unchanged. The ODF frame also takes a signed `type` parameter.
 

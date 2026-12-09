@@ -17,3 +17,4 @@
 *.min.js            -diff linguist-vendored
 *.min.css           -diff linguist-vendored
 /resources/assets/** linguist-vendored
+/resources/assets/file-viewer/** -linguist-vendored

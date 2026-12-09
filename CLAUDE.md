@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `vish4395/laravel-file-viewer` is a Laravel package (PHP ^8.2, Laravel 11/12/13; Laravel 13 needs PHP 8.3+) that renders a browser preview page for a file on a Laravel storage disk. It is a library: the repo contains no app of its own, only a Testbench workbench demo.
 
-Ongoing 3.x work follows [docs/planv3.md](docs/planv3.md) (milestones with mandatory maintainer checkpoints). Progress is tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+Ongoing 3.x work follows [docs/planv3.md](docs/planv3.md) (the full 3.x brief; read section 0 first for current state, locked decisions and release tiers). Progress is tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 
 ## Commands
 
@@ -36,7 +36,9 @@ Entry points: `show()` (v2-compatible signature, `fileUrl` optional), the fluent
 
 **Routes.** `routes/web.php`: all routes are in one group with `routes.prefix` and the `routes.middleware` group (`web` by default), with `signed` always appended. Route names are public API: don't rename them.
 
-**Assets.** `resources/assets/` holds vendored third-party builds, published to `public/vendor/laravel-file-viewer` by `php artisan file-viewer:install`. Don't hand-edit them; replace with an upstream release in its original folder layout (relative `url()`s in CSS depend on it). `tests/Unit/AssetsTest.php` fails if a view references a missing asset or vendored CSS points to a missing or remote file. The ODF bundle `odf-viewer/odf-viewer.min.js` is generated from `build/odf-viewer/` (`npm ci && npm run build` there).
+**Shared shell.** Every view extends `layouts.blank_app_no_logo`, which loads first-party `resources/assets/file-viewer/viewer.css` (design tokens as CSS variables, `[data-fv-theme]` light/dark/system, `.fv-*` components) and `viewer.js` (`window.FileViewerUI`: `state()`, `meta()`, `toast()`, `keys()`, theme and fullscreen). New viewers use `fv-app` > header > `fv-main` > `fv-stage`, show loading/error with `FileViewerUI.state()`, and hide controls with the `hidden` attribute until ready. Frames (`docxFrame`, `odfFrame`) include `partials.frame-theme` to follow the parent's theme.
+
+**Assets.** `resources/assets/` holds vendored third-party builds (plus first-party `file-viewer/`), published to `public/vendor/laravel-file-viewer` by `php artisan file-viewer:install`. Don't hand-edit them; replace with an upstream release in its original folder layout (relative `url()`s in CSS depend on it). `tests/Unit/AssetsTest.php` fails if a view references a missing asset or vendored CSS points to a missing or remote file. PPTXjs carries documented local patches (`officetohtml/PPTXjs/PATCHES.md`, enforced by `AssetsTest`); re-apply them when upgrading it. pdf.js `getDocument()` calls must pass `isEvalSupported: false` (CVE-2024-4367, also enforced by a test). The ODF bundle `odf-viewer/odf-viewer.min.js` is generated from `build/odf-viewer/` (`npm ci && npm run build` there).
 
 ## Conventions
 

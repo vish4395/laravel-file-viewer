@@ -2,35 +2,53 @@
 
 Last updated: 2026-12-09 · Branch: `develop/v3` · Target: v3.0.0 (not tagged; release needs maintainer approval)
 
-## v3.0.0 scope: done
+The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers the current state, the decisions already made and the release tiers.
 
-| Area | What | Verified by |
+## Phase status
+
+| Phase (planv3 §41) | Status | Notes |
 |---|---|---|
-| Private file streaming | Signed, expiring `laravel-file-viewer.file` route; range/ETag on local disks; optional temporary-URL redirect for S3-like disks; `nosniff` and a `sandbox` CSP for active types | `tests/Feature/StreamAndSecurityTest.php`; MP4 seek in a browser (range requests) |
-| Authorization | `authorization.gate`, checked on render and on every file/preview request | `test_gate_is_checked_on_show_and_on_every_stream_request` |
-| Path safety | `Security\PathGuard`: `..`, null bytes, hidden segments, denied extensions | `test_unsafe_paths_are_refused` (9 cases), `HelpersTest` |
-| Renderer registry | `Contracts\Renderer`, `ViewRenderer`, `RendererRegistry`, config `renderers.register/disable`, `registerRenderer()` | `ApiTest` (custom, replace, disable, invalid class) |
-| Format routing | MIME + extension detection; legacy Office and unsupported image types → download page | `RendererResolutionTest` (25 file types, each view rendered) |
-| Fluent API | `disk()->file()->name()->url()->metadata()->expiresIn()->render()/previewUrl()/streamUrl()`; Responsable | `ApiTest` |
-| Blade component | `<x-laravel-file-viewer::viewer>`; signed `preview` route; iframe isolation | `ApiTest`; browser: host page CSS unaffected |
-| Commands | `file-viewer:install`, `file-viewer:formats` | `ApiTest` |
-| Fixes from the `review-fixes` review | Prism languages, archive search, ZIP detection, Luckysheet assets and CDN font, audio CORS/loop, video type, localStorage, theme validation, `formatBytes` | Tests + browser |
-| Asset hygiene | ~20 MB of unused vendored files removed; asset-integrity tests | `tests/Unit/AssetsTest.php` |
-| Packaging | `.gitattributes` export-ignore, Pint config, CI workflow, workbench demo | `composer validate --strict`, `pint --test`, `composer audit` |
-| Docs | README, CHANGELOG (history corrected), UPGRADING, SECURITY, CONTRIBUTING, CLAUDE.md, this file, `docs/planv3.md` | Review |
+| 0 Baseline and research | Verified | Audit findings fixed; see CHANGELOG 3.0.0 |
+| 1 Secure foundation | Verified | Remaining Tier A item: disk allowlist (`security.allowed_disks`) |
+| 2 Modern frontend | In progress | Shared shell, themes, toolbar, states and responsive header done. Pending: modal mode and in-page JS API (Tier B), TypeScript/Vite build (Tier B) |
+| 3 Core renderers | In progress | Images, PDF, PPTX, CSV, code, archive done to Tier A level. Pending: DOCX zoom/search, spreadsheet search/sort (Luckysheet), JSON tree, Markdown preview |
+| 4–7 | Pending | See planv3 §0.3 tiers |
+
+## Task tracker
+
+| ID | Module | Task | Status | Verified by |
+|---|---|---|---|---|
+| F-01 | Streaming | Signed, expiring file route; range/ETag on local disks; temporary-URL redirect; `nosniff`; `sandbox` CSP except passive types | Verified | `StreamAndSecurityTest`; MP4 seek in a browser |
+| F-02 | Authorization | Gate on render and on every file/preview request | Verified | `test_gate_is_checked_on_show_and_on_every_stream_request` |
+| F-03 | Path safety | `PathGuard`: `..`, null bytes, hidden segments, denied extensions | Verified | `test_unsafe_paths_are_refused` (9 cases) |
+| F-04 | Registry | Renderer contract, registry, config register/disable | Verified | `ApiTest` |
+| F-05 | API | `show()` (v2), fluent builder, Blade component, commands | Verified | `ApiTest` |
+| U-01 | Shell | `file-viewer/viewer.css` + `viewer.js`: tokens, header, toolbar, tooltips, toast, states, keyboard helper | Verified | `ViewerUiTest`; browser sweep of 31 files |
+| U-02 | Themes | Light/dark/system, remembered switcher, accent colour, frames follow parent | Verified | `ViewerUiTest` (incl. invalid values); browser |
+| U-03 | Image | Zoom, 1:1, fit (clear of toolbar), rotate, flip, reset, dimensions, alpha checkerboard, keys | Verified | Browser (JPG 3840×2560, transparent PNG, SVG) |
+| U-04 | PDF | Thumbnails, page input, zoom presets, Ctrl+wheel, rotate, search + highlight, text layer, HiDPI, lazy render, progress, password prompt, `isEvalSupported: false` | Verified | `AssetsTest::test_pdf_views_disable_eval_in_pdfjs`; browser (14- and 23-page PDFs, search "trace tree" → 39 matches) |
+| U-05 | PPTX | Presenter (fit scaling, thumbnails, zoom, keys, swipe, slideshow), PPTXjs patches 1–3 | Verified | `AssetsTest::test_pptxjs_carries_the_documented_local_patches`; browser (5 Apache POI decks, generated 8-slide deck with chart, table, images) |
+| U-06 | CSV | Delimiter detection, BOM, sort, filter, row numbers, sticky header | Verified | Browser |
+| U-07 | Code | Line numbers, wrap, copy, auto theme, 1 MB highlight limit | Verified | `RendererResolutionTest`; browser |
+| U-08 | Archive | Collapsible tree, type icons, folder count from tree | Verified | Browser (nested.zip) |
+| U-09 | DOCX/ODF/Office/Google | Shell, states, theme-aware frames, Office font fallbacks | Verified | Browser (calibre demo.docx, POI sample.docx, ODT/ODS/ODP) |
+| U-10 | Demo | Product-style home page, host-app embed page | Verified | Browser screenshots at 1440×900 |
+| D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 
 ## Verification log (2026-12-09)
 
-- PHPUnit: 77 tests passing on Laravel 13.46 / PHP 8.4, Laravel 13.46 / PHP 8.5, Laravel 12.76 / PHP 8.4, Laravel 11.57 / PHP 8.4, and lowest versions Laravel 11.0.3, 12.0.1 and 13.0.0. No deprecations from package code.
-- Not run locally: PHP 8.2 and 8.3 (not installed). The CI matrix covers them.
-- Browser (Chromium via Playwright, workbench demo) passed with no console errors and no external requests: PDF, DOCX, XLSX, PPTX, ODT, ODS, ODP, CSV, ZIP (nested search), JSON, PHP, Markdown and TXT highlighting, JPG, PNG, SVG, WAV, MP4 (seek), RAR → download page, embedded component.
-- Not browser-tested: Firefox and Safari; mobile viewports; S3 temporary-URL redirect (unit-level only, no S3 bucket available).
+- PHPUnit: 86 tests, 248 assertions passing on Laravel 13 / PHP 8.4, Laravel 12 / PHP 8.4, and Laravel 11.0.3 (lowest) / PHP 8.4. Deprecation notices come only from vendor packages.
+- Earlier in the session the full matrix also passed (Laravel 13 on PHP 8.5; lowest 12.0.1 and 13.0.0). PHP 8.2 and 8.3 were not run locally; CI covers them.
+- Browser (Chromium via Playwright, workbench demo): 31 sample files opened with no console errors and no failed requests. Samples include real-world files: the pdf.js TraceMonkey paper (14 pages), TAMReview.pdf, the calibre DOCX demo, Apache POI test decks, documents and spreadsheets, Unsplash photos and Wikimedia SVG/PNG. Light and dark mode both checked.
+- Not browser-tested: Firefox and Safari; real touch devices (swipe and pinch were coded but only tested with mouse and keyboard); S3 temporary-URL redirect.
 
-## Known limitations (documented in the README)
+## Known limitations
 
+- PDF search highlights the whole text run that contains the match, not just the matched characters.
+- PPTX rendering fidelity is limited by PPTXjs: chart colours use nvd3 defaults, and speaker notes, animations and SmartArt are not shown. Re-evaluate the engine before 4.0 (planv3 §17 note).
+- The spreadsheet viewer (Luckysheet) keeps its own light UI in dark mode.
 - ODF previews keep content, not layout.
 - Non-local disks stream through PHP without range support unless `stream.use_temporary_urls` is enabled.
-- PPTXjs (needs jQuery) and Luckysheet appear inactive upstream (unverified): candidates for replacement in 3.x.
 - A signed URL is valid for anyone holding it until it expires, unless a gate is configured.
 
 ## Release checklist (maintainer)
@@ -39,7 +57,11 @@ Last updated: 2026-12-09 · Branch: `develop/v3` · Target: v3.0.0 (not tagged; 
 2. Set the release date on `## [3.0.0]` in `CHANGELOG.md`.
 3. Tag `3.0.0` (existing tags use no `v` prefix) and publish the GitHub release; Packagist picks the tag up.
 4. Smoke-test in a fresh app: `composer require vish4395/laravel-file-viewer:^3.0 && php artisan file-viewer:install`, then preview a PDF from a private disk.
+5. Take README screenshots from the workbench demo (`composer serve`).
 
-## Next
+## Next (first incomplete Tier A tasks)
 
-See `docs/planv3.md`, section 4 (M1: viewer UX hardening).
+1. Disk allowlist `security.allowed_disks` (planv3 §27).
+2. DOCX viewer: zoom and in-document search (planv3 §15).
+3. JSON tree view and rendered Markdown preview with sanitization (planv3 §18; Markdown is Tier B).
+4. Browser checks in Firefox and Safari, and on a phone-sized viewport.

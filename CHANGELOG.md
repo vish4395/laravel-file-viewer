@@ -21,6 +21,16 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - ODT/ODS/ODP previews using an ODF-only build of [officeParser](https://github.com/harshankur/officeParser) (MIT), converted to HTML in the browser and shown in a sandboxed iframe. Content-faithful, not layout-faithful: page layout, headers/footers and positioned images are not kept.
 - ZIP archive viewer with a folder tree and search; configurable Prism themes and a JSON/JS/HTML/CSS/XML formatter in the code viewer; `csv_row_limit`, `pptx_slides_scale` and `code_theme` options.
 - Test suite (PHPUnit + Testbench) and a GitHub Actions matrix for PHP 8.2–8.5 and Laravel 11–13.
+- **New viewer interface** shared by every format: a redesigned header (file type, size, page/slide/row counts), labelled and keyboard-focusable actions with tooltips, a "link copied" toast, consistent loading and error states with *Try again* and *Download* actions, and responsive layouts down to phone width.
+- **Light, dark and system themes** with a theme switcher that remembers the user's choice (`ui.theme`, `ui.theme_switcher`), plus a configurable accent colour (`ui.accent`). Document frames follow the theme of the page around them.
+- **Image viewer**: zoom in and out (buttons, `+`/`-`, mouse wheel, pinch), actual size, fit to screen, rotate left and right, flip horizontally and vertically, reset, live zoom percentage, image dimensions in the header and a checkerboard behind transparent images.
+- **PDF viewer**: page thumbnails, page number input, previous and next page, zoom presets (fit width, fit page, 50–300 %) and `Ctrl`+wheel zoom, rotate, text search with highlighted matches (`Ctrl`/`Cmd`+`F`), selectable text, sharp rendering on high-DPI screens, lazy rendering of visible pages only, a download progress bar and a password prompt for protected PDFs.
+- **PowerPoint presenter**: slides scale to fit any window and aspect ratio, a thumbnail rail, slide number input, zoom, keyboard (`←`/`→`, `Home`/`End`, `PgUp`/`PgDn`) and swipe navigation, and a fullscreen slideshow mode (`P`).
+- **CSV viewer**: delimiter detection (comma, semicolon, tab, pipe), UTF-8 BOM handling, row numbers, a sticky header, sortable columns, row filtering with highlighted matches and right-aligned numeric columns.
+- **Code viewer**: line numbers, a wrap-lines toggle (`W`), copy contents, and an `auto` syntax theme that follows light/dark mode (new default for `code_theme`). Files over 1 MB are shown without highlighting so the page stays responsive.
+- **Archive viewer**: collapsible folders, file-type icons and correct folder counts for ZIP files that store no folder entries.
+- Office font fallbacks: documents that use Calibri, Aptos, Cambria, Segoe UI and similar fonts render with a metric-compatible local font instead of the browser's serif default.
+- Workbench demo redesigned: a product-style home page with filters and search, and an embed page that shows the component inside a sample host application.
 
 ### Changed
 - All viewer assets are self-hosted (Tailwind, Font Awesome, Prism, Luckysheet, PDF.js, Video.js, Viewer.js, js-beautify): no CDN requests.
@@ -29,6 +39,9 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - RAR/TAR/GZIP archives get the download page instead of an empty details header.
 - The Google Docs fallback uses the standard `https://docs.google.com/viewer` URL.
 - The download button forces a download (`Content-Disposition: attachment`) for streamed files.
+- `code_theme` defaults to `auto` (light theme in light mode, dark theme in dark mode). Set it to `prism-tomorrow` to keep the previous default.
+- `pptx_slides_scale` is deprecated and ignored: slides now scale to fit the window.
+- PowerPoint slides no longer use PPTXjs's built-in slide UI (`divs2slides`); the package's own presenter replaces it.
 - Streamed files are sent with a `sandbox` Content-Security-Policy unless they are a passive type (raster image, audio, video, PDF, plain text, CSV), so opening the file URL directly cannot run scripts on your domain.
 
 ### Fixed
@@ -41,6 +54,13 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - The code viewer crashed where `localStorage` is unavailable, and an unknown `code_theme` value produced a broken stylesheet URL.
 - `formatBytes()` reported files of 1 PB and more as "1 TB".
 - ODF files sniffed as `application/zip` were sent to the archive viewer.
+- PowerPoint: presentations with an empty table-style list (written by python-pptx and other tools) rendered no slides at all; one unsupported shape no longer aborts the whole presentation; text boxes no longer get a black outline that PowerPoint does not draw. These are local patches to PPTXjs, listed in `resources/assets/officetohtml/PPTXjs/PATCHES.md`.
+- The toolbar no longer appears before a viewer has finished loading.
+- `composer serve` stopped after five minutes (Composer's script timeout).
+
+### Security
+- PDF documents are opened with `isEvalSupported: false`, which closes CVE-2024-4367 (JavaScript execution through crafted fonts) in the bundled pdf.js 3.11.174. A test enforces this for every `getDocument()` call.
+- Invalid `ui.theme` and `ui.accent` values fall back to safe defaults and cannot inject markup into the page.
 
 ### Removed
 - Unused vendored files (about 20 MB): the old officeToHtml bundle (SheetJS, docx, pdf, jQuery UI, image viewer), `loading.gif` and `office.css`. Republish assets after upgrading.
