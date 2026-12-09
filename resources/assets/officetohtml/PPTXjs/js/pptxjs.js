@@ -604,6 +604,16 @@
         }
 
         function processNodesInSlide(nodeKey, nodeValue, warpObj) {
+            // laravel-file-viewer patch 2: one unsupported shape must not abort the whole presentation.
+            try {
+                return processNodesInSlideUnsafe(nodeKey, nodeValue, warpObj);
+            } catch (e) {
+                if (window.console) console.warn("PPTXjs: skipped a " + nodeKey + " element it could not render", e);
+                return "";
+            }
+        }
+
+        function processNodesInSlideUnsafe(nodeKey, nodeValue, warpObj) {
             
             var result = "";
             
@@ -7631,8 +7641,10 @@
                     if(tbleStyleId !== undefined){
                         //get Style from tableStyles.xml by {var tbleStyleId}
                         //table style object : tableStyles
-                        var tbleStylList = tableStyles["a:tblStyleLst"]["a:tblStyle"];
-                        if(tbleStylList.constructor === Array){
+                        var tbleStylList = getTextByPathList(tableStyles, ["a:tblStyleLst", "a:tblStyle"]); // laravel-file-viewer patch 1: empty style list
+                        if(tbleStylList === undefined){
+                            // no table styles defined: use defaults
+                        }else if(tbleStylList.constructor === Array){
                             for(var k=0;k<tbleStylList.length;k++){
                                 if(tbleStylList[k]["attrs"]["styleId"] == tbleStyleId){
                                     thisTblStyle = tbleStylList[k];
@@ -7644,6 +7656,7 @@
                             }
                         }
                     }
+                    if(thisTblStyle === undefined) thisTblStyle = {}; // laravel-file-viewer patch 1: no matching table style
                         //console.log(thisTblStyle);
                     if(i==0 && firstRowAttr !== undefined){
                         var fillColor="fff";
@@ -7795,7 +7808,7 @@
                                 if(tbleStyleId !== undefined){
                                     //get Style from tableStyles.xml by {var tbleStyleId}
                                     //table style object : tableStyles
-                                    var tbleStylList = tableStyles["a:tblStyleLst"]["a:tblStyle"];
+                                    var tbleStylList = [].concat(getTextByPathList(tableStyles, ["a:tblStyleLst", "a:tblStyle"]) || []); // laravel-file-viewer patch 1
                                     
                                     for(var k=0;k<tbleStylList.length;k++){
                                         if(tbleStylList[k]["attrs"]["styleId"] == tbleStyleId){
@@ -8485,6 +8498,12 @@
                 
             }
             
+            // laravel-file-viewer patch 3: a shape with no outline (no a:ln colour, a:ln/a:noFill, no style
+            // line reference) has no border in PowerPoint. Upstream drew a black 1pt box around every such
+            // text placeholder.
+            if (bType == "shape" && !isSvgMode && (borderColor === undefined || getTextByPathList(lineNode, ["a:noFill"]) !== undefined)) {
+                return "";
+            }
             if (borderColor === undefined) {
                 if (isSvgMode) {
                     borderColor = "none";
