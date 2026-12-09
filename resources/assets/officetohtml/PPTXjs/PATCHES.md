@@ -28,6 +28,10 @@ is the unmodified upstream build and is not used. Search the file for `laravel-f
    `presentation.xml`.
 8. **Shape ids on pictures and groups.** Pictures and groups now carry `_id` (the numeric
    `p:cNvPr/@id`) like other shapes, so the viewer can match animations to elements.
+9. **Custom geometry.** Shapes with several paths or several `moveTo` commands (common in Canva
+   vector art) threw and were skipped; point coordinates were read with a comma-operator bug
+   (`node["attrs","x"]`), only one arc was supported, and path coordinate spaces were ignored. The
+   path builder was rewritten to replay every command in document order, scaled to the shape.
 
 When upgrading PPTXjs, re-apply these patches or check that upstream has fixed both cases.
 3. **No phantom outlines.** `getBorder` drew a black 1pt border around every HTML shape without
