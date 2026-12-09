@@ -63,6 +63,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - `composer serve` stopped after five minutes (Composer's script timeout).
 
 ### Security
+- **PowerPoint XSS (also present in 2.x):** PPTXjs concatenated hyperlink targets and shape names from the file into HTML attributes without escaping, so a crafted `.pptx` could run script on your domain as soon as it was previewed, without any click. Link targets are now limited to `http`, `https` and `mailto` and escaped, and every slide's HTML is sanitized with DOMPurify before it is inserted; remote images and media referenced by a deck are dropped. Upgrade if you preview presentations uploaded by users.
 - PDF documents are opened with `isEvalSupported: false`, which closes CVE-2024-4367 (JavaScript execution through crafted fonts) in the bundled pdf.js 3.11.174. A test enforces this for every `getDocument()` call.
 - Invalid `ui.theme` and `ui.accent` values fall back to safe defaults and cannot inject markup into the page.
 
