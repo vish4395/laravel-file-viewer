@@ -43,8 +43,10 @@ class LaravelFileViewer
                     case 'pdf':
                         return view('laravel-file-viewer::previewFilePdf', $viewdata);
                     case 'vnd.openxmlformats-officedocument.wordprocessingml.document':
-                    case 'msword':
                         return view('laravel-file-viewer::previewFileDocxjs', $viewdata);
+                    case 'msword':
+                        // Legacy binary .doc: docx-preview only reads the ZIP-based .docx format.
+                        return self::fallbackView($viewdata);
                     case 'vnd.openxmlformats-officedocument.spreadsheetml.sheet':
                     case 'vnd.ms-excel':
                         return view('laravel-file-viewer::previewFileExcel', $viewdata);
