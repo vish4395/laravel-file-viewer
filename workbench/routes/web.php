@@ -15,9 +15,10 @@ $kinds = [
     'archives' => ['label' => 'Archives', 'icon' => 'fa-file-zipper', 'ext' => ['zip', 'rar', 'tar', 'gz', '7z']],
 ];
 
-Route::get('/', function () use ($kinds) {
+$sampleFiles = function () use ($kinds) {
     $disk = Storage::disk('samples');
-    $files = collect($disk->allFiles())
+
+    return collect($disk->allFiles())
         ->reject(fn (string $path) => str_starts_with(basename($path), '.'))
         ->map(function (string $path) use ($disk, $kinds) {
             $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
@@ -37,6 +38,10 @@ Route::get('/', function () use ($kinds) {
             ['name', 'asc'],
         ])
         ->values();
+};
+
+Route::get('/', function () use ($kinds, $sampleFiles) {
+    $files = $sampleFiles();
 
     return view('demo::home', ['files' => $files, 'kinds' => $kinds]);
 });
@@ -44,4 +49,8 @@ Route::get('/', function () use ($kinds) {
 Route::get('/view', fn () => LaravelFileViewer::file((string) request('path'))
     ->metadata(['Source' => 'workbench/samples']));
 
-Route::get('/embed', fn () => view('demo::embed', ['path' => (string) request('path')]));
+Route::get('/embed', fn () => view('demo::embed', [
+    'path' => (string) request('path'),
+    'files' => $sampleFiles(),
+    'kinds' => $kinds,
+]));

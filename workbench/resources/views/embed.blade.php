@@ -16,8 +16,8 @@
         * { box-sizing: border-box; }
         body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f7fb; color: #0f172a; }
         a { color: inherit; text-decoration: none; }
-        .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-        .side { background: #0f172a; color: #cbd5e1; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; }
+        .app { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+        .side { background: #0f172a; color: #cbd5e1; padding: 20px 14px 24px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
         .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 22px; color: #fff; font-weight: 700; font-size: 16px; }
         .brand i { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #22c55e; color: #052e16; font-size: 14px; }
         .nav-label { padding: 14px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
@@ -26,11 +26,23 @@
         .nav:hover { background: rgba(255, 255, 255, .05); color: #fff; }
         .nav.active { background: rgba(255, 255, 255, .08); color: #fff; }
         .nav.active i { color: #22c55e; }
+        .nav .file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nav .file-size { margin-left: auto; font-size: 11px; color: #64748b; white-space: nowrap; }
+        .nav.active .file-size { color: #94a3b8; }
+        .nav:focus-visible, .side-search input:focus-visible, .picker:focus-visible, .btn:focus-visible { outline: 2px solid #22c55e; outline-offset: 2px; }
+        .side-search { position: relative; margin: 0 0 6px; }
+        .side-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #64748b; }
+        .side-search input { width: 100%; height: 34px; padding: 0 10px 0 32px; border-radius: 8px; border: 1px solid #1e293b; background: #111c33; color: #e2e8f0; font: 13px inherit; font-family: inherit; }
+        .side-empty { padding: 10px; font-size: 13px; color: #64748b; }
         .main { min-width: 0; display: flex; flex-direction: column; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font-size: 13px; font-weight: 500; color: #0f172a; white-space: nowrap; }
+        .btn:hover { background: #f8fafc; }
+        .picker { display: none; height: 34px; max-width: 46vw; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font: 13px inherit; font-family: inherit; padding: 0 8px; }
         .top { height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 28px; background: #fff; border-bottom: 1px solid #e5e7eb; }
         .crumbs { font-size: 14px; color: #64748b; display: flex; gap: 8px; align-items: center; min-width: 0; }
         .crumbs b { color: #0f172a; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .avatar { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+        .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
         .content { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
         h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.02em; }
         .sub { margin: 0 0 18px; color: #64748b; font-size: 14px; }
@@ -47,26 +59,53 @@
         .activity i { color: #94a3b8; margin-top: 3px; }
         .missing { padding: 48px; text-align: center; color: #64748b; }
         @media (max-width: 1100px) { .content { grid-template-columns: 1fr; } }
-        @media (max-width: 760px) { .app { grid-template-columns: 1fr; } .side { display: none; } .content { padding: 16px; } }
+        @media (max-width: 760px) { .app { grid-template-columns: 1fr; } .side { display: none; } .content { padding: 16px; } .picker { display: block; } .crumbs, .avatar { display: none; } .top { padding: 0 16px; } }
     </style>
 </head>
 <body>
 <div class="app">
-    <aside class="side" aria-label="Application">
+    <aside class="side" aria-label="Sample files">
         <div class="brand"><i class="fa-solid fa-leaf" aria-hidden="true"></i> Acme Docs</div>
-        <a class="nav" href="{{ url('/') }}"><i class="fa-solid fa-house" aria-hidden="true"></i> Dashboard</a>
-        <a class="nav active" href="{{ url('/') }}" aria-current="page"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Documents</a>
-        <a class="nav" href="{{ url('/') }}"><i class="fa-solid fa-users" aria-hidden="true"></i> Clients</a>
-        <a class="nav" href="{{ url('/') }}"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Contracts</a>
-        <div class="nav-label">Workspace</div>
-        <a class="nav" href="{{ url('/') }}"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Reports</a>
-        <a class="nav" href="{{ url('/') }}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</a>
+        <a class="nav" href="{{ url('/') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All samples</a>
+        <label class="side-search" style="margin-top:10px">
+            <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Filter files</span>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="side-q" placeholder="Filter files" autocomplete="off">
+        </label>
+        @foreach ($files->groupBy('kind') as $kind => $group)
+            <div class="nav-label" data-group>{{ $kinds[$kind]['label'] ?? 'Other' }}</div>
+            @foreach ($group as $file)
+                <a class="nav{{ $file['path'] === $path ? ' active' : '' }}"
+                   href="{{ url('/embed').'?path='.rawurlencode($file['path']) }}"
+                   data-name="{{ strtolower($file['name']) }}"
+                   title="{{ $file['name'] }}"
+                   @if ($file['path'] === $path) aria-current="page" @endif>
+                    <i class="{{ $file['icon'] }}" aria-hidden="true"></i>
+                    <span class="file-name">{{ $file['name'] }}</span>
+                    <span class="file-size">{{ $file['size'] }}</span>
+                </a>
+            @endforeach
+        @endforeach
+        <p class="side-empty" id="side-none" hidden>No files match.</p>
     </aside>
 
     <div class="main">
         <header class="top">
             <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url('/') }}">Documents</a> <i class="fa-solid fa-chevron-right" style="font-size:10px" aria-hidden="true"></i> <b>{{ $name ?: 'No file' }}</b></nav>
-            <span class="avatar" aria-hidden="true">JD</span>
+            <div class="top-actions">
+                <label style="display:contents">
+                    <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Choose a file</span>
+                    <select class="picker" onchange="if (this.value) location.href = this.value">
+                        @foreach ($files as $file)
+                            <option value="{{ url('/embed').'?path='.rawurlencode($file['path']) }}" @selected($file['path'] === $path)>{{ $file['name'] }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                @if ($exists)
+                    <a class="btn" href="{{ url('/view').'?path='.rawurlencode($path) }}"><i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i> Full page</a>
+                @endif
+                <span class="avatar" aria-hidden="true">JD</span>
+            </div>
         </header>
 
         <div class="content">
@@ -99,5 +138,26 @@
         </div>
     </div>
 </div>
+<script>
+(function () {
+    var links = document.querySelectorAll('.side a.nav[data-name]');
+    var labels = document.querySelectorAll('.side [data-group]');
+    var input = document.getElementById('side-q');
+    var none = document.getElementById('side-none');
+    var active = document.querySelector('.side a.nav.active');
+    if (active) active.scrollIntoView({ block: 'center' });
+
+    input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase(), shown = 0;
+        links.forEach(function (a) { var ok = !q || a.dataset.name.indexOf(q) !== -1; a.hidden = !ok; if (ok) shown++; });
+        labels.forEach(function (label) {
+            var el = label.nextElementSibling, any = false;
+            while (el && !el.hasAttribute('data-group') && el.tagName === 'A') { if (!el.hidden) any = true; el = el.nextElementSibling; }
+            label.hidden = !any;
+        });
+        none.hidden = shown > 0;
+    });
+})();
+</script>
 </body>
 </html>
