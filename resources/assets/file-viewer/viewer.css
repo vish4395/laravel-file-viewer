@@ -520,6 +520,9 @@
 
 .fv-state--error .fv-state-icon { color: var(--fv-danger); }
 
+.fv-stage--media .fv-state-icon { background: rgba(255, 255, 255, .08); color: rgba(231, 233, 238, .8); }
+.fv-stage--media .fv-state--error .fv-state-icon { color: #ff8a65; }
+
 .fv-state-title {
     margin: 0;
     font-size: 15px;

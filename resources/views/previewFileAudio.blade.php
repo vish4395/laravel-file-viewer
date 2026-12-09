@@ -19,12 +19,38 @@
                 <audio id="audio-player" controls preload="metadata" style="width:100%" src="{{ $fileUrl }}">
                     {{ __('Your browser does not support the audio element.') }}
                 </audio>
+                <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:12.5px;color:rgba(231,233,238,.7)">
+                    <label for="fv-audio-speed">{{ __('Speed') }}</label>
+                    <select id="fv-audio-speed" style="height:30px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:13px var(--fv-font)">
+                        <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+                    </select>
+                </div>
             </div>
         </div>
     </main>
 </div>
 
 <script>
+(function () {
+    var UI = window.FileViewerUI;
+    var audioEl = document.getElementById('audio-player');
+    var card = audioEl.parentElement;
+    var unsupported = function () {
+        card.hidden = true;
+        UI.state(card.parentElement, 'error', {
+            icon: 'fa-music',
+            title: @json(__('Your browser cannot play this audio file')),
+            text: @json(__('The format or codec of this file (:ext) is not supported by this browser. Download it to listen in an audio player.', ['ext' => strtoupper((string) $extension)])),
+            download: @json($downloadUrl ?? $fileUrl)
+        });
+    };
+    var audioType = @json(strtolower((string) strtok($type, ';')));
+    if (audioType && audioEl.canPlayType && audioEl.canPlayType(audioType) === '' && audioType !== 'audio/x-wav' && audioType !== 'audio/wave') { unsupported(); return; }
+    audioEl.addEventListener('error', function () {
+        if (audioEl.error && (audioEl.error.code === 4 || audioEl.error.code === 3)) unsupported();
+    });
+    document.getElementById('fv-audio-speed').addEventListener('change', function () { audioEl.playbackRate = parseFloat(this.value); });
+})();
 (function () {
     var audio     = document.getElementById('audio-player');
     var canvas    = document.getElementById('audio-visualizer');

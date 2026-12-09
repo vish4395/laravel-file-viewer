@@ -1,4 +1,8 @@
-<?php $page_title = $fileName; ?>
+<?php
+$page_title = $fileName;
+$videoType = strtolower((string) strtok($type, ';'));
+$videoType = $videoType === 'video/quicktime' ? 'video/mp4' : $videoType;
+?>
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
 @push('styles')
@@ -11,18 +15,15 @@
     @include('laravel-file-viewer::previewFileDetails')
 
     <main class="fv-main">
-        <div class="fv-stage fv-stage--media" style="display:flex;align-items:center;justify-content:center;padding:24px">
-        <div style="width:min(1100px,100%)">
+        <div class="fv-stage fv-stage--media" id="fv-video-stage" style="display:flex;align-items:center;justify-content:center;padding:24px">
+        <div style="width:min(1100px,100%)" id="fv-video-wrap">
             <video id="my-video"
                    class="video-js vjs-theme-forest vjs-big-play-centered"
                    controls
-                   preload="auto"
-                   data-setup='{"fluid": true, "responsive": true}'>
-                <source src="{{ $fileUrl }}" type="{{ strtolower((string) strtok($type, ';')) === 'video/quicktime' ? 'video/mp4' : strtolower((string) strtok($type, ';')) }}" />
-                <p class="vjs-no-js">
-                    To view this video please enable JavaScript, and consider upgrading to a
-                    web browser that <a href="https://videojs.com/html5-video-support/" target="_blank">supports HTML5 video</a>.
-                </p>
+                   preload="metadata"
+                   playsinline>
+                <source src="{{ $fileUrl }}" type="{{ $videoType }}" />
+                <p class="vjs-no-js">{{ __('To view this video, enable JavaScript.') }}</p>
             </video>
         </div>
         </div>
@@ -32,4 +33,37 @@
 
 @push('scripts')
 <script src="{{ asset('vendor/laravel-file-viewer/videojs/video.min.js') }}"></script>
+<script>
+(function () {
+    var UI = window.FileViewerUI;
+    var stage = document.getElementById('fv-video-stage');
+    var wrap = document.getElementById('fv-video-wrap');
+    var type = @json($videoType);
+    var unsupported = function () {
+        wrap.hidden = true;
+        UI.state(stage, 'error', {
+            icon: 'fa-film',
+            title: @json(__('Your browser cannot play this video')),
+            text: @json(__('The format or codec of this file (:ext) is not supported by this browser. Download it to watch it in a video player.', ['ext' => strtoupper((string) $extension)])),
+            download: @json($downloadUrl ?? $fileUrl)
+        });
+    };
+    // canPlayType() is '' when the browser certainly cannot play the type (e.g. MKV, AVI).
+    var probe = document.createElement('video');
+    if (type && probe.canPlayType && probe.canPlayType(type) === '') { unsupported(); return; }
+
+    var player = videojs('my-video', {
+        fluid: true,
+        responsive: true,
+        playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
+        controlBar: { pictureInPictureToggle: true }
+    });
+    player.on('error', function () {
+        var error = player.error();
+        // 4 = MEDIA_ERR_SRC_NOT_SUPPORTED, 3 = decode error: the codec inside the file is unsupported.
+        if (error && (error.code === 4 || error.code === 3)) { player.dispose(); unsupported(); }
+    });
+    UI.keys({ k: function () { player.paused() ? player.play() : player.pause(); } });
+})();
+</script>
 @endpush
