@@ -1,6 +1,6 @@
 <?php
 $page_title = $fileName;
-$odfType = match (strtok($type, ';')) {
+$odfType = in_array($extension ?? '', ['odt', 'ods', 'odp'], true) ? $extension : match (strtok($type, ';')) {
     'application/vnd.oasis.opendocument.spreadsheet' => 'ods',
     'application/vnd.oasis.opendocument.presentation' => 'odp',
     default => 'odt',

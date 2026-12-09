@@ -3,135 +3,242 @@
 namespace Vish4395\LaravelFileViewer;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Vish4395\LaravelFileViewer\Contracts\Renderer;
+use Vish4395\LaravelFileViewer\Renderers\RendererRegistry;
+use Vish4395\LaravelFileViewer\Security\PathGuard;
 
 class LaravelFileViewer
 {
-    public static function show(string $fileName, string $filePath, string $fileUrl, ?string $disk = null, array $fileData = []): View
+    /**
+     * Render the preview page for a file on a storage disk.
+     *
+     * When $fileUrl is null the file is served through the package's signed stream route,
+     * so private disks (local, S3, ...) work without a public URL.
+     *
+     * @param  array<int|string, mixed>  $fileData  Details shown in the header: a list of
+     *                                              ['label' => ..., 'value' => ...] or a label => value map.
+     */
+    public static function show(string $fileName, string $filePath, ?string $fileUrl = null, ?string $disk = null, array $fileData = [], ?int $expiresInMinutes = null): View
     {
-        $disk    = $disk ?? config('laravel-file-viewer.default_disk', 'public');
-        $storage = Storage::disk($disk);
+        $file = static::makeFile($fileName, $filePath, $fileUrl, $disk, $fileData, $expiresInMinutes);
 
-        if (!$storage->exists($filePath)) {
+        return static::render($file);
+    }
+
+    /**
+     * Start a fluent preview on a disk: LaravelFileViewer::disk('s3')->file('a.pdf')->render().
+     */
+    public static function disk(?string $disk = null): PendingPreview
+    {
+        return (new PendingPreview)->disk($disk);
+    }
+
+    /**
+     * Start a fluent preview on the default disk.
+     */
+    public static function file(string $path): PendingPreview
+    {
+        return (new PendingPreview)->file($path);
+    }
+
+    /**
+     * Register a custom renderer, or replace a built-in one by using the same name.
+     */
+    public static function registerRenderer(Renderer $renderer): void
+    {
+        static::renderers()->register($renderer);
+    }
+
+    public static function renderers(): RendererRegistry
+    {
+        return app(RendererRegistry::class);
+    }
+
+    /**
+     * Build the PreviewFile for a disk path, checking that it may be served and exists.
+     *
+     * @param  array<int|string, mixed>  $fileData
+     */
+    public static function makeFile(string $fileName, string $filePath, ?string $fileUrl = null, ?string $disk = null, array $fileData = [], ?int $expiresInMinutes = null): PreviewFile
+    {
+        $disk = $disk ?? (string) config('laravel-file-viewer.default_disk', 'public');
+        $path = PathGuard::check($filePath);
+
+        if ($path === null) {
             abort(404, __('file_not_found_or_deleted'));
         }
 
-        $type    = self::resolveMimeType($storage->mimeType($filePath), $filePath);
-        $metadata = ['size' => $storage->size($filePath)];
-        $iconClass           = self::getIconClass($type);
-        $filesizebyteformat  = self::formatBytes($metadata['size']);
-        $viewdata = compact('fileName', 'fileUrl', 'type', 'fileData', 'metadata', 'iconClass', 'filesizebyteformat');
+        static::authorize($disk, $path);
 
-        // Strip MIME parameters (e.g. "text/plain; charset=UTF-8" → "text/plain")
-        [$mainType, $rawSubtype] = explode('/', $type, 2) + ['', ''];
-        $subtype = strtok($rawSubtype, ';');
+        $storage = Storage::disk($disk);
 
-        switch ($mainType) {
-            case 'image':
-                return view('laravel-file-viewer::previewFileImage', $viewdata);
-            case 'audio':
-                return view('laravel-file-viewer::previewFileAudio', $viewdata);
-            case 'video':
-                return view('laravel-file-viewer::previewFileVideo', $viewdata);
-            case 'text':
-                if ($subtype === 'csv') {
-                    return view('laravel-file-viewer::previewFileCsv', $viewdata);
-                }
-                return view('laravel-file-viewer::previewFileText', $viewdata);
-            case 'application':
-                switch ($subtype) {
-                    case 'pdf':
-                        return view('laravel-file-viewer::previewFilePdf', $viewdata);
-                    case 'vnd.openxmlformats-officedocument.wordprocessingml.document':
-                        return view('laravel-file-viewer::previewFileDocxjs', $viewdata);
-                    case 'msword':
-                        // Legacy binary .doc: docx-preview only reads the ZIP-based .docx format.
-                        return self::fallbackView($viewdata);
-                    case 'vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-                    case 'vnd.ms-excel':
-                        return view('laravel-file-viewer::previewFileExcel', $viewdata);
-                    case 'vnd.openxmlformats-officedocument.presentationml.presentation':
-                    case 'vnd.ms-powerpoint':
-                        return view('laravel-file-viewer::previewFilePptx', $viewdata);
-                    case 'vnd.oasis.opendocument.text':
-                    case 'vnd.oasis.opendocument.spreadsheet':
-                    case 'vnd.oasis.opendocument.presentation':
-                        return view('laravel-file-viewer::previewFileOdf', $viewdata);
-                    case 'zip':
-                    case 'x-zip-compressed':
-                        // The archive viewer reads entries with JSZip, which only understands ZIP.
-                        return view('laravel-file-viewer::previewFileArchive', $viewdata);
-                    case 'x-rar-compressed':
-                    case 'vnd.rar':
-                    case 'x-tar':
-                    case 'gzip':
-                    case 'x-gzip':
-                        return view('laravel-file-viewer::previewFileDetails', $viewdata);
-                    case 'json':
-                    case 'javascript':
-                        return view('laravel-file-viewer::previewFileText', $viewdata);
-                    default:
-                        return self::fallbackView($viewdata);
-                }
-            default:
-                return self::fallbackView($viewdata);
+        if (! $storage->exists($path)) {
+            abort(404, __('file_not_found_or_deleted'));
         }
+
+        $lastModified = null;
+        try {
+            $lastModified = $storage->lastModified($path);
+        } catch (\Throwable) {
+            // Some adapters cannot report it; it is informational only.
+        }
+
+        return new PreviewFile(
+            name: $fileName !== '' ? $fileName : basename($path),
+            path: $path,
+            disk: $disk,
+            url: $fileUrl ?? static::streamUrl($disk, $path, $fileName, false, $expiresInMinutes),
+            downloadUrl: $fileUrl ?? static::streamUrl($disk, $path, $fileName, true, $expiresInMinutes),
+            mimeType: PreviewFile::resolveMimeType($storage->mimeType($path), $path),
+            extension: PreviewFile::extensionOf($path),
+            size: (int) $storage->size($path),
+            lastModified: $lastModified,
+            fileData: static::normalizeFileData($fileData),
+        );
     }
 
-    private static function resolveMimeType(string $detected, string $filePath): string
+    public static function render(PreviewFile $file): View
     {
-        // ODF files are ZIP-based, so content-sniffing detectors often return application/zip.
-        // Prefer the extension for known ODF formats.
-        $extensionMap = [
-            'odt' => 'application/vnd.oasis.opendocument.text',
-            'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
-            'odp' => 'application/vnd.oasis.opendocument.presentation',
+        $type = $file->mimeType;
+        $viewData = [
+            'file' => $file,
+            'fileName' => $file->name,
+            'fileUrl' => $file->url,
+            'downloadUrl' => $file->downloadUrl ?? $file->url,
+            'type' => $type,
+            'extension' => $file->extension,
+            'fileData' => $file->fileData,
+            'metadata' => ['size' => $file->size],
+            'iconClass' => static::getIconClass($type),
+            'filesizebyteformat' => static::formatBytes($file->size),
         ];
-        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        if (isset($extensionMap[$ext])) {
-            return $extensionMap[$ext];
+
+        $renderer = static::renderers()->resolve($file);
+
+        if ($renderer !== null) {
+            return $renderer->render($file, $viewData);
         }
-        return $detected;
+
+        return static::fallbackView($viewData);
     }
 
+    /**
+     * Signed, expiring URL that streams a file through the package.
+     */
+    public static function streamUrl(string $disk, string $path, ?string $name = null, bool $download = false, ?int $expiresInMinutes = null): string
+    {
+        $parameters = array_filter([
+            'disk' => $disk,
+            'path' => $path,
+            'name' => $name !== null && $name !== '' && $name !== basename($path) ? $name : null,
+            'download' => $download ? 1 : null,
+        ], fn ($value) => $value !== null);
+
+        return URL::temporarySignedRoute('laravel-file-viewer.file', static::expiry($expiresInMinutes), $parameters);
+    }
+
+    /**
+     * Signed, expiring URL of the full preview page, for links and iframes.
+     *
+     * @param  array<int|string, mixed>  $fileData
+     */
+    public static function previewUrl(string $disk, string $path, ?string $name = null, array $fileData = [], ?int $expiresInMinutes = null): string
+    {
+        $normalized = static::normalizeFileData($fileData);
+        $parameters = array_filter([
+            'disk' => $disk,
+            'path' => $path,
+            'name' => $name !== null && $name !== '' ? $name : null,
+            'meta' => $normalized !== [] ? json_encode($normalized, JSON_UNESCAPED_UNICODE) : null,
+            'expires_in' => $expiresInMinutes,
+        ], fn ($value) => $value !== null);
+
+        return URL::temporarySignedRoute('laravel-file-viewer.preview', static::expiry($expiresInMinutes), $parameters);
+    }
+
+    /**
+     * Apply the configured authorization gate. The gate receives ($user, $disk, $path).
+     */
+    public static function authorize(string $disk, string $path): void
+    {
+        $gate = config('laravel-file-viewer.authorization.gate');
+
+        if (is_string($gate) && $gate !== '') {
+            abort_unless(Gate::allows($gate, [$disk, $path]), 403);
+        }
+    }
+
+    private static function expiry(?int $minutes): \DateTimeInterface
+    {
+        $minutes ??= (int) config('laravel-file-viewer.url_expiry', 60);
+
+        return now()->addMinutes(max(1, $minutes));
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $fileData
+     * @return list<array{label: string, value: string}>
+     */
+    private static function normalizeFileData(array $fileData): array
+    {
+        $normalized = [];
+
+        foreach ($fileData as $key => $item) {
+            if (is_array($item) && array_key_exists('label', $item)) {
+                $normalized[] = ['label' => (string) $item['label'], 'value' => (string) ($item['value'] ?? '')];
+            } elseif (is_string($key) && (is_scalar($item) || $item instanceof \Stringable || $item === null)) {
+                $normalized[] = ['label' => $key, 'value' => (string) $item];
+            }
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @param  array<string, mixed>  $viewdata
+     */
     private static function fallbackView(array $viewdata): View
     {
         if (config('laravel-file-viewer.google_viewer_fallback', false)) {
             return view('laravel-file-viewer::previewFileGoogle', $viewdata);
         }
+
         return view('laravel-file-viewer::previewFileOffice', $viewdata);
     }
 
     public static function getIconClass(string $type): string
     {
         [$mainType, $rawSubtype] = explode('/', $type, 2) + ['', ''];
-        $subtype = strtok($rawSubtype, ';');
+        $subtype = strtolower(trim((string) strtok($rawSubtype, ';')));
 
-        return match ($mainType) {
+        return match (strtolower($mainType)) {
             'image' => 'fa-solid fa-file-image',
             'video' => 'fa-solid fa-file-video',
             'audio' => 'fa-solid fa-file-audio',
-            'text'  => match (true) {
-                $subtype === 'csv'  => 'fa-solid fa-file-csv',
+            'text' => match (true) {
+                $subtype === 'csv' => 'fa-solid fa-file-csv',
                 $subtype === 'json' => 'fa-solid fa-file-code',
-                default             => 'fa-solid fa-file-lines',
+                default => 'fa-solid fa-file-lines',
             },
             'application' => match ($subtype) {
-                'pdf'                                                              => 'fa-solid fa-file-pdf',
+                'pdf' => 'fa-solid fa-file-pdf',
                 'vnd.openxmlformats-officedocument.wordprocessingml.document',
                 'msword', 'rtf',
-                'vnd.oasis.opendocument.text'                                     => 'fa-solid fa-file-word',
+                'vnd.oasis.opendocument.text' => 'fa-solid fa-file-word',
                 'vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'vnd.ms-excel',
-                'vnd.oasis.opendocument.spreadsheet'                              => 'fa-solid fa-file-excel',
+                'vnd.oasis.opendocument.spreadsheet' => 'fa-solid fa-file-excel',
                 'vnd.openxmlformats-officedocument.presentationml.presentation',
                 'vnd.ms-powerpoint',
-                'vnd.oasis.opendocument.presentation'                             => 'fa-solid fa-file-powerpoint',
+                'vnd.oasis.opendocument.presentation' => 'fa-solid fa-file-powerpoint',
                 'zip', 'x-zip-compressed',
                 'x-rar-compressed', 'vnd.rar',
-                'x-tar', 'gzip', 'x-gzip'                                        => 'fa-solid fa-file-zipper',
-                'json'                                                             => 'fa-solid fa-file-code',
-                default                                                            => 'fa-solid fa-file',
+                'x-tar', 'gzip', 'x-gzip', 'x-7z-compressed' => 'fa-solid fa-file-zipper',
+                'json', 'javascript', 'xml' => 'fa-solid fa-file-code',
+                default => 'fa-solid fa-file',
             },
             default => 'fa-solid fa-file',
         };
@@ -142,9 +249,10 @@ class LaravelFileViewer
         if ($size <= 0) {
             return '0 bytes';
         }
-        $base     = log((float) $size) / log(1024);
-        $index    = (int) min(floor($base), 4); // cap at TB
+        $base = log((float) $size) / log(1024);
+        $index = (int) min(floor($base), 4); // cap at TB
         $suffixes = [' bytes', ' KB', ' MB', ' GB', ' TB'];
-        return round(pow(1024, $base - floor($base)), $precision) . $suffixes[$index];
+
+        return round(pow(1024, $base - $index), $precision).$suffixes[$index];
     }
 }

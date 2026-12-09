@@ -1,17 +1,77 @@
 <?php
 
 return [
-    'default_disk'          => env('FILE_VIEWER_DISK', 'public'),
+
+    /*
+     * Disk used when none is passed to show() or the fluent API.
+     */
+    'default_disk' => env('FILE_VIEWER_DISK', 'public'),
+
+    /*
+     * Lifetime, in minutes, of the signed URLs the package generates (file stream,
+     * preview page, DOCX/ODF frames). A video can only be seeked while its URL is valid.
+     */
+    'url_expiry' => env('FILE_VIEWER_URL_EXPIRY', 60),
+
+    /*
+     * Files no renderer supports get a download page. Set this to true to send them to
+     * the Google Docs viewer instead. That shares the file URL with Google, and only
+     * works when the URL is publicly reachable.
+     */
     'google_viewer_fallback' => env('FILE_VIEWER_GOOGLE_FALLBACK', false),
 
-    'toolbar' => [
-        'download'        => env('FILE_VIEWER_TOOLBAR_DOWNLOAD', true),
-        'open_in_new_tab' => env('FILE_VIEWER_TOOLBAR_NEW_TAB', true),
-        'copy_link'       => env('FILE_VIEWER_TOOLBAR_COPY_LINK', true),
-        'fullscreen'      => env('FILE_VIEWER_TOOLBAR_FULLSCREEN', true),
+    /*
+     * Package routes: /{prefix}/file, /preview, /docx-frame, /odf-frame. All are signed.
+     * Keep "web" (or another group that starts the session) if you use the gate below.
+     */
+    'routes' => [
+        'prefix' => env('FILE_VIEWER_ROUTE_PREFIX', 'laravel-file-viewer'),
+        'middleware' => ['web'],
     ],
 
-    'csv_row_limit'    => env('FILE_VIEWER_CSV_ROW_LIMIT', 5000),
+    /*
+     * Name of a Gate ability checked before a file is previewed or streamed, on every
+     * request. It receives ($user, string $disk, string $path). Null disables the check:
+     * then a valid signed URL is enough to read the file until it expires.
+     *
+     * Gate::define('view-file', fn (?User $user, string $disk, string $path) => ...);
+     */
+    'authorization' => [
+        'gate' => env('FILE_VIEWER_GATE'),
+    ],
+
+    'security' => [
+        // Refuse paths with a segment starting with a dot (.env, .git/config, ...).
+        'deny_hidden_files' => true,
+
+        // Refuse these extensions, whatever the disk.
+        'denied_extensions' => ['env', 'pem', 'key', 'p12', 'pfx', 'jks', 'keystore', 'kdbx', 'ppk'],
+    ],
+
+    'stream' => [
+        // For non-local disks that support it (S3, ...), redirect to a short-lived temporary
+        // URL instead of streaming through PHP. Needs CORS on the bucket for the JS viewers.
+        'use_temporary_urls' => env('FILE_VIEWER_USE_TEMPORARY_URLS', false),
+        'temporary_url_expiry' => 5,
+    ],
+
+    'renderers' => [
+        // Classes implementing Vish4395\LaravelFileViewer\Contracts\Renderer.
+        'register' => [],
+
+        // Names of built-in renderers to turn off, e.g. ['pptx'].
+        'disable' => [],
+    ],
+
+    'toolbar' => [
+        'download' => env('FILE_VIEWER_TOOLBAR_DOWNLOAD', true),
+        'open_in_new_tab' => env('FILE_VIEWER_TOOLBAR_NEW_TAB', true),
+        'copy_link' => env('FILE_VIEWER_TOOLBAR_COPY_LINK', true),
+        'fullscreen' => env('FILE_VIEWER_TOOLBAR_FULLSCREEN', true),
+    ],
+
+    'csv_row_limit' => env('FILE_VIEWER_CSV_ROW_LIMIT', 5000),
+
     'pptx_slides_scale' => env('FILE_VIEWER_PPTX_SLIDES_SCALE', '50%'),
 
     /*

@@ -17,45 +17,54 @@
 </div>
 
 <script>
-const audio      = document.getElementById('audio-player');
-const canvas     = document.getElementById('audio-visualizer');
-const canvasCtx  = canvas.getContext('2d');
+(function () {
+    var audio     = document.getElementById('audio-player');
+    var canvas    = document.getElementById('audio-visualizer');
+    var canvasCtx = canvas.getContext('2d');
+    var analyser  = null;
+    var dataArray = null;
+    var started   = false;
 
-const audioCtx   = new (window.AudioContext || window.webkitAudioContext)();
-const analyser   = audioCtx.createAnalyser();
-const source     = audioCtx.createMediaElementSource(audio);
+    // Web Audio silences cross-origin media served without CORS headers, so the
+    // visualizer is only wired up for same-origin files; others just play.
+    var sameOrigin = new URL(audio.currentSrc || audio.src, window.location.href).origin === window.location.origin;
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
 
-source.connect(analyser);
-analyser.connect(audioCtx.destination);
-
-analyser.fftSize = 256;
-const bufferLength = analyser.frequencyBinCount;
-const dataArray    = new Uint8Array(bufferLength);
-
-function draw() {
-    requestAnimationFrame(draw);
-    analyser.getByteFrequencyData(dataArray);
-
-    canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const barWidth = (canvas.width / bufferLength) * 2.5;
-    let x = 0;
-
-    for (let i = 0; i < bufferLength; i++) {
-        const barHeight = dataArray[i];
-        const r = Math.round(barHeight * 0.8 + 40);
-        const g = Math.round(80);
-        const b = Math.round(200 - barHeight * 0.5);
-        canvasCtx.fillStyle = `rgb(${r},${g},${b})`;
-        canvasCtx.beginPath();
-        canvasCtx.roundRect(x, canvas.height - barHeight / 2, Math.max(barWidth - 1, 1), barHeight / 2, 2);
-        canvasCtx.fill();
-        x += barWidth + 1;
+    function setup() {
+        if (analyser || !sameOrigin || !AudioContextClass) return null;
+        var audioCtx = new AudioContextClass();
+        var source = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+        return audioCtx;
     }
-}
 
-audio.addEventListener('play', function () {
-    audioCtx.resume().then(function () { draw(); });
-});
+    function draw() {
+        requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(dataArray);
+        canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+        var barWidth = (canvas.width / dataArray.length) * 2.5;
+        var x = 0;
+        for (var i = 0; i < dataArray.length; i++) {
+            var barHeight = dataArray[i];
+            canvasCtx.fillStyle = 'rgb(' + Math.round(barHeight * 0.8 + 40) + ',80,' + Math.round(200 - barHeight * 0.5) + ')';
+            canvasCtx.fillRect(x, canvas.height - barHeight / 2, Math.max(barWidth - 1, 1), barHeight / 2);
+            x += barWidth + 1;
+        }
+    }
+
+    var audioCtx = null;
+    audio.addEventListener('play', function () {
+        audioCtx = audioCtx || setup();
+        if (!audioCtx) return;
+        audioCtx.resume().then(function () {
+            if (!started) { started = true; draw(); }
+        });
+    });
+})();
 </script>
 @endsection

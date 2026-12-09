@@ -1,0 +1,91 @@
+<?php
+
+namespace Vish4395\LaravelFileViewer\Http\Controllers;
+
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\Response;
+use Vish4395\LaravelFileViewer\LaravelFileViewer;
+use Vish4395\LaravelFileViewer\PreviewFile;
+use Vish4395\LaravelFileViewer\Security\PathGuard;
+
+/**
+ * Streams a file from a storage disk. Reached only through a signed, expiring URL;
+ * the configured authorization gate is checked again on every request.
+ */
+class FileController
+{
+    /**
+     * Types a browser could run as active content if the stream URL were opened directly.
+     */
+    private const ACTIVE_TYPES = [
+        'text/html', 'application/xhtml+xml', 'image/svg+xml', 'text/xml', 'application/xml',
+        'text/javascript', 'application/javascript', 'application/x-javascript',
+    ];
+
+    public function __invoke(Request $request): Response
+    {
+        $disk = $request->query('disk');
+        $path = $request->query('path');
+
+        abort_unless(is_string($disk) && $disk !== '' && is_string($path), 404);
+
+        $path = PathGuard::check($path);
+        abort_if($path === null, 404);
+
+        LaravelFileViewer::authorize($disk, $path);
+
+        /** @var FilesystemAdapter $storage */
+        $storage = Storage::disk($disk);
+        abort_unless($storage->exists($path), 404);
+
+        $name = $request->query('name');
+        $name = is_string($name) && $name !== '' ? $name : basename($path);
+        $disposition = $request->boolean('download') ? HeaderUtils::DISPOSITION_ATTACHMENT : HeaderUtils::DISPOSITION_INLINE;
+        $mimeType = PreviewFile::resolveMimeType($storage->mimeType($path), $path);
+
+        $headers = [
+            'Content-Type' => $mimeType,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=0, must-revalidate',
+        ];
+
+        $base = strtolower(trim((string) strtok($mimeType, ';')));
+        if (in_array($base, self::ACTIVE_TYPES, true)) {
+            // Opened directly in a tab, the file is shown but its scripts cannot run.
+            $headers['Content-Security-Policy'] = "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'";
+        }
+
+        if ($storage->getAdapter() instanceof LocalFilesystemAdapter) {
+            // Supports HTTP Range requests (video seeking, partial PDF loading), ETag and Last-Modified.
+            $response = new BinaryFileResponse($storage->path($path), 200, $headers, false, null, true, true);
+            $response->headers->set('Content-Type', $mimeType);
+            $response->setContentDisposition($disposition, $name, $this->fallbackName($name));
+
+            return $response;
+        }
+
+        if (config('laravel-file-viewer.stream.use_temporary_urls', false) && $storage->providesTemporaryUrls()) {
+            $expiry = now()->addMinutes(max(1, (int) config('laravel-file-viewer.stream.temporary_url_expiry', 5)));
+
+            return redirect()->away($storage->temporaryUrl($path, $expiry, [
+                'ResponseContentType' => $mimeType,
+                'ResponseContentDisposition' => HeaderUtils::makeDisposition($disposition, $name, $this->fallbackName($name)),
+            ]));
+        }
+
+        return $storage->response($path, $name, $headers, $disposition);
+    }
+
+    private function fallbackName(string $name): string
+    {
+        $fallback = str_replace(['%', '/', '\\', '"'], '', Str::ascii($name));
+
+        return $fallback !== '' ? $fallback : 'file';
+    }
+}

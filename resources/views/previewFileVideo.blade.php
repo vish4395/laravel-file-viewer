@@ -17,7 +17,7 @@
                    controls
                    preload="auto"
                    data-setup='{"fluid": true, "responsive": true}'>
-                <source src="{{ $fileUrl }}" />
+                <source src="{{ $fileUrl }}" type="{{ strtolower((string) strtok($type, ';')) === 'video/quicktime' ? 'video/mp4' : strtolower((string) strtok($type, ';')) }}" />
                 <p class="vjs-no-js">
                     To view this video please enable JavaScript, and consider upgrading to a
                     web browser that <a href="https://videojs.com/html5-video-support/" target="_blank">supports HTML5 video</a>.

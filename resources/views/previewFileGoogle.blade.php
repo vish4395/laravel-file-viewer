@@ -8,7 +8,7 @@
     <div class="flex-1 overflow-hidden bg-slate-100">
         <iframe id="google"
                 class="w-full h-full border-0 block"
-                src="https://docs.google.com/a/{{ request()->getHost() }}/viewer?url={{ urlencode($fileUrl) }}&embedded=true"
+                src="https://docs.google.com/viewer?url={{ urlencode($fileUrl) }}&embedded=true"
                 allowfullscreen>
         </iframe>
     </div>

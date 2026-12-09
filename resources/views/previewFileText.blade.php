@@ -17,6 +17,10 @@ $themes = [
     'prism-one-dark'     => 'One Dark',
     'prism-vsc-dark-plus' => 'VS Code Dark+',
 ];
+if (! isset($themes[$defaultTheme])) {
+    $defaultTheme = 'prism-tomorrow';
+}
+$codeExtension = $extension ?? strtolower(pathinfo((string) parse_url($fileUrl, PHP_URL_PATH), PATHINFO_EXTENSION));
 ?>
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
@@ -88,7 +92,19 @@ $themes = [
     var FORMATTABLE = { json: true, js: true, html: true, htm: true, css: true, xml: true };
     var BEAUTIFY_OPTS = { indent_size: 2, wrap_line_length: 120, end_with_newline: true };
 
-    var ext       = @json(strtolower(pathinfo(parse_url($fileUrl, PHP_URL_PATH), PATHINFO_EXTENSION)));
+    var ext       = @json($codeExtension);
+    // File extension -> Prism language id. Anything else is shown as plain text.
+    var LANGUAGES = {
+        txt: 'plaintext', text: 'plaintext', log: 'log', md: 'markdown', markdown: 'markdown',
+        htm: 'html', html: 'html', xml: 'xml', svg: 'xml', vue: 'markup', mjs: 'javascript', cjs: 'javascript',
+        js: 'javascript', jsx: 'jsx', ts: 'typescript', tsx: 'tsx', json: 'json', yml: 'yaml', yaml: 'yaml',
+        toml: 'toml', ini: 'ini', conf: 'ini', properties: 'properties', py: 'python', rb: 'ruby', rs: 'rust',
+        kt: 'kotlin', cs: 'csharp', h: 'c', hpp: 'cpp', sh: 'bash', bash: 'bash', ps1: 'powershell',
+        php: 'php', sql: 'sql', css: 'css', scss: 'scss', less: 'less', go: 'go', java: 'java',
+        swift: 'swift', c: 'c', cpp: 'cpp', lua: 'lua', dart: 'dart', scala: 'scala', pl: 'perl',
+        r: 'r', dockerfile: 'docker', graphql: 'graphql', diff: 'diff', patch: 'diff'
+    };
+    var language  = Object.prototype.hasOwnProperty.call(LANGUAGES, ext) ? LANGUAGES[ext] : 'plaintext';
     var pre       = document.getElementById('text-preview');
     var bar       = document.getElementById('format-bar');
     var btn       = document.getElementById('format-btn');
@@ -104,12 +120,14 @@ $themes = [
     function applyTheme(name) {
         themeLink.href = baseUrl.replace(/\/$/, '') + '/' + name + '.min.css';
         select.value   = name;
-        localStorage.setItem(LS_KEY, name);
+        try { localStorage.setItem(LS_KEY, name); } catch (e) {}
     }
 
     // Restore from localStorage if set; option exists in select
-    var saved = localStorage.getItem(LS_KEY);
-    if (saved && select.querySelector('option[value="' + saved + '"]')) {
+    var saved = null;
+    try { saved = localStorage.getItem(LS_KEY); } catch (e) {}
+    var savedIsValid = Array.prototype.some.call(select.options, function (o) { return o.value === saved; });
+    if (saved && savedIsValid) {
         applyTheme(saved);
     }
 
@@ -121,7 +139,7 @@ $themes = [
 
     // ── Formatter ──────────────────────────────────────────────────────────
     function applyText(text) {
-        pre.className = 'language-' + (ext || 'plaintext') + ' flex-1 m-0 text-sm leading-relaxed p-4';
+        pre.className = 'language-' + language + ' flex-1 m-0 text-sm leading-relaxed p-4';
         pre.textContent = text;
         Prism.highlightElement(pre);
     }

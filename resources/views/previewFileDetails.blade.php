@@ -78,7 +78,7 @@ foreach ($iconColorMap as $key => $colors) {
     <div class="flex items-center gap-1 shrink-0">
         @isset($fileUrl)
             @if(config('laravel-file-viewer.toolbar.download', true))
-                <a href="{{ $fileUrl }}"
+                <a href="{{ $downloadUrl ?? $fileUrl }}"
                    download="{{ $fileName }}"
                    title="{{ __('Download') }}"
                    class="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">

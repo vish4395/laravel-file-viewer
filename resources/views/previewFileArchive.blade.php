@@ -40,19 +40,6 @@
             <ul id="archive-tree" class="m-0 p-0"></ul>
         </div>
 
-        <div id="archive-unsupported" class="hidden flex flex-col items-center justify-center gap-4 py-20 text-center">
-            <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center">
-                <i class="{{ $iconClass }} text-3xl text-slate-400"></i>
-            </div>
-            <div>
-                <p class="text-sm font-medium text-slate-700 mb-1">Archive contents cannot be listed</p>
-                <p class="text-xs text-slate-400">RAR and TAR archives require server-side extraction.</p>
-            </div>
-            <a href="{{ $fileUrl }}" download="{{ $fileName }}"
-               class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors">
-                <i class="fa-solid fa-download"></i> Download File
-            </a>
-        </div>
     </div>
 </div>
 @endsection
@@ -61,15 +48,7 @@
 <script src="{{ asset('vendor/laravel-file-viewer/docx-preview/jszip.min.js') }}"></script>
 <script>
 (function () {
-    var ext = @json(strtolower(pathinfo($fileName, PATHINFO_EXTENSION)));
-    var isZip = (ext === 'zip');
-
-    if (!isZip) {
-        document.getElementById('archive-loading').style.display = 'none';
-        document.getElementById('archive-unsupported').classList.remove('hidden');
-        return;
-    }
-
+    // Only ZIP files are routed here (by MIME type or .zip extension), so no extension check is needed.
     function formatBytes(bytes) {
         if (bytes === 0) return '0 B';
         var k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
@@ -92,12 +71,22 @@
         return root;
     }
 
+    function childKeys(node) {
+        return Object.keys(node).filter(function (k) { return k !== '__meta'; });
+    }
+
+    // True if this entry or anything below it matches the filter.
+    function matches(key, node, query) {
+        if (!query || key.toLowerCase().indexOf(query) !== -1) return true;
+        return childKeys(node).some(function (k) { return matches(k, node[k], query); });
+    }
+
     function renderTree(node, query) {
         var ul = document.createElement('ul');
         ul.className = 'archive-node m-0 p-0';
-        var keys = Object.keys(node).filter(function (k) { return k !== '__meta'; }).sort(function (a, b) {
-            var aDir = node[a].__meta && node[a].__meta.isDir;
-            var bDir = node[b].__meta && node[b].__meta.isDir;
+        var keys = childKeys(node).sort(function (a, b) {
+            var aDir = (node[a].__meta && node[a].__meta.isDir) || childKeys(node[a]).length > 0;
+            var bDir = (node[b].__meta && node[b].__meta.isDir) || childKeys(node[b]).length > 0;
             if (aDir && !bDir) return -1;
             if (!aDir && bDir) return 1;
             return a.localeCompare(b);
@@ -106,9 +95,10 @@
         keys.forEach(function (key) {
             var child = node[key];
             var meta  = child.__meta || {};
-            var isDir = meta.isDir || Object.keys(child).filter(function (k) { return k !== '__meta'; }).length > 0;
+            var kids  = childKeys(child);
+            var isDir = meta.isDir || kids.length > 0;
 
-            if (query && !key.toLowerCase().includes(query)) return;
+            if (!matches(key, child, query)) return;
 
             var li  = document.createElement('li');
             var div = document.createElement('div');
@@ -135,9 +125,10 @@
 
             li.appendChild(div);
 
-            var childKeys = Object.keys(child).filter(function (k) { return k !== '__meta'; });
-            if (childKeys.length) {
-                var nested = renderTree(child, query);
+            if (kids.length) {
+                // A folder whose own name matches shows all of its contents.
+                var childQuery = (query && key.toLowerCase().indexOf(query) !== -1) ? '' : query;
+                var nested = renderTree(child, childQuery);
                 nested.className += ' children';
                 li.appendChild(nested);
             }
@@ -162,7 +153,8 @@
             var fileCount = 0;
 
             zip.forEach(function (path, entry) {
-                var size = entry._data ? (entry._data.uncompressedSize || 0) : 0;
+                // JSZip exposes sizes only through its internal _data object.
+                var size = (entry._data && entry._data.uncompressedSize) || 0;
                 files.push({ name: path, dir: entry.dir, size: size, date: entry.date });
                 if (entry.dir) { dirCount++; } else { fileCount++; totalSize += size; }
             });
@@ -187,7 +179,7 @@
         })
         .catch(function (err) {
             var el = document.getElementById('archive-loading');
-            el.textContent = 'Failed to read archive: ' + err.message;
+            el.textContent = 'Failed to read archive: ' + (err && err.message ? err.message : err);
         });
 })();
 </script>
