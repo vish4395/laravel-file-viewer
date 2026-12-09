@@ -182,7 +182,9 @@
                 for(var i=0;i<rslt_ary.length;i++){
                     switch(rslt_ary[i]["type"]){
                         case "slide":
-                            $result.append(rslt_ary[i]["data"]);
+                            // laravel-file-viewer patch 6: PPTXjs builds slide HTML by string concatenation from
+                            // values in the file; sanitize it before it reaches the DOM.
+                            $result.append(typeof window.FileViewerSanitizeSlide === "function" ? window.FileViewerSanitizeSlide(rslt_ary[i]["data"]) : "");
                             break;
                         case "pptx-thumb":
                             //$("#pptx-thumb").attr("src", "data:image/jpeg;base64," +rslt_ary[i]["data"]);
@@ -7587,9 +7589,13 @@
             
             var linkID = getTextByPathList(node, ["a:rPr", "a:hlinkClick", "attrs", "r:id"]);
             //get link colors : TODO
-            if (linkID !== undefined) {
-                var linkURL = warpObj["slideResObj"][linkID]["target"];
-                return "<span class='text-block " + cssName + "'><a href='" + linkURL + "' target='_blank'>" + text.replace(/\s/i, "&nbsp;") + "</a></span>";
+            // laravel-file-viewer patch 5: link targets come from the file. Only http(s)/mailto links are
+            // kept, and the URL is escaped (it was concatenated raw into a quoted attribute).
+            var linkRes = linkID !== undefined ? warpObj["slideResObj"][linkID] : undefined;
+            var linkURL = linkRes ? String(linkRes["target"] || "").trim() : "";
+            if (linkURL !== "" && /^(https?:|mailto:)/i.test(linkURL)) {
+                linkURL = linkURL.replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                return "<span class='text-block " + cssName + "'><a href='" + linkURL + "' target='_blank' rel='noopener noreferrer nofollow'>" + text.replace(/\s/i, "&nbsp;") + "</a></span>";
             } else {
                 return "<span class='text-block " + cssName + "'>" + text.replace(/\s/i, "&nbsp;") + "</span>";
             }

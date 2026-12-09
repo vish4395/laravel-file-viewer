@@ -88,7 +88,7 @@ class AssetsTest extends TestCase
     {
         $source = file_get_contents(self::ROOT.'/resources/assets/officetohtml/PPTXjs/js/pptxjs.js');
 
-        foreach (['patch 1', 'patch 2', 'patch 3', 'patch 4'] as $patch) {
+        foreach (['patch 1', 'patch 2', 'patch 3', 'patch 4', 'patch 5', 'patch 6'] as $patch) {
             $this->assertStringContainsString('laravel-file-viewer '.$patch, $source, "PPTXjs is missing {$patch}; see resources/assets/officetohtml/PPTXjs/PATCHES.md");
         }
     }

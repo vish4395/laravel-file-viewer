@@ -109,6 +109,10 @@ class ViewerUiTest extends TestCase
 
         $this->assertStringContainsString('vendor/laravel-file-viewer/mtx-decompressor/dist/index.js', $html);
         $this->assertStringContainsString('loadEmbeddedFonts(buffer)', $html);
+        // Slide HTML built by PPTXjs is sanitized before insertion (PPTXjs patch 6).
+        $this->assertStringContainsString('vendor/laravel-file-viewer/dompurify/dist/purify.min.js', $html);
+        $this->assertStringContainsString('window.FileViewerSanitizeSlide = function', $html);
+        $this->assertLessThan(strpos($html, 'PPTXjs/js/pptxjs.js'), strpos($html, 'window.FileViewerSanitizeSlide = function'));
         // Embedded fonts get private names so a deck cannot replace the viewer's interface fonts.
         $this->assertStringContainsString("'fv-embed-' + (aliasCount++)", $html);
         $this->assertStringContainsString('new FontFace(alias,', $html);

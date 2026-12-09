@@ -110,6 +110,50 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('vendor/laravel-file-viewer/dompurify/dist/purify.min.js') }}"></script>
+<script>
+// Every slide PPTXjs renders passes through here (PPTXjs patch 6) before it reaches the DOM.
+(function () {
+    var SAFE_EMBED = /^(data:|blob:|#)/i;
+    var SAFE_LINK = /^(https?:|mailto:)/i;
+    var CONFIG = {
+        USE_PROFILE: { html: true, svg: true, svgFilters: true },
+        ADD_ATTR: ['target'],
+        ADD_TAGS: ['image'],
+        FORBID_TAGS: ['script', 'style', 'iframe', 'frame', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'link', 'meta', 'base', 'portal'],
+        ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|data|blob):|#)/i,
+        ALLOW_DATA_ATTR: false
+    };
+    var purifier = DOMPurify();
+    purifier.addHook('uponSanitizeAttribute', function (node, data) {
+        // Remote images in inline styles would let the deck author track who opens it.
+        if (data.attrName === 'style' && /url\(/i.test(data.attrValue)) {
+            data.attrValue = data.attrValue.replace(/url\(\s*(['"]?)([^'")]*)\1\s*\)/gi, function (match, quote, url) {
+                return SAFE_EMBED.test(url.trim()) ? match : 'none';
+            });
+        }
+    });
+    purifier.addHook('afterSanitizeAttributes', function (node) {
+        if (node.tagName === 'A') {
+            var href = (node.getAttribute('href') || '').trim();
+            if (SAFE_LINK.test(href)) {
+                node.setAttribute('target', '_blank');
+                node.setAttribute('rel', 'noopener noreferrer nofollow');
+            } else {
+                node.removeAttribute('href');
+            }
+            return;
+        }
+        ['src', 'href', 'xlink:href', 'poster'].forEach(function (attr) {
+            var value = node.getAttribute(attr);
+            if (value !== null && !SAFE_EMBED.test(value.trim())) node.removeAttribute(attr);
+        });
+    });
+    window.FileViewerSanitizeSlide = function (html) {
+        return purifier.sanitize(html, CONFIG);
+    };
+})();
+</script>
 <script src="{{ asset('vendor/laravel-file-viewer/officetohtml/jquery/jquery.min.js') }}"></script>
 <script src="{{ asset('vendor/laravel-file-viewer/officetohtml/PPTXjs/js/jszip.min.js') }}"></script>
 <script src="{{ asset('vendor/laravel-file-viewer/officetohtml/PPTXjs/js/d3.min.js') }}"></script>
