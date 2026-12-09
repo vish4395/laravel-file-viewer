@@ -1,0 +1,14 @@
+{
+  "name": "laravel-file-viewer-odf-viewer-build",
+  "private": true,
+  "description": "Builds resources/assets/odf-viewer/odf-viewer.min.js: an ODF-only browser bundle of officeParser (ODT/ODS/ODP to HTML).",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "buffer": "6.0.3",
+    "esbuild": "0.25.12",
+    "officeparser": "8.9.0"
+  }
+}
