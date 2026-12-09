@@ -21,12 +21,20 @@ use Vish4395\LaravelFileViewer\Security\PathGuard;
 class FileController
 {
     /**
-     * Types a browser could run as active content if the stream URL were opened directly.
+     * Types a browser displays without running scripts. Every other type is served with a
+     * sandbox CSP, so opening the stream URL directly can never execute script on the app's origin.
      */
-    private const ACTIVE_TYPES = [
-        'text/html', 'application/xhtml+xml', 'image/svg+xml', 'text/xml', 'application/xml',
-        'text/javascript', 'application/javascript', 'application/x-javascript',
-    ];
+    private static function isPassive(string $mime): bool
+    {
+        if ($mime === 'image/svg+xml' || str_contains($mime, 'xml')) {
+            return false;
+        }
+
+        return str_starts_with($mime, 'image/')
+            || str_starts_with($mime, 'audio/')
+            || str_starts_with($mime, 'video/')
+            || in_array($mime, ['application/pdf', 'text/plain', 'text/csv'], true);
+    }
 
     public function __invoke(Request $request): Response
     {
@@ -56,7 +64,7 @@ class FileController
         ];
 
         $base = strtolower(trim((string) strtok($mimeType, ';')));
-        if (in_array($base, self::ACTIVE_TYPES, true)) {
+        if (! self::isPassive($base)) {
             // Opened directly in a tab, the file is shown but its scripts cannot run.
             $headers['Content-Security-Policy'] = "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'";
         }

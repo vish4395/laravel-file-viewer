@@ -73,18 +73,34 @@ class StreamAndSecurityTest extends TestCase
         $this->assertSame('cdef', $this->body($response));
     }
 
-    public function test_active_content_is_sandboxed_when_opened_directly(): void
+    public function test_only_passive_types_are_served_without_a_sandbox(): void
     {
-        $this->putFile('page.html', '<script>alert(1)</script>');
-        $this->putFile('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
-        $this->putFile('a.pdf', $this->pdfBytes());
+        $sandboxed = [
+            'page.html' => '<script>alert(1)</script>',
+            'logo.svg' => '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+            'feed.xml' => '<?xml version="1.0"?><rss><script>alert(1)</script></rss>',
+            'style.xsl' => '<?xml version="1.0"?><xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"/>',
+            'data.json' => '{"a":1}',
+            'app.js' => 'alert(1)',
+            'blob.bin' => random_bytes(32),
+        ];
+        $passive = [
+            'a.pdf' => $this->pdfBytes(),
+            'a.png' => $this->pngBytes(),
+            'notes.txt' => 'hello',
+            'data.csv' => "a,b\n1,2\n",
+        ];
 
-        foreach (['page.html', 'logo.svg'] as $path) {
+        foreach ($sandboxed + $passive as $path => $contents) {
+            $this->putFile($path, $contents);
             $csp = $this->get(LaravelFileViewer::streamUrl('public', $path))->headers->get('Content-Security-Policy');
-            $this->assertStringStartsWith('sandbox;', (string) $csp, $path);
-        }
 
-        $this->assertNull($this->get(LaravelFileViewer::streamUrl('public', 'a.pdf'))->headers->get('Content-Security-Policy'));
+            if (isset($sandboxed[$path])) {
+                $this->assertStringStartsWith('sandbox;', (string) $csp, $path);
+            } else {
+                $this->assertNull($csp, $path);
+            }
+        }
     }
 
     public function test_tampered_signed_url_is_rejected(): void

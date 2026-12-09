@@ -29,7 +29,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - RAR/TAR/GZIP archives get the download page instead of an empty details header.
 - The Google Docs fallback uses the standard `https://docs.google.com/viewer` URL.
 - The download button forces a download (`Content-Disposition: attachment`) for streamed files.
-- Streamed HTML, SVG, XML and JavaScript files are sent with a `sandbox` Content-Security-Policy, so opening the file URL directly cannot run scripts on your domain.
+- Streamed files are sent with a `sandbox` Content-Security-Policy unless they are a passive type (raster image, audio, video, PDF, plain text, CSV), so opening the file URL directly cannot run scripts on your domain.
 
 ### Fixed
 - Syntax highlighting only worked for HTML/CSS/JS: the Prism language files were missing. All Prism 1.29.0 languages are now bundled.
