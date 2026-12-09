@@ -16,4 +16,9 @@ class WorkbenchServiceProvider extends ServiceProvider
         ]);
         config()->set('laravel-file-viewer.default_disk', 'samples');
     }
+
+    public function boot(): void
+    {
+        $this->loadViewsFrom(dirname(__DIR__, 2).'/resources/views', 'demo');
+    }
 }

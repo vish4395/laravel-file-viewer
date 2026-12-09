@@ -215,13 +215,20 @@ class ApiTest extends TestCase
 
     public function test_install_command_publishes_assets(): void
     {
-        $target = public_path('vendor/laravel-file-viewer/prism/prism.min.js');
-        @unlink($target);
+        $published = public_path('vendor/laravel-file-viewer');
+        $existed = is_dir($published); // the workbench demo shares this skeleton; keep its assets
+        $target = $published.'/prism/prism.min.js';
+        if (! $existed) {
+            @unlink($target);
+        }
 
         $this->artisan('file-viewer:install')->assertSuccessful();
 
         $this->assertFileExists($target);
-        $this->app['files']->deleteDirectory(public_path('vendor/laravel-file-viewer'));
+        $this->assertFileExists($published.'/file-viewer/viewer.js');
+        if (! $existed) {
+            $this->app['files']->deleteDirectory($published);
+        }
     }
 }
 

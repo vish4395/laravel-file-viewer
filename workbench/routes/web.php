@@ -1,32 +1,47 @@
 <?php
 
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
+use Vish4395\LaravelFileViewer\PreviewFile;
 
-Route::get('/', function () {
-    $files = collect(Storage::disk('samples')->allFiles())
+$kinds = [
+    'documents' => ['label' => 'Documents', 'icon' => 'fa-file-lines', 'ext' => ['pdf', 'docx', 'odt', 'doc', 'rtf']],
+    'slides' => ['label' => 'Presentations', 'icon' => 'fa-display', 'ext' => ['pptx', 'ppt', 'odp']],
+    'sheets' => ['label' => 'Spreadsheets', 'icon' => 'fa-table', 'ext' => ['xlsx', 'xls', 'ods', 'csv', 'tsv']],
+    'images' => ['label' => 'Images', 'icon' => 'fa-image', 'ext' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif', 'bmp', 'ico']],
+    'media' => ['label' => 'Audio & video', 'icon' => 'fa-play', 'ext' => ['mp4', 'webm', 'mov', 'm4v', 'ogv', 'mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'opus']],
+    'code' => ['label' => 'Code & data', 'icon' => 'fa-code', 'ext' => ['php', 'js', 'ts', 'json', 'xml', 'yaml', 'yml', 'md', 'txt', 'log', 'css', 'html', 'py', 'sql', 'sh']],
+    'archives' => ['label' => 'Archives', 'icon' => 'fa-file-zipper', 'ext' => ['zip', 'rar', 'tar', 'gz', '7z']],
+];
+
+Route::get('/', function () use ($kinds) {
+    $disk = Storage::disk('samples');
+    $files = collect($disk->allFiles())
         ->reject(fn (string $path) => str_starts_with(basename($path), '.'))
+        ->map(function (string $path) use ($disk, $kinds) {
+            $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+            $kind = collect($kinds)->search(fn ($k) => in_array($ext, $k['ext'], true)) ?: 'other';
+
+            return [
+                'path' => $path,
+                'name' => basename($path),
+                'ext' => $ext,
+                'kind' => $kind,
+                'size' => LaravelFileViewer::formatBytes((int) $disk->size($path), 1),
+                'icon' => LaravelFileViewer::getIconClass(PreviewFile::resolveMimeType($disk->mimeType($path), $path)),
+            ];
+        })
+        ->sortBy([
+            fn ($a, $b) => (array_search($a['kind'], $order = ['documents', 'slides', 'sheets', 'images', 'media', 'code', 'archives', 'other'], true)) <=> array_search($b['kind'], $order, true),
+            ['name', 'asc'],
+        ])
         ->values();
 
-    $items = $files->map(fn (string $path) => sprintf(
-        '<li><a href="%s">%s</a> · <a href="%s">embedded</a></li>',
-        e(url('/view').'?path='.rawurlencode($path)),
-        e($path),
-        e(url('/embed').'?path='.rawurlencode($path)),
-    ))->implode('');
-
-    return '<!doctype html><title>Laravel File Viewer demo</title><h1>Laravel File Viewer demo</h1>'
-        .($items !== '' ? "<ul>{$items}</ul>" : '<p>Drop files into workbench/samples.</p>');
+    return view('demo::home', ['files' => $files, 'kinds' => $kinds]);
 });
 
 Route::get('/view', fn () => LaravelFileViewer::file((string) request('path'))
     ->metadata(['Source' => 'workbench/samples']));
 
-Route::get('/embed', fn () => Blade::render(<<<'BLADE'
-    <!doctype html>
-    <title>Embedded viewer</title>
-    <h1 style="font-family:sans-serif">Host page heading (must keep its own styles)</h1>
-    <x-laravel-file-viewer::viewer :path="$path" height="560px" style="border:1px solid #ccc" />
-    BLADE, ['path' => (string) request('path')]));
+Route::get('/embed', fn () => view('demo::embed', ['path' => (string) request('path')]));

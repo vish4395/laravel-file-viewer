@@ -42,6 +42,7 @@
         "format": "vendor/bin/pint",
         "lint": "vendor/bin/pint --test",
         "serve": [
+            "Composer\\Config::disableProcessTimeout",
             "@php vendor/bin/testbench workbench:build --ansi",
             "@php vendor/bin/testbench serve --ansi"
         ]
