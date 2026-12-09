@@ -23,6 +23,11 @@ is the unmodified upstream build and is not used. Search the file for `laravel-f
    attributes, so every slide's HTML now passes through `window.FileViewerSanitizeSlide` (DOMPurify,
    defined in `previewFilePptx.blade.php`) before it is inserted. Without that function, slides are
    not inserted at all.
+7. **Slide order.** Slides were listed in `[Content_Types].xml` order (file names), so decks whose
+   slides had been reordered showed in the wrong order. They now follow `p:sldIdLst` in
+   `presentation.xml`.
+8. **Shape ids on pictures and groups.** Pictures and groups now carry `_id` (the numeric
+   `p:cNvPr/@id`) like other shapes, so the viewer can match animations to elements.
 
 When upgrading PPTXjs, re-apply these patches or check that upstream has fixed both cases.
 3. **No phantom outlines.** `getBorder` drew a black 1pt border around every HTML shape without

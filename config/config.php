@@ -87,6 +87,17 @@ return [
 
     'csv_row_limit' => env('FILE_VIEWER_CSV_ROW_LIMIT', 5000),
 
+    /*
+     * PowerPoint viewer. Fonts embedded in a presentation are always used. google_fonts: also load
+     * fonts a deck names but does not embed from Google Fonts (fonts.googleapis.com). Off by default:
+     * when on, every viewer's browser requests those fonts from Google, which reveals their IP address
+     * to Google, and a Content-Security-Policy on your app must allow fonts.googleapis.com and
+     * fonts.gstatic.com.
+     */
+    'pptx' => [
+        'google_fonts' => env('FILE_VIEWER_PPTX_GOOGLE_FONTS', false),
+    ],
+
     // Deprecated since 3.0: slides now scale to fit the window. Kept so
     // existing published configs keep working; the value is ignored.
     'pptx_slides_scale' => env('FILE_VIEWER_PPTX_SLIDES_SCALE', '50%'),

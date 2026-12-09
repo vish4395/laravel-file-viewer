@@ -154,6 +154,7 @@ Publish with `php artisan file-viewer:install --config`. Main options:
 | `ui.theme` | `FILE_VIEWER_THEME` | `system` | `system` (follows the OS), `light` or `dark` |
 | `ui.theme_switcher` | `FILE_VIEWER_THEME_SWITCHER` | `true` | Show the theme button; the user's choice is remembered in the browser |
 | `ui.accent` | `FILE_VIEWER_ACCENT` | `#4f46e5` | Accent colour (hex) for buttons and highlights |
+| `pptx.google_fonts` | `FILE_VIEWER_PPTX_GOOGLE_FONTS` | `false` | Load fonts a presentation names but does not embed from Google Fonts (sends viewers' IP addresses to Google) |
 | `pptx_slides_scale` | `FILE_VIEWER_PPTX_SLIDES_SCALE` | `50%` | Deprecated and ignored: slides scale to fit the window |
 | `code_theme` | `FILE_VIEWER_CODE_THEME` | `auto` | Syntax-highlight theme; `auto` follows light/dark mode (users can switch in the viewer) |
 

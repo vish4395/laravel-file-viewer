@@ -117,4 +117,24 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString("'fv-embed-' + (aliasCount++)", $html);
         $this->assertStringContainsString('new FontFace(alias,', $html);
     }
+
+    public function test_pptx_viewer_reads_notes_animations_and_hidden_slides(): void
+    {
+        $html = $this->render('deck.pptx', $this->zipBytes(['ppt/presentation.xml' => '<p:presentation/>']));
+
+        $this->assertStringContainsString('function parseDeckModel(buffer)', $html);
+        $this->assertStringContainsString('data-pptx="notes"', $html);
+        $this->assertStringContainsString('data-pptx="grid"', $html);
+        $this->assertStringContainsString('function playTransition(', $html);
+    }
+
+    public function test_google_fonts_are_off_unless_enabled(): void
+    {
+        $deck = $this->zipBytes(['ppt/presentation.xml' => '<p:presentation/>']);
+
+        $this->assertStringContainsString('var GOOGLE_FONTS = false;', $this->render('a.pptx', $deck));
+
+        config()->set('laravel-file-viewer.pptx.google_fonts', true);
+        $this->assertStringContainsString('var GOOGLE_FONTS = true;', $this->render('b.pptx', $deck));
+    }
 }

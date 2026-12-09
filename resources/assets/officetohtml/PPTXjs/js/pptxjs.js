@@ -361,10 +361,38 @@
                     default:
                 }
             }
+            // laravel-file-viewer patch 7: show slides in presentation order (p:sldIdLst), not in
+            // [Content_Types].xml order, which follows file names and ignores reordering.
+            try {
+                var presOrder = readXmlFile(zip, "ppt/presentation.xml");
+                var presRels = readXmlFile(zip, "ppt/_rels/presentation.xml.rels");
+                var sldIds = [].concat(getTextByPathList(presOrder, ["p:presentation", "p:sldIdLst", "p:sldId"]) || []);
+                var relTargets = {};
+                [].concat(getTextByPathList(presRels, ["Relationships", "Relationship"]) || []).forEach(function (rel) {
+                    relTargets[rel["attrs"]["Id"]] = rel["attrs"]["Target"];
+                });
+                var ordered = [];
+                sldIds.forEach(function (sld) {
+                    var target = relTargets[sld["attrs"]["r:id"]];
+                    if (!target) return;
+                    var part = target.charAt(0) === "/" ? target.substr(1) : "ppt/" + target.replace(/^\.\//, "");
+                    if (slidesLocArray.indexOf(part) !== -1 && ordered.indexOf(part) === -1) ordered.push(part);
+                });
+                if (ordered.length) {
+                    slidesLocArray = ordered.concat(slidesLocArray.filter(function (part) { return ordered.indexOf(part) === -1; }));
+                }
+            } catch (e) { /* keep content-types order */ }
             return {
                 "slides": slidesLocArray,
                 "slideLayouts": slideLayoutsLocArray
             };
+        }
+
+        // laravel-file-viewer patch 8: numeric shape id (p:cNvPr/@id) for pictures and groups, so the
+        // viewer can match slide animations to rendered elements.
+        function fvShapeId(nvNode) {
+            var shapeId = getTextByPathList(nvNode, ["p:cNvPr", "attrs", "id"]);
+            return /^[0-9]+$/.test(String(shapeId)) ? String(shapeId) : "";
         }
 
         function getSlideSize(zip) {
@@ -668,7 +696,7 @@
             
             var order = node["attrs"]["order"];
             
-            var result = "<div class='block group' style='z-index: " + order + "; top: " + (y - chy) + "px; left: " + (x - chx) + "px; width: " + (cx - chcx) + "px; height: " + (cy - chcy) + "px;'>";
+            var result = "<div class='block group' _id='" + fvShapeId(node["p:nvGrpSpPr"]) + "' style='z-index: " + order + "; top: " + (y - chy) + "px; left: " + (x - chx) + "px; width: " + (cx - chcx) + "px; height: " + (cy - chcy) + "px;'>";
             
             // Procsee all child nodes
             for (var nodeKey in node) {
@@ -7197,7 +7225,7 @@
             //console.log(node)
             //////////////////////////////////////////////////////////////////////////
             mimeType = getMimeType(imgFileExt);
-            rtrnData =  "<div class='block content' style='" + 
+            rtrnData =  "<div class='block content' _id='" + fvShapeId(node["p:nvPicPr"]) + "' style='" + 
                      ((mediaProcess && audioPlayerFlag)?getPosition(audioObjc, undefined, undefined):getPosition(xfrmNode, undefined, undefined)) + 
                     ((mediaProcess && audioPlayerFlag)?getSize(audioObjc, undefined, undefined) :getSize(xfrmNode, undefined, undefined)) +
                     " z-index: " + order + ";" +
