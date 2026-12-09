@@ -230,6 +230,11 @@
     // compression. Decode them to TrueType and register them, so slides use their real fonts.
     var MAX_FONT_BYTES = 8 * 1024 * 1024;
     var fontsReadyPromise = Promise.resolve(0);
+    // Embedded fonts are registered under private names (fv-embed-N), never under the name in the
+    // file: a deck must not be able to replace fonts the viewer's own interface uses (system-ui,
+    // Arial, Font Awesome, ...). Only slide content is pointed at these aliases.
+    var embeddedAliases = {};
+    var aliasCount = 0;
 
     function loadEmbeddedFonts(buffer) {
         var mtx = window.FileViewerMtx;
@@ -265,7 +270,9 @@
                 try {
                     var bytes = entry.asUint8Array();
                     if (bytes.length > MAX_FONT_BYTES) return;
-                    var face = new FontFace(family, mtx.eotToTtf(bytes), { weight: variant[1], style: variant[2] });
+                    var key = family.toLowerCase();
+                    var alias = embeddedAliases[key] || (embeddedAliases[key] = 'fv-embed-' + (aliasCount++));
+                    var face = new FontFace(alias, mtx.eotToTtf(bytes), { weight: variant[1], style: variant[2] });
                     document.fonts.add(face);
                     jobs.push(face.load().then(function () { return 1; }, function () { return 0; }));
                 } catch (e) { /* undecodable font: the fallback below applies */ }
@@ -290,7 +297,9 @@
         var name = value.trim().replace(/^["']|["']$/g, '');
         if (!name || /^(serif|sans-serif|monospace|cursive|inherit|initial)$/i.test(name)) return value;
         var kind = MONO.test(name) ? 'mono' : SCRIPT.test(name) ? 'script' : SERIF.test(name) ? 'serif' : 'sans';
-        return '"' + name.replace(/"/g, '') + '", ' + STACKS[kind];
+        var safe = '"' + name.replace(/"/g, '') + '", ' + STACKS[kind];
+        var alias = embeddedAliases[name.toLowerCase()];
+        return alias ? '"' + alias + '", ' + safe : safe;
     }
     function addFontFallbacks(root) {
         root.querySelectorAll('[style*="font-family"]').forEach(function (el) {

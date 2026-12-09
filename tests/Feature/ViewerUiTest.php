@@ -109,5 +109,8 @@ class ViewerUiTest extends TestCase
 
         $this->assertStringContainsString('vendor/laravel-file-viewer/mtx-decompressor/dist/index.js', $html);
         $this->assertStringContainsString('loadEmbeddedFonts(buffer)', $html);
+        // Embedded fonts get private names so a deck cannot replace the viewer's interface fonts.
+        $this->assertStringContainsString("'fv-embed-' + (aliasCount++)", $html);
+        $this->assertStringContainsString('new FontFace(alias,', $html);
     }
 }
