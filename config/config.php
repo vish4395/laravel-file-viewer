@@ -85,6 +85,13 @@ return [
         'fullscreen' => env('FILE_VIEWER_TOOLBAR_FULLSCREEN', true),
     ],
 
+    // ZIP viewer limits. Archives larger than max_size (bytes) get a download page instead of a
+    // listing; only the first max_entries entries are listed. 0 disables a limit.
+    'archive' => [
+        'max_size' => (int) env('FILE_VIEWER_ARCHIVE_MAX_SIZE', 200 * 1024 * 1024),
+        'max_entries' => (int) env('FILE_VIEWER_ARCHIVE_MAX_ENTRIES', 5000),
+    ],
+
     'csv_row_limit' => env('FILE_VIEWER_CSV_ROW_LIMIT', 5000),
 
     /*

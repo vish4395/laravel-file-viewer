@@ -183,6 +183,21 @@
         return ul;
     }
 
+    // Limits (config archive.*): very large archives are not downloaded into the browser, and only
+    // the first MAX_ENTRIES entries are listed. Entries are never decompressed, only listed.
+    var MAX_BYTES = @json((int) config('laravel-file-viewer.archive.max_size', 200 * 1024 * 1024));
+    var MAX_ENTRIES = @json((int) config('laravel-file-viewer.archive.max_entries', 5000));
+    var fileSize = @json((int) ($metadata['size'] ?? 0));
+    if (MAX_BYTES > 0 && fileSize > MAX_BYTES) {
+        UI.state(stage, 'error', {
+            icon: 'fa-file-zipper',
+            title: @json(__('This archive is too large to preview')),
+            text: @json(__('Download it to see its contents.')),
+            download: @json($downloadUrl ?? $fileUrl)
+        });
+        return;
+    }
+
     fetch(@json($fileUrl))
         .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -197,12 +212,18 @@
             var dirCount  = 0;
             var fileCount = 0;
 
+            var totalEntries = 0;
             zip.forEach(function (path, entry) {
+                totalEntries++;
                 // JSZip exposes sizes only through its internal _data object.
                 var size = (entry._data && entry._data.uncompressedSize) || 0;
+                if (!entry.dir) { fileCount++; totalSize += size; }
+                if (MAX_ENTRIES > 0 && files.length >= MAX_ENTRIES) return;
                 files.push({ name: path, dir: entry.dir, size: size, date: entry.date });
-                if (entry.dir) { dirCount++; } else { fileCount++; totalSize += size; }
             });
+            if (MAX_ENTRIES > 0 && totalEntries > MAX_ENTRIES) {
+                UI.toast(@json(__('Showing the first :n entries')).replace(':n', MAX_ENTRIES.toLocaleString()));
+            }
 
             var tree = buildTree(files);
             // Many ZIP files store no entries for folders, so count them from the tree.

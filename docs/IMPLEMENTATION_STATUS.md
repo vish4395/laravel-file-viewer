@@ -36,6 +36,8 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | U-08 | Archive | Collapsible tree, type icons, folder count from tree | Verified | Browser (nested.zip) |
 | U-09 | DOCX/ODF/Office/Google | Shell, states, theme-aware frames, Office font fallbacks | Verified | Browser (calibre demo.docx, POI sample.docx, ODT/ODS/ODP) |
 | U-10 | Demo | Product-style home page, host-app embed page | Verified | Browser screenshots at 1440×900 |
+| F-07 | Archive limits | `archive.max_size`, `archive.max_entries` | Verified | `ViewerUiTest`; browser |
+| D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 
 ## Verification log (2026-12-09)
@@ -66,6 +68,8 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 ## Next (first incomplete Tier A tasks)
 
-2. DOCX viewer: zoom and in-document search (planv3 §15).
-3. JSON tree view (planv3 §18).
-4. Browser checks in Firefox and Safari, and on a phone-sized viewport.
+1. DOCX viewer: zoom and in-document search (planv3 §15).
+2. JSON tree view (planv3 §18).
+3. Video/audio: playback speed and a clear message for unsupported codecs (planv3 §19).
+4. Spreadsheet search (planv3 §16).
+5. Browser checks in Firefox and Safari, and on a real phone.

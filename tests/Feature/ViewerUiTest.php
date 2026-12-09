@@ -137,4 +137,13 @@ class ViewerUiTest extends TestCase
         config()->set('laravel-file-viewer.pptx.google_fonts', true);
         $this->assertStringContainsString('var GOOGLE_FONTS = true;', $this->render('b.pptx', $deck));
     }
+
+    public function test_archives_over_the_size_limit_are_not_downloaded(): void
+    {
+        config()->set('laravel-file-viewer.archive.max_size', 10);
+        $html = $this->render('big.zip', $this->zipBytes(['a.txt' => str_repeat('x', 100)]));
+
+        $this->assertMatchesRegularExpression('/var MAX_BYTES = 10;/', $html);
+        $this->assertStringContainsString('This archive is too large to preview', $html);
+    }
 }

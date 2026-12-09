@@ -18,3 +18,4 @@
 *.min.css           -diff linguist-vendored
 /resources/assets/** linguist-vendored
 /resources/assets/file-viewer/** -linguist-vendored
+/AGENTS.md          export-ignore

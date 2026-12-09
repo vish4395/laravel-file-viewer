@@ -149,6 +149,7 @@ Publish with `php artisan file-viewer:install --config`. Main options:
 | `stream.use_temporary_urls` | `FILE_VIEWER_USE_TEMPORARY_URLS` | `false` | On S3-like disks, redirect to a short-lived temporary URL instead of streaming through PHP (needs CORS on the bucket) |
 | `renderers.register` / `renderers.disable` | — | `[]` | Add renderer classes / turn off built-in renderers by name |
 | `security.allowed_disks` | `FILE_VIEWER_ALLOWED_DISKS` (comma-separated) | `[]` | Disks files may be previewed from; empty allows every configured disk |
+| `archive.max_size` / `archive.max_entries` | `FILE_VIEWER_ARCHIVE_MAX_SIZE` / `_MAX_ENTRIES` | 200 MB / 5000 | Larger ZIPs get a download page; longer listings are cut off |
 | `toolbar.*` | `FILE_VIEWER_TOOLBAR_*` | `true` | Show the download, new-tab, copy-link and fullscreen buttons |
 | `csv_row_limit` | `FILE_VIEWER_CSV_ROW_LIMIT` | `5000` | Rows shown in the CSV viewer |
 | `ui.theme` | `FILE_VIEWER_THEME` | `system` | `system` (follows the OS), `light` or `dark` |
