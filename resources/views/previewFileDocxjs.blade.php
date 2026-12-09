@@ -2,15 +2,15 @@
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
 @section('content')
-<div class="flex flex-col h-screen">
+<div class="fv-app">
     @include('laravel-file-viewer::previewFileDetails')
 
-    <div class="flex-1 overflow-hidden bg-[#525659]">
+    <main class="fv-main"><div class="fv-stage">
         <iframe id="docx-frame"
                 class="w-full h-full border-0 block"
                 src="{{ URL::temporarySignedRoute('laravel-file-viewer.docx-frame', now()->addHour(), ['url' => $fileUrl]) }}"
                 title="{{ $fileName }}">
         </iframe>
-    </div>
+    </div></main>
 </div>
 @endsection

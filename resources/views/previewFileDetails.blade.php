@@ -1,114 +1,107 @@
 @php
 $friendlyTypes = [
-    'application/pdf'                                                              => 'PDF Document',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'     => 'Word Document',
-    'application/msword'                                                           => 'Word Document',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'           => 'Excel Spreadsheet',
-    'application/vnd.ms-excel'                                                     => 'Excel Spreadsheet',
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation'   => 'PowerPoint',
-    'application/vnd.ms-powerpoint'                                                => 'PowerPoint',
-    'application/vnd.oasis.opendocument.text'                                     => 'ODF Text Document',
-    'application/vnd.oasis.opendocument.spreadsheet'                              => 'ODF Spreadsheet',
-    'application/vnd.oasis.opendocument.presentation'                             => 'ODF Presentation',
-    'application/json'                                                             => 'JSON File',
-    'application/zip'                                                              => 'ZIP Archive',
-    'application/x-zip-compressed'                                                 => 'ZIP Archive',
-    'application/x-rar-compressed'                                                 => 'RAR Archive',
-    'application/vnd.rar'                                                          => 'RAR Archive',
-    'application/x-tar'                                                            => 'TAR Archive',
-    'text/plain'                                                                   => 'Text File',
-    'text/csv'                                                                     => 'CSV File',
-    'text/html'                                                                    => 'HTML File',
-    'image/jpeg'                                                                   => 'JPEG Image',
-    'image/png'                                                                    => 'PNG Image',
-    'image/gif'                                                                    => 'GIF Image',
-    'image/webp'                                                                   => 'WebP Image',
-    'image/svg+xml'                                                                => 'SVG Image',
-    'video/mp4'                                                                    => 'MP4 Video',
-    'video/webm'                                                                   => 'WebM Video',
-    'audio/mpeg'                                                                   => 'MP3 Audio',
-    'audio/ogg'                                                                    => 'OGG Audio',
-    'audio/wav'                                                                    => 'WAV Audio',
+    'application/pdf'                                                              => 'PDF document',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'     => 'Word document',
+    'application/msword'                                                           => 'Word document',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'           => 'Excel spreadsheet',
+    'application/vnd.ms-excel'                                                     => 'Excel spreadsheet',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'   => 'PowerPoint presentation',
+    'application/vnd.ms-powerpoint'                                                => 'PowerPoint presentation',
+    'application/vnd.oasis.opendocument.text'                                     => 'OpenDocument text',
+    'application/vnd.oasis.opendocument.spreadsheet'                              => 'OpenDocument spreadsheet',
+    'application/vnd.oasis.opendocument.presentation'                             => 'OpenDocument presentation',
+    'application/json'                                                             => 'JSON file',
+    'application/zip'                                                              => 'ZIP archive',
+    'application/x-zip-compressed'                                                 => 'ZIP archive',
+    'application/x-rar-compressed'                                                 => 'RAR archive',
+    'application/vnd.rar'                                                          => 'RAR archive',
+    'application/x-tar'                                                            => 'TAR archive',
+    'text/plain'                                                                   => 'Text file',
+    'text/csv'                                                                     => 'CSV file',
+    'text/html'                                                                    => 'HTML file',
+    'text/markdown'                                                                => 'Markdown file',
+    'image/jpeg'                                                                   => 'JPEG image',
+    'image/png'                                                                    => 'PNG image',
+    'image/gif'                                                                    => 'GIF image',
+    'image/webp'                                                                   => 'WebP image',
+    'image/avif'                                                                   => 'AVIF image',
+    'image/svg+xml'                                                                => 'SVG image',
+    'video/mp4'                                                                    => 'MP4 video',
+    'video/webm'                                                                   => 'WebM video',
+    'audio/mpeg'                                                                   => 'MP3 audio',
+    'audio/ogg'                                                                    => 'OGG audio',
+    'audio/wav'                                                                    => 'WAV audio',
+    'audio/x-wav'                                                                  => 'WAV audio',
 ];
 
-$cleanType   = strtok($type, ';');
-$displayType = $friendlyTypes[$cleanType] ?? ucfirst(explode('/', $cleanType)[0]) . ' File';
+$cleanType   = strtolower(trim((string) strtok($type, ';')));
+$displayType = $friendlyTypes[$cleanType] ?? (isset($extension) && $extension !== '' ? strtoupper($extension).' file' : ucfirst(explode('/', $cleanType)[0]).' file');
 
-$iconColorMap = [
-    'fa-file-pdf'        => ['bg' => 'bg-red-50',     'text' => 'text-red-500'],
-    'fa-file-word'       => ['bg' => 'bg-blue-50',    'text' => 'text-blue-600'],
-    'fa-file-excel'      => ['bg' => 'bg-green-50',   'text' => 'text-green-600'],
-    'fa-file-powerpoint' => ['bg' => 'bg-orange-50',  'text' => 'text-orange-500'],
-    'fa-file-image'      => ['bg' => 'bg-violet-50',  'text' => 'text-violet-500'],
-    'fa-file-video'      => ['bg' => 'bg-purple-50',  'text' => 'text-purple-600'],
-    'fa-file-audio'      => ['bg' => 'bg-amber-50',   'text' => 'text-amber-500'],
-    'fa-file-csv'        => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-600'],
-    'fa-file-code'       => ['bg' => 'bg-cyan-50',    'text' => 'text-cyan-600'],
-    'fa-file-lines'      => ['bg' => 'bg-slate-100',  'text' => 'text-slate-500'],
-    'fa-file-zipper'     => ['bg' => 'bg-yellow-50',  'text' => 'text-yellow-600'],
+$kinds = [
+    'fa-file-pdf' => 'pdf', 'fa-file-word' => 'word', 'fa-file-excel' => 'excel',
+    'fa-file-powerpoint' => 'powerpoint', 'fa-file-image' => 'image', 'fa-file-video' => 'video',
+    'fa-file-audio' => 'audio', 'fa-file-csv' => 'csv', 'fa-file-code' => 'code', 'fa-file-zipper' => 'archive',
 ];
-
-$badgeColors = ['bg' => 'bg-slate-100', 'text' => 'text-slate-500'];
-foreach ($iconColorMap as $key => $colors) {
-    if (str_contains($iconClass, $key)) {
-        $badgeColors = $colors;
+$kind = 'file';
+foreach ($kinds as $iconKey => $kindName) {
+    if (str_contains($iconClass, $iconKey)) {
+        $kind = $kindName;
         break;
     }
 }
+
+$showDownload = config('laravel-file-viewer.toolbar.download', true) && isset($fileUrl);
+$showNewTab   = config('laravel-file-viewer.toolbar.open_in_new_tab', true) && isset($fileUrl);
+$showCopy     = config('laravel-file-viewer.toolbar.copy_link', true) && isset($fileUrl);
+$showFull     = config('laravel-file-viewer.toolbar.fullscreen', true);
+$showTheme    = config('laravel-file-viewer.ui.theme_switcher', true);
 @endphp
 
-<header class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center gap-3 shrink-0">
-    <div class="flex-shrink-0 w-9 h-9 rounded-lg {{ $badgeColors['bg'] }} {{ $badgeColors['text'] }} flex items-center justify-center">
-        <i class="{{ $iconClass }} text-base"></i>
+<header class="fv-header">
+    <div class="fv-badge" data-kind="{{ $kind }}" aria-hidden="true">
+        <i class="{{ $iconClass }}"></i>
     </div>
 
-    <div class="flex-1 min-w-0">
-        <p class="text-sm font-semibold text-slate-800 truncate leading-tight">{{ $fileName }}</p>
-        <div class="text-xs text-slate-400 truncate leading-tight mt-0.5">
+    <div class="fv-heading">
+        <h1 class="fv-title" title="{{ $fileName }}">{{ $fileName }}</h1>
+        <p class="fv-meta" data-fv-meta>
             <span>{{ $displayType }}</span>
-            <span class="mx-1">·</span>
             <span>{{ $filesizebyteformat }}</span>
             @foreach ($fileData as $fd)
-                <span class="mx-1">·</span>
-                <span>{{ $fd['label'] }}: {{ $fd['value'] }}</span>
+                <span class="fv-hide-sm">{{ $fd['label'] }}: {{ $fd['value'] }}</span>
             @endforeach
-        </div>
+        </p>
     </div>
 
-    <div class="flex items-center gap-1 shrink-0">
-        @isset($fileUrl)
-            @if(config('laravel-file-viewer.toolbar.download', true))
-                <a href="{{ $downloadUrl ?? $fileUrl }}"
-                   download="{{ $fileName }}"
-                   title="{{ __('Download') }}"
-                   class="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
-                    <i class="fa-solid fa-download text-sm"></i>
-                </a>
-            @endif
-            @if(config('laravel-file-viewer.toolbar.open_in_new_tab', true))
-                <a href="{{ $fileUrl }}"
-                   target="_blank"
-                   rel="noopener"
-                   title="{{ __('Open in new tab') }}"
-                   class="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
-                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
-                </a>
-            @endif
-            @if(config('laravel-file-viewer.toolbar.copy_link', true))
-                <button data-copy-url="{{ $fileUrl }}"
-                        title="{{ __('Copy link') }}"
-                        onclick="(function(btn){var url=btn.dataset.copyUrl;var done=function(){var t=btn.title;btn.title='Copied!';setTimeout(function(){btn.title=t},2000)};if(navigator.clipboard){navigator.clipboard.writeText(url).then(done)}else{var ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)}})(this)"
-                        class="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
-                    <i class="fa-solid fa-link text-sm"></i>
-                </button>
-            @endif
-        @endisset
-        @if(config('laravel-file-viewer.toolbar.fullscreen', true))
-            <button title="{{ __('Fullscreen') }}"
-                    onclick="(function(){if(document.fullscreenElement){document.exitFullscreen()}else{var fn=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(fn)fn.call(document.documentElement)}})()"
-                    class="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
-                <i class="fa-solid fa-expand text-sm"></i>
+    <nav class="fv-actions" aria-label="{{ __('File actions') }}">
+        @if ($showNewTab)
+            <a href="{{ $fileUrl }}" target="_blank" rel="noopener noreferrer"
+               class="fv-btn fv-hide-sm" aria-label="{{ __('Open in new tab') }}" data-tip="{{ __('Open in new tab') }}">
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        @endif
+        @if ($showCopy)
+            <button type="button" class="fv-btn fv-hide-sm" data-fv-action="copy" data-fv-url="{{ $fileUrl }}"
+                    aria-label="{{ __('Copy link') }}" data-tip="{{ __('Copy link') }}">
+                <i class="fa-solid fa-link" aria-hidden="true"></i>
             </button>
         @endif
-    </div>
+        @if ($showTheme)
+            <button type="button" class="fv-btn" data-fv-action="theme" aria-label="{{ __('Theme') }}" data-tip="{{ __('Theme') }}">
+                <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+            </button>
+        @endif
+        @if ($showFull)
+            <button type="button" class="fv-btn" data-fv-action="fullscreen" aria-label="{{ __('Fullscreen (F)') }}" data-tip="{{ __('Fullscreen (F)') }}">
+                <i class="fa-solid fa-expand" aria-hidden="true"></i>
+            </button>
+        @endif
+        @if ($showDownload)
+            <span class="fv-divider fv-hide-sm" aria-hidden="true"></span>
+            <a href="{{ $downloadUrl ?? $fileUrl }}" download="{{ $fileName }}" class="fv-btn fv-btn--primary" aria-label="{{ __('Download') }}">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span class="fv-hide-sm">{{ __('Download') }}</span>
+            </a>
+        @endif
+    </nav>
 </header>

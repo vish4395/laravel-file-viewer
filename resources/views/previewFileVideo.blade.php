@@ -7,11 +7,12 @@
 @endpush
 
 @section('content')
-<div class="flex flex-col h-screen">
+<div class="fv-app">
     @include('laravel-file-viewer::previewFileDetails')
 
-    <div class="flex-1 bg-black flex items-center justify-center p-4">
-        <div class="w-full max-w-4xl">
+    <main class="fv-main">
+        <div class="fv-stage fv-stage--media" style="display:flex;align-items:center;justify-content:center;padding:24px">
+        <div style="width:min(1100px,100%)">
             <video id="my-video"
                    class="video-js vjs-theme-forest vjs-big-play-centered"
                    controls
@@ -24,7 +25,8 @@
                 </p>
             </video>
         </div>
-    </div>
+        </div>
+    </main>
 </div>
 @endsection
 

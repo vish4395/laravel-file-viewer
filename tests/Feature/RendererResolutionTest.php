@@ -102,6 +102,7 @@ class RendererResolutionTest extends TestCase
         $html = LaravelFileViewer::show('a.txt', 'a.txt')->render();
 
         $this->assertStringNotContainsString('evil', $html);
-        $this->assertStringContainsString('prism-tomorrow.min.css', $html);
+        $this->assertStringContainsString('data-code-theme="auto"', $html);
+        $this->assertStringContainsString('themes/prism.min.css', $html);
     }
 }

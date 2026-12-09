@@ -3,44 +3,56 @@
 
 @push('styles')
 <style>
+    #fv-archive-stage { background: var(--fv-surface); }
+    .fv-archive-scroll { position: absolute; inset: 0; overflow: auto; }
+    .fv-archive-inner { max-width: 960px; margin: 0 auto; padding: 20px 20px 48px; }
+    .fv-archive-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stat-pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; background: var(--fv-surface-2); border-radius: 999px; font-size: 12px; color: var(--fv-muted); font-variant-numeric: tabular-nums; }
+    .fv-archive-search { position: relative; margin-left: auto; }
+    .fv-archive-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--fv-muted); }
+    #archive-search { width: 240px; height: 34px; padding: 0 10px 0 30px; border: 1px solid var(--fv-border); border-radius: 8px; background: var(--fv-surface-2); color: var(--fv-text); font: 13px var(--fv-font); }
+    #archive-search:focus { outline: 2px solid var(--fv-accent); outline-offset: 1px; }
+    .fv-archive-list { border: 1px solid var(--fv-border); border-radius: 12px; padding: 6px; }
+    #archive-tree ul { margin: 0; padding: 0; }
     #archive-tree li { list-style: none; }
-    #archive-tree .entry { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 4px; font-size: 13px; color: #334155; cursor: default; }
-    #archive-tree .entry:hover { background: #f1f5f9; }
-    #archive-tree .entry.is-dir { font-weight: 600; color: #1e293b; }
-    #archive-tree .entry .size { margin-left: auto; font-size: 11px; color: #94a3b8; white-space: nowrap; }
-    #archive-tree .children { padding-left: 20px; border-left: 1px solid #e2e8f0; margin-left: 12px; }
-    #archive-search { width: 100%; box-sizing: border-box; padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px; outline: none; }
-    #archive-search:focus { border-color: #94a3b8; }
-    .stat-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #f1f5f9; border-radius: 20px; font-size: 11px; color: #64748b; }
+    #archive-tree .entry { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px; background: none; font: 13px var(--fv-font); color: var(--fv-text); text-align: left; cursor: default; }
+    #archive-tree .entry:hover { background: var(--fv-surface-2); }
+    #archive-tree button.entry { cursor: pointer; font-weight: 600; }
+    #archive-tree button.entry:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: -2px; }
+    #archive-tree .entry .caret { width: 10px; font-size: 10px; color: var(--fv-muted); transition: transform .15s var(--fv-ease); }
+    #archive-tree button.entry[aria-expanded="false"] .caret { transform: rotate(-90deg); }
+    #archive-tree .entry .ico { width: 16px; text-align: center; flex-shrink: 0; }
+    #archive-tree .entry .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #archive-tree .entry .size { margin-left: auto; font-size: 12px; color: var(--fv-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #archive-tree .children { margin-left: 17px !important; padding-left: 8px !important; border-left: 1px solid var(--fv-border); }
+    #archive-tree .file-spacer { width: 10px; }
+    @media (max-width: 640px) { .fv-archive-search { margin-left: 0; width: 100%; } #archive-search { width: 100%; } }
 </style>
 @endpush
 
 @section('content')
-<div class="flex flex-col h-screen">
+<div class="fv-app">
     @include('laravel-file-viewer::previewFileDetails')
 
-    <div class="flex-1 overflow-auto bg-white">
-        <div id="archive-loading" class="flex items-center justify-center gap-3 text-slate-400 py-16">
-            <svg class="animate-spin h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-            <span class="text-sm">Reading archive…</span>
-        </div>
-
-        <div id="archive-content" class="hidden p-4">
-            <div class="flex items-center gap-3 mb-4 flex-wrap">
-                <span id="stat-files" class="stat-pill"><i class="fa-solid fa-file text-slate-400"></i> <span></span></span>
-                <span id="stat-dirs" class="stat-pill"><i class="fa-solid fa-folder text-yellow-500"></i> <span></span></span>
-                <span id="stat-size" class="stat-pill"><i class="fa-solid fa-weight-hanging text-slate-400"></i> <span></span></span>
+    <main class="fv-main">
+        <div class="fv-stage" id="fv-archive-stage">
+            <div class="fv-archive-scroll" id="archive-content" hidden>
+                <div class="fv-archive-inner">
+                    <div class="fv-archive-head">
+                        <span id="stat-files" class="stat-pill"><i class="fa-regular fa-file" aria-hidden="true"></i> <span></span></span>
+                        <span id="stat-dirs" class="stat-pill"><i class="fa-regular fa-folder" aria-hidden="true"></i> <span></span></span>
+                        <span id="stat-size" class="stat-pill"><i class="fa-solid fa-box-open" aria-hidden="true"></i> <span></span></span>
+                        <label class="fv-archive-search">
+                            <span class="fv-sr-only">{{ __('Filter files') }}</span>
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input id="archive-search" type="search" placeholder="{{ __('Filter files') }}" autocomplete="off">
+                        </label>
+                    </div>
+                    <div class="fv-archive-list"><div id="archive-tree" role="tree" aria-label="{{ __('Archive contents') }}"></div></div>
+                </div>
             </div>
-            <div class="mb-3">
-                <input id="archive-search" type="text" placeholder="Filter files…" autocomplete="off">
-            </div>
-            <ul id="archive-tree" class="m-0 p-0"></ul>
         </div>
-
-    </div>
+    </main>
 </div>
 @endsection
 
@@ -48,6 +60,9 @@
 <script src="{{ asset('vendor/laravel-file-viewer/docx-preview/jszip.min.js') }}"></script>
 <script>
 (function () {
+    var UI = window.FileViewerUI;
+    var stage = document.getElementById('fv-archive-stage');
+    UI.state(stage, 'loading', { title: @json(__('Reading archive…')) });
     // Only ZIP files are routed here (by MIME type or .zip extension), so no extension check is needed.
     function formatBytes(bytes) {
         if (bytes === 0) return '0 B';
@@ -69,6 +84,21 @@
             });
         });
         return root;
+    }
+
+    var ICONS = {
+        pdf: ['fa-file-pdf', '#e5484d'], doc: ['fa-file-word', '#2f6fde'], docx: ['fa-file-word', '#2f6fde'],
+        xls: ['fa-file-excel', '#17945a'], xlsx: ['fa-file-excel', '#17945a'], csv: ['fa-file-csv', '#12a594'],
+        ppt: ['fa-file-powerpoint', '#e2662b'], pptx: ['fa-file-powerpoint', '#e2662b'],
+        jpg: ['fa-file-image', '#8b5cf6'], jpeg: ['fa-file-image', '#8b5cf6'], png: ['fa-file-image', '#8b5cf6'], gif: ['fa-file-image', '#8b5cf6'], svg: ['fa-file-image', '#8b5cf6'], webp: ['fa-file-image', '#8b5cf6'],
+        mp4: ['fa-file-video', '#d6409f'], mov: ['fa-file-video', '#d6409f'], mp3: ['fa-file-audio', '#e09b0b'], wav: ['fa-file-audio', '#e09b0b'],
+        zip: ['fa-file-zipper', '#b7791f'], rar: ['fa-file-zipper', '#b7791f'], gz: ['fa-file-zipper', '#b7791f'],
+        js: ['fa-file-code', '#0090c8'], ts: ['fa-file-code', '#0090c8'], php: ['fa-file-code', '#0090c8'], html: ['fa-file-code', '#0090c8'], css: ['fa-file-code', '#0090c8'], json: ['fa-file-code', '#0090c8'], xml: ['fa-file-code', '#0090c8'],
+        txt: ['fa-file-lines', null], md: ['fa-file-lines', null], log: ['fa-file-lines', null]
+    };
+    function iconFor(name) {
+        var ext = name.indexOf('.') > -1 ? name.split('.').pop().toLowerCase() : '';
+        return ICONS[ext] || ['fa-file', null];
     }
 
     function childKeys(node) {
@@ -101,18 +131,27 @@
             if (!matches(key, child, query)) return;
 
             var li  = document.createElement('li');
-            var div = document.createElement('div');
+            li.setAttribute('role', 'treeitem');
+            var div = document.createElement(isDir ? 'button' : 'div');
             div.className = 'entry' + (isDir ? ' is-dir' : '');
+            if (isDir) { div.type = 'button'; div.setAttribute('aria-expanded', 'true'); }
+
+            var caret = document.createElement('i');
+            caret.className = isDir ? 'fa-solid fa-chevron-down caret' : 'file-spacer';
+            caret.setAttribute('aria-hidden', 'true');
 
             var icon = document.createElement('i');
-            icon.className = isDir
-                ? 'fa-solid fa-folder text-yellow-400 w-4 text-center shrink-0'
-                : 'fa-solid fa-file text-slate-300 w-4 text-center shrink-0';
+            var ic = isDir ? ['fa-folder', '#e0a526'] : iconFor(key);
+            icon.className = 'fa-solid ' + ic[0] + ' ico';
+            if (isDir) icon.className = 'fa-solid fa-folder ico';
+            icon.style.color = ic[1] || 'var(--fv-muted)';
+            icon.setAttribute('aria-hidden', 'true');
 
             var name = document.createElement('span');
-            name.className = 'truncate';
+            name.className = 'name';
             name.textContent = key;
 
+            div.appendChild(caret);
             div.appendChild(icon);
             div.appendChild(name);
 
@@ -130,7 +169,13 @@
                 var childQuery = (query && key.toLowerCase().indexOf(query) !== -1) ? '' : query;
                 var nested = renderTree(child, childQuery);
                 nested.className += ' children';
+                nested.setAttribute('role', 'group');
                 li.appendChild(nested);
+                div.addEventListener('click', function () {
+                    var open = div.getAttribute('aria-expanded') !== 'true';
+                    div.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    nested.hidden = !open;
+                });
             }
 
             ul.appendChild(li);
@@ -160,9 +205,17 @@
             });
 
             var tree = buildTree(files);
+            // Many ZIP files store no entries for folders, so count them from the tree.
+            dirCount = (function count(node) {
+                return childKeys(node).reduce(function (n, k) {
+                    var c = node[k], isDir = (c.__meta && c.__meta.isDir) || childKeys(c).length > 0;
+                    return n + (isDir ? 1 + count(c) : 0);
+                }, 0);
+            })(tree);
 
-            document.getElementById('archive-loading').style.display = 'none';
-            document.getElementById('archive-content').classList.remove('hidden');
+            UI.state(stage, false);
+            document.getElementById('archive-content').hidden = false;
+            UI.meta('entries', fileCount + ' ' + (fileCount === 1 ? @json(__('file')) : @json(__('files'))));
 
             document.querySelector('#stat-files span').textContent = fileCount + ' file' + (fileCount !== 1 ? 's' : '');
             document.querySelector('#stat-dirs span').textContent  = dirCount + ' folder' + (dirCount !== 1 ? 's' : '');
@@ -173,13 +226,17 @@
 
             document.getElementById('archive-search').addEventListener('input', function () {
                 var q = this.value.trim().toLowerCase();
-                treeEl.innerHTML = '';
+                treeEl.textContent = '';
                 treeEl.appendChild(renderTree(tree, q || ''));
             });
         })
-        .catch(function (err) {
-            var el = document.getElementById('archive-loading');
-            el.textContent = 'Failed to read archive: ' + (err && err.message ? err.message : err);
+        .catch(function () {
+            UI.state(stage, 'error', {
+                title: @json(__('This archive could not be read')),
+                text: @json(__('The file may be damaged, encrypted or not a ZIP archive. You can still download it.')),
+                retry: function () { window.location.reload(); },
+                download: @json($downloadUrl ?? $fileUrl)
+            });
         });
 })();
 </script>

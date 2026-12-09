@@ -63,6 +63,17 @@ return [
         'disable' => [],
     ],
 
+    /*
+     * Viewer appearance. theme: 'system' (follows the OS), 'light' or 'dark'.
+     * Users can switch theme from the header; their choice is remembered in
+     * the browser. accent: any hex colour, used for buttons and highlights.
+     */
+    'ui' => [
+        'theme' => env('FILE_VIEWER_THEME', 'system'),
+        'accent' => env('FILE_VIEWER_ACCENT', '#4f46e5'),
+        'theme_switcher' => env('FILE_VIEWER_THEME_SWITCHER', true),
+    ],
+
     'toolbar' => [
         'download' => env('FILE_VIEWER_TOOLBAR_DOWNLOAD', true),
         'open_in_new_tab' => env('FILE_VIEWER_TOOLBAR_NEW_TAB', true),
@@ -72,14 +83,18 @@ return [
 
     'csv_row_limit' => env('FILE_VIEWER_CSV_ROW_LIMIT', 5000),
 
+    // Deprecated since 3.0: slides now scale to fit the window. Kept so
+    // existing published configs keep working; the value is ignored.
     'pptx_slides_scale' => env('FILE_VIEWER_PPTX_SLIDES_SCALE', '50%'),
 
     /*
      * Default Prism.js syntax-highlight theme for the code/text viewer.
+     * 'auto' (the default) uses a light theme in light mode and a dark theme
+     * in dark mode. Users can still pick a theme in the viewer.
      * Available values: prism, prism-dark, prism-okaidia, prism-tomorrow,
      * prism-twilight, prism-coy, prism-solarizedlight, prism-funky,
      * prism-atom-dark, prism-nord, prism-vsc-dark-plus, prism-dracula,
      * prism-one-dark, prism-material-dark
      */
-    'code_theme' => env('FILE_VIEWER_CODE_THEME', 'prism-tomorrow'),
+    'code_theme' => env('FILE_VIEWER_CODE_THEME', 'auto'),
 ];

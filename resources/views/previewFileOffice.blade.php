@@ -1,21 +1,41 @@
 <?php $page_title = $fileName; ?>
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
+@php
+    $fallbackKind = match (true) {
+        str_contains($iconClass, 'word') => 'word',
+        str_contains($iconClass, 'excel') => 'excel',
+        str_contains($iconClass, 'powerpoint') => 'powerpoint',
+        str_contains($iconClass, 'zipper') => 'archive',
+        str_contains($iconClass, 'pdf') => 'pdf',
+        default => 'file',
+    };
+@endphp
+
 @section('content')
-<div class="flex flex-col h-screen">
+<div class="fv-app">
     @include('laravel-file-viewer::previewFileDetails')
 
-    <div class="flex-1 flex flex-col items-center justify-center gap-5 bg-slate-50">
-        <div class="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center">
-            <i class="{{ $iconClass }} text-4xl text-slate-400"></i>
+    <main class="fv-main">
+        <div class="fv-stage">
+            <div class="fv-state" role="status">
+                <div class="fv-badge" data-kind="{{ $fallbackKind }}" style="width:72px;height:72px;border-radius:20px;font-size:30px" aria-hidden="true">
+                    <i class="{{ $iconClass }}"></i>
+                </div>
+                <p class="fv-state-title">{{ __('No preview available') }}</p>
+                <p class="fv-state-text">
+                    {{ __('Files of this type (:ext) can’t be shown in the browser. Download the file to open it in an app on your device.', ['ext' => strtoupper((string) ($extension ?: 'unknown'))]) }}
+                </p>
+                @isset($fileUrl)
+                    <div class="fv-state-actions">
+                        <a href="{{ $downloadUrl ?? $fileUrl }}" download="{{ $fileName }}" class="fv-btn fv-btn--primary">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            <span>{{ __('Download :size', ['size' => $filesizebyteformat]) }}</span>
+                        </a>
+                    </div>
+                @endisset
+            </div>
         </div>
-        <p class="text-sm text-slate-500">Preview not available for this file type.</p>
-        <a href="{{ $downloadUrl ?? $fileUrl }}"
-           download="{{ $fileName }}"
-           class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors">
-            <i class="fa-solid fa-download"></i>
-            Download File
-        </a>
-    </div>
+    </main>
 </div>
 @endsection

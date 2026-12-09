@@ -2,18 +2,26 @@
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
 @section('content')
-<div class="flex flex-col h-screen">
+<div class="fv-app">
     @include('laravel-file-viewer::previewFileDetails')
 
-    <div class="flex-1 flex flex-col bg-slate-900 p-6 gap-5">
-        <canvas id="audio-visualizer" class="w-full rounded-xl bg-slate-800" style="height:160px;display:block;"></canvas>
-        <audio id="audio-player"
-               controls
-               class="w-full"
-               src="{{ $fileUrl }}">
-            Your browser does not support the <code>audio</code> element.
-        </audio>
-    </div>
+    <main class="fv-main">
+        <div class="fv-stage fv-stage--media" style="display:flex;align-items:center;justify-content:center;padding:24px">
+            <div style="width:min(760px,100%);display:flex;flex-direction:column;gap:20px;padding:28px;border-radius:20px;background:linear-gradient(160deg,#1c1f26,#121419);border:1px solid rgba(255,255,255,.06);box-shadow:0 30px 80px rgba(0,0,0,.45)">
+                <div style="display:flex;align-items:center;gap:14px">
+                    <div class="fv-badge" data-kind="audio" style="width:48px;height:48px;border-radius:14px;font-size:20px" aria-hidden="true"><i class="fa-solid fa-music"></i></div>
+                    <div style="min-width:0">
+                        <p style="margin:0;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $fileName }}</p>
+                        <p style="margin:2px 0 0;font-size:12px;color:rgba(231,233,238,.6)">{{ $filesizebyteformat }}</p>
+                    </div>
+                </div>
+                <canvas id="audio-visualizer" aria-hidden="true" style="width:100%;height:150px;display:block;border-radius:12px;background:rgba(255,255,255,.03)"></canvas>
+                <audio id="audio-player" controls preload="metadata" style="width:100%" src="{{ $fileUrl }}">
+                    {{ __('Your browser does not support the audio element.') }}
+                </audio>
+            </div>
+        </div>
+    </main>
 </div>
 
 <script>

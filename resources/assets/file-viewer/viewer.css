@@ -1,0 +1,694 @@
+/*!
+ * Laravel File Viewer: shared viewer shell.
+ * Design tokens, header, toolbars, stage, states and helpers used by every viewer page.
+ * Themes: [data-fv-theme="light" | "dark" | "system"] on <html>.
+ */
+
+:root {
+    --fv-accent: #4f46e5;
+    --fv-accent-contrast: #ffffff;
+    --fv-radius: 10px;
+    --fv-radius-sm: 8px;
+    --fv-header-h: 56px;
+    --fv-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fv-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --fv-ease: cubic-bezier(.2, .8, .2, 1);
+
+    --fv-bg: #f5f6f8;
+    --fv-surface: #ffffff;
+    --fv-surface-2: #f1f3f6;
+    --fv-surface-3: #e7eaef;
+    --fv-border: #e3e6eb;
+    --fv-text: #111827;
+    --fv-muted: #566070;
+    --fv-stage: #eceef2;
+    --fv-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .08);
+    --fv-page-shadow: 0 1px 3px rgba(16, 24, 40, .12), 0 6px 20px rgba(16, 24, 40, .10);
+    --fv-danger: #c4320a;
+    color-scheme: light;
+}
+
+:root[data-fv-theme="dark"] {
+    --fv-bg: #0e1013;
+    --fv-surface: #15171c;
+    --fv-surface-2: #1d2027;
+    --fv-surface-3: #272b34;
+    --fv-border: #2a2e37;
+    --fv-text: #e7e9ee;
+    --fv-muted: #a0a8b6;
+    --fv-stage: #0a0b0e;
+    --fv-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+    --fv-page-shadow: 0 2px 6px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .35);
+    --fv-danger: #ff8a65;
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-fv-theme="system"] {
+        --fv-bg: #0e1013;
+        --fv-surface: #15171c;
+        --fv-surface-2: #1d2027;
+        --fv-surface-3: #272b34;
+        --fv-border: #2a2e37;
+        --fv-text: #e7e9ee;
+        --fv-muted: #a0a8b6;
+        --fv-stage: #0a0b0e;
+        --fv-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+        --fv-page-shadow: 0 2px 6px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .35);
+        --fv-danger: #ff8a65;
+        color-scheme: dark;
+    }
+}
+
+/* ---------- App shell ---------- */
+
+/* Component display rules below must never override the hidden attribute. */
+.fv-body [hidden] {
+    display: none !important;
+}
+
+.fv-body {
+    margin: 0;
+    background: var(--fv-bg);
+    color: var(--fv-text);
+    font-family: var(--fv-font);
+    -webkit-font-smoothing: antialiased;
+}
+
+.fv-app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+}
+
+.fv-main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+}
+
+.fv-stage {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background: var(--fv-stage);
+}
+
+.fv-stage--scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+/* Media stages stay dark in both themes, like a lightbox. */
+.fv-stage--media {
+    background: #0b0c0f;
+    color: #e7e9ee;
+}
+
+/* ---------- Header ---------- */
+
+.fv-header {
+    height: var(--fv-header-h);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 0 14px;
+    background: var(--fv-surface);
+    border-bottom: 1px solid var(--fv-border);
+    position: relative;
+    z-index: 30;
+}
+
+.fv-badge {
+    --k: #64748b;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--fv-radius);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    color: var(--k);
+    background: color-mix(in srgb, var(--k) 14%, transparent);
+}
+
+.fv-badge[data-kind="pdf"] { --k: #e5484d; }
+.fv-badge[data-kind="word"] { --k: #2f6fde; }
+.fv-badge[data-kind="excel"] { --k: #17945a; }
+.fv-badge[data-kind="powerpoint"] { --k: #e2662b; }
+.fv-badge[data-kind="image"] { --k: #8b5cf6; }
+.fv-badge[data-kind="video"] { --k: #d6409f; }
+.fv-badge[data-kind="audio"] { --k: #e09b0b; }
+.fv-badge[data-kind="csv"] { --k: #12a594; }
+.fv-badge[data-kind="code"] { --k: #0090c8; }
+.fv-badge[data-kind="archive"] { --k: #b7791f; }
+
+.fv-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.fv-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--fv-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fv-meta {
+    margin: 2px 0 0;
+    display: flex;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--fv-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fv-meta > span + span::before {
+    content: "·";
+    margin-right: 6px;
+    opacity: .7;
+}
+
+.fv-meta > span:empty {
+    display: none;
+}
+
+.fv-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.fv-divider {
+    width: 1px;
+    height: 22px;
+    margin: 0 6px;
+    background: var(--fv-border);
+}
+
+/* ---------- Buttons ---------- */
+
+.fv-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--fv-radius-sm);
+    background: transparent;
+    color: var(--fv-muted);
+    font: 500 13px/1 var(--fv-font);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s var(--fv-ease), color .15s var(--fv-ease), transform .1s var(--fv-ease);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.fv-btn:hover {
+    background: var(--fv-surface-2);
+    color: var(--fv-text);
+}
+
+.fv-btn:active {
+    transform: scale(.96);
+}
+
+.fv-btn:focus-visible,
+.fv-tb-btn:focus-visible,
+.fv-thumb:focus-visible,
+.fv-input:focus-visible,
+.fv-select:focus-visible {
+    outline: 2px solid var(--fv-accent);
+    outline-offset: 2px;
+}
+
+.fv-btn[disabled],
+.fv-tb-btn[disabled] {
+    opacity: .4;
+    cursor: default;
+    pointer-events: none;
+}
+
+.fv-btn--primary {
+    background: var(--fv-accent);
+    color: var(--fv-accent-contrast);
+    padding: 0 14px;
+}
+
+.fv-btn--primary:hover {
+    background: color-mix(in srgb, var(--fv-accent) 88%, #000);
+    color: var(--fv-accent-contrast);
+}
+
+.fv-btn--outline {
+    border: 1px solid var(--fv-border);
+    color: var(--fv-text);
+    background: var(--fv-surface);
+}
+
+.fv-btn i {
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+}
+
+/* Tooltips from data-tip (the accessible name comes from aria-label). */
+[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translate(-50%, -4px);
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #111318;
+    color: #f3f4f6;
+    font: 500 12px/1.2 var(--fv-font);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .12s var(--fv-ease), transform .12s var(--fv-ease);
+    z-index: 50;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: .35s;
+}
+
+.fv-toolbar [data-tip]::after {
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 4px);
+}
+
+.fv-toolbar [data-tip]:hover::after,
+.fv-toolbar [data-tip]:focus-visible::after {
+    transform: translate(-50%, 0);
+}
+
+/* Right-hand action groups: anchor tooltips to the button's right edge so they never leave the screen. */
+.fv-actions [data-tip]::after,
+.fv-tip-end [data-tip]::after {
+    left: auto;
+    right: 0;
+    transform: translate(0, -4px);
+}
+
+.fv-actions [data-tip]:hover::after,
+.fv-actions [data-tip]:focus-visible::after,
+.fv-tip-end [data-tip]:hover::after,
+.fv-tip-end [data-tip]:focus-visible::after {
+    transform: translate(0, 0);
+}
+
+@media (hover: none) {
+    [data-tip]::after { display: none; }
+}
+
+/* ---------- Floating toolbar ---------- */
+
+.fv-toolbar {
+    position: absolute;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: calc(100% - 24px);
+    padding: 5px;
+    border-radius: 14px;
+    background: rgba(22, 24, 29, .88);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    color: #e7e9ee;
+    z-index: 20;
+}
+
+.fv-tb-btn {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font: 500 13px/1 var(--fv-font);
+    cursor: pointer;
+    transition: background-color .15s var(--fv-ease), transform .1s var(--fv-ease);
+    touch-action: manipulation;
+}
+
+.fv-tb-btn:hover { background: rgba(255, 255, 255, .1); }
+.fv-tb-btn:active { transform: scale(.94); }
+.fv-tb-btn[aria-pressed="true"] { background: rgba(255, 255, 255, .16); }
+.fv-tb-btn i { font-size: 14px; }
+
+.fv-tb-sep {
+    flex-shrink: 0;
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    background: rgba(255, 255, 255, .14);
+}
+
+.fv-tb-label {
+    min-width: 58px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fv-tb-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px;
+    font: 500 13px/1 var(--fv-font);
+    font-variant-numeric: tabular-nums;
+    color: rgba(231, 233, 238, .75);
+    flex-shrink: 0;
+}
+
+.fv-tb-field input {
+    width: 44px;
+    height: 28px;
+    padding: 0 4px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+    font: inherit;
+    text-align: center;
+}
+
+.fv-tb-field input:focus {
+    outline: 2px solid var(--fv-accent);
+    outline-offset: 1px;
+}
+
+.fv-tb-select {
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+    font: 500 13px/1 var(--fv-font);
+    cursor: pointer;
+}
+
+.fv-tb-select option { color: #111; }
+
+/* ---------- Sidebar (thumbnails) ---------- */
+
+.fv-sidebar {
+    flex-shrink: 0;
+    width: 196px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 12px 88px;
+    background: var(--fv-surface);
+    border-right: 1px solid var(--fv-border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.fv-sidebar[hidden] { display: none; }
+
+.fv-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: center;
+    color: var(--fv-muted);
+    font: 500 11px/1 var(--fv-font);
+}
+
+.fv-thumb-frame {
+    position: relative;
+    display: block;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--fv-border);
+    transition: box-shadow .15s var(--fv-ease);
+}
+
+.fv-thumb:hover .fv-thumb-frame { box-shadow: 0 0 0 2px var(--fv-surface-3); }
+
+.fv-thumb[aria-current="true"] .fv-thumb-frame { box-shadow: 0 0 0 2px var(--fv-accent); }
+.fv-thumb[aria-current="true"] { color: var(--fv-text); }
+
+.fv-thumb-num {
+    display: block;
+    margin-top: 6px;
+}
+
+@media (max-width: 767px) {
+    .fv-sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 25;
+        box-shadow: var(--fv-shadow);
+    }
+}
+
+/* ---------- States ---------- */
+
+.fv-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    color: var(--fv-muted);
+    font-size: 14px;
+    z-index: 10;
+}
+
+.fv-stage--media .fv-state { color: rgba(231, 233, 238, .7); }
+
+.fv-state[hidden] { display: none; }
+
+.fv-state-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    background: var(--fv-surface-2);
+    color: var(--fv-muted);
+}
+
+.fv-state--error .fv-state-icon { color: var(--fv-danger); }
+
+.fv-state-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fv-text);
+}
+
+.fv-stage--media .fv-state-title { color: #fff; }
+
+.fv-state-text {
+    margin: 0;
+    max-width: 420px;
+    line-height: 1.5;
+}
+
+.fv-state-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.fv-spinner {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-top-color: currentColor;
+    animation: fv-spin .8s linear infinite;
+}
+
+.fv-progress {
+    width: 180px;
+    height: 4px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.fv-progress > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--fv-accent);
+    transition: width .2s var(--fv-ease);
+}
+
+@keyframes fv-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Toast ---------- */
+
+.fv-toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--fv-header-h) + 12px);
+    transform: translate(-50%, -8px);
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #111318;
+    color: #f3f4f6;
+    font: 500 13px/1.2 var(--fv-font);
+    box-shadow: var(--fv-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s var(--fv-ease), transform .18s var(--fv-ease);
+    z-index: 60;
+}
+
+.fv-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ---------- Forms (password prompt etc.) ---------- */
+
+.fv-card {
+    width: min(360px, 100%);
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--fv-surface);
+    border: 1px solid var(--fv-border);
+    box-shadow: var(--fv-shadow);
+    text-align: left;
+    color: var(--fv-text);
+}
+
+.fv-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.fv-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--fv-border);
+    border-radius: var(--fv-radius-sm);
+    background: var(--fv-surface);
+    color: var(--fv-text);
+    font: 15px var(--fv-font);
+    box-sizing: border-box;
+}
+
+.fv-help {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--fv-danger);
+}
+
+/* ---------- Helpers ---------- */
+
+.fv-checker {
+    background-color: #fff;
+    background-image:
+        linear-gradient(45deg, #e9ebef 25%, transparent 25%),
+        linear-gradient(-45deg, #e9ebef 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e9ebef 75%),
+        linear-gradient(-45deg, transparent 75%, #e9ebef 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+.fv-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 640px) {
+    .fv-hide-sm { display: none !important; }
+    .fv-toolbar { gap: 0; padding: 4px; }
+    .fv-tb-btn { min-width: 34px; padding: 0 6px; }
+    .fv-tb-sep { margin: 0 2px; }
+    .fv-tb-field { padding: 0 4px; gap: 4px; }
+    .fv-header { gap: 10px; padding: 0 6px 0 10px; }
+    .fv-badge { width: 32px; height: 32px; }
+    .fv-divider { margin: 0 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .fv-spinner { animation: fv-spin 2.4s linear infinite !important; animation-iteration-count: infinite !important; animation-duration: 2.4s !important; }
+}
+
+/* ---------- Office font fallbacks ----------
+ * Documents name Office fonts (Calibri, Aptos, Cambria, ...) that macOS, Linux and mobile
+ * devices do not have; browsers then fall back to a serif default. These aliases resolve each
+ * name to the real font when installed, otherwise to a metric-compatible or similar local font.
+ */
+@font-face { font-family: "Calibri"; font-weight: 400; src: local("Calibri"), local("Carlito"), local("Helvetica Neue"), local("Helvetica"), local("Arial"), local("Liberation Sans"), local("Roboto"); }
+@font-face { font-family: "Calibri"; font-weight: 700; src: local("Calibri Bold"), local("Calibri-Bold"), local("Carlito Bold"), local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); }
+@font-face { font-family: "Calibri Light"; src: local("Calibri Light"), local("Calibri-Light"), local("Carlito"), local("Helvetica Neue Light"), local("HelveticaNeue-Light"), local("Arial"), local("Roboto Light"); }
+@font-face { font-family: "Aptos"; font-weight: 400; src: local("Aptos"), local("Helvetica Neue"), local("Helvetica"), local("Arial"), local("Roboto"); }
+@font-face { font-family: "Aptos"; font-weight: 700; src: local("Aptos Bold"), local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"); }
+@font-face { font-family: "Segoe UI"; font-weight: 400; src: local("Segoe UI"), local("SF Pro Text"), local("Helvetica Neue"), local("Roboto"), local("Arial"); }
+@font-face { font-family: "Segoe UI"; font-weight: 700; src: local("Segoe UI Bold"), local("SF Pro Text Bold"), local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Roboto Bold"), local("Arial Bold"); }
+@font-face { font-family: "Cambria"; src: local("Cambria"), local("Caladea"), local("Georgia"), local("Times New Roman"); }
+@font-face { font-family: "Candara"; src: local("Candara"), local("Avenir Next"), local("Helvetica Neue"), local("Arial"); }
+@font-face { font-family: "Century Gothic"; src: local("Century Gothic"), local("Avenir Next"), local("Futura"), local("Helvetica Neue"), local("Arial"); }

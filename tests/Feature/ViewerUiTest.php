@@ -1,0 +1,87 @@
+<?php
+
+namespace Vish4395\LaravelFileViewer\Tests\Feature;
+
+use Vish4395\LaravelFileViewer\LaravelFileViewer;
+use Vish4395\LaravelFileViewer\Tests\TestCase;
+
+class ViewerUiTest extends TestCase
+{
+    private function render(string $path = 'a.pdf', string $contents = ''): string
+    {
+        $this->putFile($path, $contents !== '' ? $contents : $this->pdfBytes());
+
+        return LaravelFileViewer::show($path, $path)->render();
+    }
+
+    public function test_viewer_pages_load_the_shared_shell(): void
+    {
+        $html = $this->render();
+
+        $this->assertStringContainsString('vendor/laravel-file-viewer/file-viewer/viewer.css', $html);
+        $this->assertStringContainsString('vendor/laravel-file-viewer/file-viewer/viewer.js', $html);
+        $this->assertStringContainsString('data-fv-theme="system"', $html);
+        $this->assertStringContainsString('class="fv-header"', $html);
+        $this->assertStringContainsString('data-fv-action="theme"', $html);
+    }
+
+    public function test_configured_theme_and_accent_are_applied(): void
+    {
+        config()->set('laravel-file-viewer.ui.theme', 'dark');
+        config()->set('laravel-file-viewer.ui.accent', '#0ea5e9');
+
+        $html = $this->render();
+
+        $this->assertStringContainsString('data-fv-theme="dark"', $html);
+        $this->assertStringContainsString('--fv-accent: #0ea5e9', $html);
+    }
+
+    public function test_invalid_theme_and_accent_fall_back_to_safe_defaults(): void
+    {
+        config()->set('laravel-file-viewer.ui.theme', 'neon');
+        config()->set('laravel-file-viewer.ui.accent', 'red;}</style><script>alert(1)</script>');
+
+        $html = $this->render();
+
+        $this->assertStringContainsString('data-fv-theme="system"', $html);
+        $this->assertStringContainsString('--fv-accent: #4f46e5', $html);
+        $this->assertStringNotContainsString('alert(1)', $html);
+    }
+
+    public function test_theme_switcher_can_be_turned_off(): void
+    {
+        config()->set('laravel-file-viewer.ui.theme_switcher', false);
+
+        $html = $this->render();
+
+        $this->assertStringNotContainsString('data-fv-action="theme"', $html);
+        $this->assertStringNotContainsString("localStorage.getItem('laravel-file-viewer:theme')", $html);
+    }
+
+    public function test_toolbar_actions_follow_the_config(): void
+    {
+        config()->set('laravel-file-viewer.toolbar.copy_link', false);
+        config()->set('laravel-file-viewer.toolbar.download', false);
+
+        $html = $this->render();
+
+        $this->assertStringNotContainsString('data-fv-action="copy"', $html);
+        $this->assertStringNotContainsString('download="a.pdf"', $html);
+        $this->assertStringContainsString('data-fv-action="fullscreen"', $html);
+    }
+
+    public function test_unsupported_files_get_a_download_page_with_the_extension(): void
+    {
+        $html = $this->render('archive.rar', 'Rar!');
+
+        $this->assertStringContainsString('No preview available', $html);
+        $this->assertStringContainsString('(RAR)', $html);
+    }
+
+    public function test_pdf_viewer_disables_pdfjs_eval(): void
+    {
+        $html = $this->render();
+
+        $this->assertStringContainsString('isEvalSupported: false', $html);
+    }
+}

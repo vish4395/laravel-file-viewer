@@ -44,6 +44,7 @@ class AssetsTest extends TestCase
             glob(self::ROOT.'/resources/assets/fontawesome/css/*.css'),
             glob(self::ROOT.'/resources/assets/videojs/{,*/,*/*/}*.css', GLOB_BRACE),
             glob(self::ROOT.'/resources/assets/viewerjs/*.css'),
+            glob(self::ROOT.'/resources/assets/file-viewer/*.css'),
         );
 
         foreach ($css as $file) {
@@ -66,5 +67,29 @@ class AssetsTest extends TestCase
         }
 
         $this->assertSame([], $problems);
+    }
+
+    public function test_pdf_views_disable_eval_in_pdfjs(): void
+    {
+        // pdf.js < 4.2.67 can execute JavaScript from crafted fonts unless eval is off (CVE-2024-4367).
+        foreach (glob(self::ROOT.'/resources/views/{,*/}*.blade.php', GLOB_BRACE) as $view) {
+            $source = file_get_contents($view);
+            $calls = substr_count($source, 'getDocument(');
+
+            if ($calls === 0) {
+                continue;
+            }
+
+            $this->assertSame($calls, substr_count($source, 'isEvalSupported: false'), basename($view).' must pass isEvalSupported: false to every getDocument() call');
+        }
+    }
+
+    public function test_pptxjs_carries_the_documented_local_patches(): void
+    {
+        $source = file_get_contents(self::ROOT.'/resources/assets/officetohtml/PPTXjs/js/pptxjs.js');
+
+        foreach (['patch 1', 'patch 2', 'patch 3'] as $patch) {
+            $this->assertStringContainsString('laravel-file-viewer '.$patch, $source, "PPTXjs is missing {$patch}; see resources/assets/officetohtml/PPTXjs/PATCHES.md");
+        }
     }
 }
