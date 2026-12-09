@@ -37,6 +37,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | U-09 | DOCX/ODF/Office/Google | Shell, states, theme-aware frames, Office font fallbacks | Verified | Browser (calibre demo.docx, POI sample.docx, ODT/ODS/ODP) |
 | U-10 | Demo | Product-style home page, host-app embed page | Verified | Browser screenshots at 1440×900 |
 | U-13 | JSON | Tree/Code modes, lazy nodes, expand/collapse all, search, invalid-JSON message | Verified | `ViewerUiTest`; browser (nested API sample, HTML-looking values stay text, broken.json) |
+| U-16 | XLSX find | Search all sheets via the sandbox, jump to sheet and cell | Verified | `ViewerUiTest`; browser (POI workbook, 3 matches across 2 sheets) |
 | F-08 | XLSX isolation | Luckysheet in an opaque-origin sandbox (srcdoc, allow-scripts only), data via postMessage, memory storage shim, icon fonts as data: URLs | Verified | `ViewerUiTest`; browser (POI workbook renders; attack workbook payloads inert, cannot reach the page) |
 | U-15 | DOCX | Zoom, find with highlights, sanitized rendering (altChunk off, DOMPurify) | Verified | `ApiTest`; browser (calibre demo, attack DOCX with javascript: link and HTML altChunk neutralised) |
 | U-14 | Video/audio | Speed, picture-in-picture, unsupported-codec page | Verified | Browser (MP4, WAV, AVI) |
@@ -72,5 +73,9 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 ## Next (first incomplete Tier A tasks)
 
-1. Spreadsheet search (planv3 §16).
-2. Browser checks in Firefox and Safari, and on a real phone.
+All Tier A features are implemented. Remaining before tagging 3.0.0:
+
+1. Browser checks in Firefox and Safari, and on a real phone (only Chromium was automated here).
+2. CI green on the full matrix after pushing; then the release checklist above.
+
+Then Tier B (planv3 §0.3): gallery mode, PDF outline/print, spreadsheet sort/filter, log viewer, `file-viewer:doctor`, watermarking, events, i18n, in-page JS API, TypeScript build.

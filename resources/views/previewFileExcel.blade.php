@@ -1,6 +1,16 @@
 <?php $page_title = $fileName; ?>
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
+@push('styles')
+<style>
+    .fv-xls-find { position: absolute; top: 8px; right: 16px; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 12px; background: var(--fv-surface); border: 1px solid var(--fv-border); box-shadow: var(--fv-shadow); }
+    .fv-xls-find input { width: 220px; height: 32px; padding: 0 10px; border: 0; background: transparent; color: var(--fv-text); font: 14px var(--fv-font); outline: none; }
+    .fv-xls-find .fv-count { min-width: 90px; font-size: 12px; color: var(--fv-muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+    .fv-xls-find .fv-btn { min-width: 32px; height: 32px; }
+    .fv-xls-find-open { position: absolute; top: 4px; right: 12px; z-index: 5; background: var(--fv-surface); border: 1px solid var(--fv-border); }
+</style>
+@endpush
+
 @section('content')
 <div class="fv-app">
     @include('laravel-file-viewer::previewFileDetails')
@@ -13,6 +23,15 @@
                 cannot reach this page, the host application or its cookies. This page parses the workbook
                 (LuckyExcel reads data only) and passes the result in with postMessage.
             --}}
+            <form class="fv-xls-find" id="fv-xls-find" role="search" hidden>
+                <label for="fv-xls-q" class="fv-sr-only">{{ __('Find in workbook') }}</label>
+                <input id="fv-xls-q" type="search" placeholder="{{ __('Find in workbook') }}" autocomplete="off">
+                <span class="fv-count" id="fv-xls-count" aria-live="polite"></span>
+                <button type="button" class="fv-btn" data-xfind="prev" aria-label="{{ __('Previous match') }}"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
+                <button type="submit" class="fv-btn" aria-label="{{ __('Next match') }}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                <button type="button" class="fv-btn" data-xfind="close" aria-label="{{ __('Close search') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+            <button type="button" class="fv-btn fv-xls-find-open" id="fv-xls-find-open" hidden aria-label="{{ __('Find in workbook (Ctrl+F)') }}" data-tip="{{ __('Find (Ctrl+F)') }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
             <iframe id="fv-excel-frame" sandbox="allow-scripts" title="{{ $fileName }}" hidden
                     style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff"></iframe>
         </div>
@@ -81,7 +100,32 @@ document.addEventListener('DOMContentLoaded', function () {
         var scripts = assets.js.map(function (src) { return '<script src="' + escapeAttr(src) + '"><\/script>'; }).join('');
         var boot = function () {
             window.addEventListener('message', function (event) {
-                if (event.source !== window.parent || !event.data || event.data.type !== 'fv-sheets') return;
+                if (event.source !== window.parent || !event.data) return;
+                var ls = window.luckysheet;
+                if (event.data.type === 'fv-find') {
+                    var results = [], query = String(event.data.q || '');
+                    if (query) (ls.getAllSheets() || []).forEach(function (sheet) {
+                        if (results.length >= 1000) return;
+                        try {
+                            (ls.find(query, { order: sheet.order }) || []).forEach(function (cell) {
+                                if (results.length < 1000) results.push({ order: sheet.order, sheet: String(sheet.name), r: cell.row, c: cell.column });
+                            });
+                        } catch (e) { /* sheet not loaded yet */ }
+                    });
+                    window.parent.postMessage({ type: 'fv-found', q: query, results: results }, '*');
+                    return;
+                }
+                if (event.data.type === 'fv-goto') {
+                    var target = event.data;
+                    try {
+                        var active = (ls.getAllSheets() || []).filter(function (s) { return s.status == 1; })[0];
+                        if (!active || active.order !== target.order) ls.setSheetActive(target.order);
+                        ls.setRangeShow({ row: [target.r, target.r], column: [target.c, target.c] });
+                        ls.scroll({ targetRow: target.r, targetColumn: target.c });
+                    } catch (e) { /* ignore */ }
+                    return;
+                }
+                if (event.data.type !== 'fv-sheets') return;
                 try {
                     window.luckysheet.create({
                         container: 'luckysheet', data: event.data.sheets, title: 'Spreadsheet', lang: 'en',
@@ -123,10 +167,54 @@ document.addEventListener('DOMContentLoaded', function () {
         frame.contentWindow.postMessage({ type: 'fv-sheets', sheets: sheets }, '*');
     }
 
+    // ── Find (runs inside the sandbox; results come back as plain cell positions) ──────────────
+    var findForm = document.getElementById('fv-xls-find');
+    var findInput = document.getElementById('fv-xls-q');
+    var findCount = document.getElementById('fv-xls-count');
+    var findOpen = document.getElementById('fv-xls-find-open');
+    var hits = [], hitIndex = -1, lastQuery = '';
+    function step(d) {
+        if (!hits.length) return;
+        hitIndex = (hitIndex + d + hits.length) % hits.length;
+        var hit = hits[hitIndex];
+        findCount.textContent = (hitIndex + 1) + ' / ' + hits.length + (hits.length >= 1000 ? '+' : '') + ' · ' + hit.sheet;
+        frame.contentWindow.postMessage({ type: 'fv-goto', order: hit.order, r: hit.r, c: hit.c }, '*');
+    }
+    function search(q) {
+        lastQuery = q.trim();
+        hits = []; hitIndex = -1;
+        findCount.textContent = lastQuery ? '…' : '';
+        if (lastQuery) frame.contentWindow.postMessage({ type: 'fv-find', q: lastQuery }, '*');
+    }
+    function openFind() { if (frame.hidden) return; findOpen.hidden = true; findForm.hidden = false; findInput.focus(); findInput.select(); }
+    function closeFind() { findForm.hidden = true; findOpen.hidden = false; findInput.value = ''; lastQuery = ''; findCount.textContent = ''; }
+    var findTimer;
+    findInput.addEventListener('input', function () { clearTimeout(findTimer); findTimer = setTimeout(function () { search(findInput.value); }, 300); });
+    findForm.addEventListener('submit', function (e) { e.preventDefault(); if (findInput.value.trim() !== lastQuery) search(findInput.value); else step(1); });
+    findInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+        if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); step(-1); }
+    });
+    findForm.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-xfind]');
+        if (!b) return;
+        if (b.getAttribute('data-xfind') === 'prev') step(-1); else closeFind();
+    });
+    findOpen.addEventListener('click', openFind);
+    document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openFind(); }
+    });
+
     window.addEventListener('message', function (event) {
         if (event.source !== frame.contentWindow || !event.data) return;
         if (event.data.type === 'fv-ready') { frameReady = true; deliver(); }
-        if (event.data.type === 'fv-rendered') { UI.state(stage, false); frame.hidden = false; }
+        if (event.data.type === 'fv-rendered') { UI.state(stage, false); frame.hidden = false; findOpen.hidden = false; }
+        if (event.data.type === 'fv-found' && event.data.q === lastQuery) {
+            hits = Array.isArray(event.data.results) ? event.data.results : [];
+            hitIndex = -1;
+            if (!hits.length) { findCount.textContent = @json(__('No matches')); return; }
+            step(1);
+        }
         if (event.data.type === 'fv-failed') failed();
     });
 

@@ -36,6 +36,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - Archive limits `archive.max_size` (200 MB) and `archive.max_entries` (5000): larger ZIPs are not downloaded into the browser, and very long listings are cut off with a notice.
 - **JSON tree view**: Tree / Code modes (`T`), collapsible nodes rendered on demand, expand/collapse all, search across keys and values with highlighted matches, and a clear message for invalid JSON.
 - **Video and audio**: playback speed (0.5×–2×), picture-in-picture for video, `K` to play/pause, and a clear "your browser cannot play this file" page with a download button for formats or codecs the browser does not support (e.g. AVI, MKV), instead of a broken player.
+- **Spreadsheets**: find across all sheets (`Ctrl`/`Cmd`+`F`); next/previous switch to the right sheet and select the cell.
 - **Word documents**: zoom (`+`/`-`, fit width with `0`) and find in document with highlighted matches (`Ctrl`/`Cmd`+`F`, also from the viewer page).
 - **Archive viewer**: collapsible folders, file-type icons and correct folder counts for ZIP files that store no folder entries.
 - Office font fallbacks: documents that use Calibri, Aptos, Cambria, Segoe UI and similar fonts render with a metric-compatible local font instead of the browser's serif default.

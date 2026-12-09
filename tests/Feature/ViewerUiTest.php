@@ -161,5 +161,6 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString('sandbox="allow-scripts"', $html);
         $this->assertStringNotContainsString('allow-same-origin', $html);
         $this->assertStringNotContainsString('<script src="http://localhost/vendor/laravel-file-viewer/luckysheet/luckysheet.umd.js"', $html);
+        $this->assertStringContainsString('id="fv-xls-find"', $html);
     }
 }
