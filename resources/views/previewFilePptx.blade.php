@@ -222,7 +222,52 @@
         requestAnimationFrame(layout);
     }
 
+    // Fonts the device lacks fall back to the browser default (usually Times). Give every font a
+    // fallback of the same kind instead: serif, script, monospace or the system sans-serif.
+    // (Embedded fonts in PPTX files use MicroType Express compression, which browsers cannot load.)
+    var SERIF = /serif|garamond|baskerville|times|georgia|crimson|cormorant|playfair|lora|merriweather|didone|bodoni|caslon|cambria|prata|cinzel|spectral|alice|marcellus|abril|bookman|palatino|century schoolbook|domine|vollkorn|cardo|gelasio/i;
+    var SCRIPT = /script|hand|satisfy|pacifico|hallelujah|dancing|vibes|lobster|caveat|kalam|indie flower|shadows|amatic|sacramento|allura|parisienne|cookie|marker|brush|signature|kaushan|yellowtail|courgette|homemade|patrick hand/i;
+    var MONO = /mono|code|courier|consolas|menlo/i;
+    var STACKS = {
+        serif: 'Georgia, "Times New Roman", serif',
+        script: '"Segoe Script", "Bradley Hand", "Snell Roundhand", cursive',
+        mono: 'ui-monospace, Menlo, Consolas, monospace',
+        sans: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+    };
+    function withFallback(value) {
+        if (!value || value.indexOf(',') !== -1) return value;
+        var name = value.trim().replace(/^["']|["']$/g, '');
+        if (!name || /^(serif|sans-serif|monospace|cursive|inherit|initial)$/i.test(name)) return value;
+        var kind = MONO.test(name) ? 'mono' : SCRIPT.test(name) ? 'script' : SERIF.test(name) ? 'serif' : 'sans';
+        return '"' + name.replace(/"/g, '') + '", ' + STACKS[kind];
+    }
+    function addFontFallbacks(root) {
+        root.querySelectorAll('[style*="font-family"]').forEach(function (el) {
+            el.style.fontFamily = withFallback(el.style.fontFamily);
+        });
+        root.querySelectorAll('style').forEach(function (tag) {
+            tag.textContent = tag.textContent.replace(/font-family\s*:\s*([^;}]+)/g, function (_, family) {
+                return 'font-family:' + withFallback(family);
+            });
+        });
+    }
+
+    // Fallback fonts are often wider than the originals, so titles can run past their box (and the
+    // slide edge). Like PowerPoint's "shrink text on overflow", scale such boxes down to fit.
+    function shrinkOverflowingText(slide) {
+        slide.querySelectorAll('div.block').forEach(function (box) {
+            var width = box.clientWidth;
+            if (!width || box.scrollWidth <= width + 1) return;
+            var ratio = Math.max(0.55, width / box.scrollWidth);
+            box.querySelectorAll('span, div.slide-prgrph').forEach(function (el) {
+                var size = parseFloat(getComputedStyle(el).fontSize);
+                if (size) el.style.fontSize = (size * ratio).toFixed(2) + 'px';
+            });
+        });
+    }
+
     function build() {
+        addFontFallbacks(src);
         var found = Array.prototype.slice.call(src.querySelectorAll('.slide'));
         if (!found.length) {
             UI.state(stage, 'error', { title: t.failedTitle, text: t.empty, download: downloadUrl });
@@ -268,6 +313,10 @@
             };
         });
 
+        // Measure once the fallback fonts are in place (slides are laid out even while hidden).
+        var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        fontsReady.then(function () { slides.forEach(shrinkOverflowingText); });
+
         totalLabel.textContent = '/ ' + found.length;
         gotoInput.setAttribute('aria-label', @json(__('Slide number')) + ' (1–' + found.length + ')');
         ready = true;
@@ -308,6 +357,17 @@
     });
     observer.observe(src, { childList: true, subtree: true });
     var failTimer = setTimeout(function () { observer.disconnect(); failed(); }, 90000);
+
+    // PPTXjs parses inside a FileReader callback, so its exceptions never reach our try/catch.
+    // Any uncaught error before the deck is ready means rendering has stopped: say so at once.
+    function onRenderCrash() {
+        if (ready) return;
+        observer.disconnect();
+        clearTimeout(failTimer);
+        failed();
+    }
+    window.addEventListener('error', onRenderCrash);
+    window.addEventListener('unhandledrejection', onRenderCrash);
 
     // PPTXjs reports a bad download only with alert(); check the file first so we can show a proper error.
     fetch(fileUrl, { method: 'HEAD', credentials: 'same-origin' }).then(function (response) {

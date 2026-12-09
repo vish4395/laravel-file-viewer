@@ -293,7 +293,7 @@
             var slideSize = getSlideSize(zip);
             themeContent = loadTheme(zip);
 
-            tableStyles = readXmlFile(zip, "ppt/tableStyles.xml");
+            tableStyles = readXmlFile(zip, "ppt/tableStyles.xml") || {}; // laravel-file-viewer patch 4
 
             post_ary.push({
                 "type": "slideSize",
@@ -328,7 +328,13 @@
         }
 
         function readXmlFile(zip, filename) {
-            var xmlData = tXml(zip.file(filename).asText(),{simplify:1});
+            // laravel-file-viewer patch 4: optional parts (tableStyles.xml, diagram parts, ...) may be
+            // missing, e.g. in Canva exports. Return null instead of throwing.
+            var zipEntry = zip.file(filename);
+            if (zipEntry === null) {
+                return null;
+            }
+            var xmlData = tXml(zipEntry.asText(),{simplify:1});
             if(xmlData["?xml"] !== undefined){
                 return xmlData["?xml"];
             }else{

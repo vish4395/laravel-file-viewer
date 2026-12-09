@@ -55,6 +55,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - The code viewer crashed where `localStorage` is unavailable, and an unknown `code_theme` value produced a broken stylesheet URL.
 - `formatBytes()` reported files of 1 PB and more as "1 TB".
 - ODF files sniffed as `application/zip` were sent to the archive viewer.
+- PowerPoint: decks exported from Canva (for example SlidesCarnival templates) rendered nothing, because they omit the optional `ppt/tableStyles.xml`; fonts the device lacks now fall back to a font of the same kind (serif, script, monospace or sans-serif) instead of Times; text that would overflow its box is shrunk to fit, like PowerPoint's "shrink text on overflow"; and a renderer crash now shows the error screen at once instead of after 90 seconds.
 - PowerPoint: presentations with an empty table-style list (written by python-pptx and other tools) rendered no slides at all; one unsupported shape no longer aborts the whole presentation; text boxes no longer get a black outline that PowerPoint does not draw. These are local patches to PPTXjs, listed in `resources/assets/officetohtml/PPTXjs/PATCHES.md`.
 - The toolbar no longer appears before a viewer has finished loading.
 - `composer serve` stopped after five minutes (Composer's script timeout).
