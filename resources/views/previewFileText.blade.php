@@ -347,12 +347,17 @@ $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
     // remote images wait for the user's consent, and relative URLs (meaningless here) are dropped.
     var PURIFY = {
         USE_PROFILE: { html: true },
-        FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select', 'option', 'iframe', 'object', 'embed', 'link', 'meta', 'base'],
-        FORBID_ATTR: ['style', 'srcset', 'action', 'formaction', 'background'],
+        FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select', 'option', 'iframe', 'object', 'embed', 'link', 'meta', 'base',
+            'video', 'audio', 'source', 'track', 'picture', 'svg', 'math', 'portal', 'frame', 'frameset'],
+        FORBID_ATTR: ['style', 'srcset', 'action', 'formaction', 'background', 'poster', 'xlink:href', 'ping', 'longdesc', 'cite'],
         ALLOW_DATA_ATTR: false
     };
 
     DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+        // Only links and images may carry a URL; anything else that could fetch a resource loses it.
+        if (node.tagName !== 'A' && node.tagName !== 'IMG') {
+            ['src', 'href', 'poster', 'data', 'srcset', 'background'].forEach(function (attr) { node.removeAttribute(attr); });
+        }
         if (node.tagName === 'A') {
             var href = (node.getAttribute('href') || '').trim();
             if (/^#/.test(href)) {
