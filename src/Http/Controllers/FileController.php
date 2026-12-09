@@ -44,7 +44,7 @@ class FileController
         abort_unless(is_string($disk) && $disk !== '' && is_string($path), 404);
 
         $path = PathGuard::check($path);
-        abort_if($path === null, 404);
+        abort_if($path === null || ! PathGuard::allowsDisk($disk), 404);
 
         LaravelFileViewer::authorize($disk, $path);
 

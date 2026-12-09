@@ -41,6 +41,10 @@ return [
     ],
 
     'security' => [
+        // Disks files may be previewed from. Empty (the default) allows every disk configured in
+        // filesystems.disks; list disks, e.g. ['documents', 's3'], to refuse all others (404).
+        'allowed_disks' => array_values(array_filter(explode(',', (string) env('FILE_VIEWER_ALLOWED_DISKS', '')))),
+
         // Refuse paths with a segment starting with a dot (.env, .git/config, ...).
         'deny_hidden_files' => true,
 

@@ -12,6 +12,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - **Fluent API**: `LaravelFileViewer::disk('s3')->file($path)->name()->metadata()->expiresIn()->render()`. The builder can also be returned from a controller, and gives `previewUrl()` / `streamUrl()`.
 - **Blade component** `<x-laravel-file-viewer::viewer path="..." />`, which embeds the viewer in an iframe so its CSS never affects the host page, served by a new signed `laravel-file-viewer.preview` route.
 - **Renderer registry**: register custom renderers (`LaravelFileViewer::registerRenderer()`, `Contracts\Renderer`, `Renderers\ViewRenderer`), replace built-in ones by name, or configure them with `renderers.register` / `renderers.disable`.
+- Disk allowlist `security.allowed_disks` (env `FILE_VIEWER_ALLOWED_DISKS`): when set, only the listed disks can be previewed or streamed. Unknown disk names now return 404 instead of a server error.
 - Path protection: `..` segments, null bytes, hidden files and secret extensions (`security.denied_extensions`) are refused on every disk.
 - Extension-based detection, so files whose MIME type is sniffed as generic (`application/zip`, `text/plain`, `application/octet-stream`) still reach the right viewer (DOCX/XLSX/PPTX/ODF/CSV/JSON/SVG).
 - More text and code formats routed to the code viewer (YAML, TOML, INI, XML, SQL, shell, PHP, TypeScript, Python, …), with syntax highlighting for all of them.

@@ -23,6 +23,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | F-03 | Path safety | `PathGuard`: `..`, null bytes, hidden segments, denied extensions | Verified | `test_unsafe_paths_are_refused` (9 cases) |
 | F-04 | Registry | Renderer contract, registry, config register/disable | Verified | `ApiTest` |
 | F-05 | API | `show()` (v2), fluent builder, Blade component, commands | Verified | `ApiTest` |
+| F-06 | Path safety | Disk allowlist `security.allowed_disks`; unknown disks 404 | Verified | 3 tests in `StreamAndSecurityTest` |
 | U-01 | Shell | `file-viewer/viewer.css` + `viewer.js`: tokens, header, toolbar, tooltips, toast, states, keyboard helper | Verified | `ViewerUiTest`; browser sweep of 31 files |
 | U-02 | Themes | Light/dark/system, remembered switcher, accent colour, frames follow parent | Verified | `ViewerUiTest` (incl. invalid values); browser |
 | U-03 | Image | Zoom, 1:1, fit (clear of toolbar), rotate, flip, reset, dimensions, alpha checkerboard, keys | Verified | Browser (JPG 3840×2560, transparent PNG, SVG) |
@@ -64,7 +65,6 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 ## Next (first incomplete Tier A tasks)
 
-1. Disk allowlist `security.allowed_disks` (planv3 §27).
 2. DOCX viewer: zoom and in-document search (planv3 §15).
 3. JSON tree view (planv3 §18).
 4. Browser checks in Firefox and Safari, and on a phone-sized viewport.

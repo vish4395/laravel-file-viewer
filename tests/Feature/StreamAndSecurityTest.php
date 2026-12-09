@@ -4,6 +4,7 @@ namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
@@ -215,5 +216,47 @@ class StreamAndSecurityTest extends TestCase
         $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
         $this->assertStringNotContainsString('<img src=x', $html);
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+    }
+
+    public function test_disks_outside_the_allowlist_are_refused(): void
+    {
+        Storage::fake('documents');
+        config()->set('filesystems.disks.documents', ['driver' => 'local', 'root' => storage_path('framework/testing/disks/documents')]);
+        Storage::disk('documents')->put('a.txt', 'secret');
+        $this->putFile('b.txt', 'public');
+
+        config()->set('laravel-file-viewer.security.allowed_disks', ['documents']);
+
+        $this->assertSame(6, LaravelFileViewer::show('a.txt', 'a.txt', disk: 'documents')->getData()['file']->size);
+
+        try {
+            LaravelFileViewer::show('b.txt', 'b.txt', disk: 'public');
+            $this->fail('A disk outside the allowlist was previewed.');
+        } catch (HttpException $e) {
+            $this->assertSame(404, $e->getStatusCode());
+        }
+    }
+
+    public function test_stream_route_rechecks_the_allowlist(): void
+    {
+        $this->putFile('a.txt', 'hello');
+        $url = LaravelFileViewer::streamUrl('public', 'a.txt', 'a.txt');
+
+        $this->get($url)->assertOk();
+
+        config()->set('laravel-file-viewer.security.allowed_disks', ['documents']);
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_unknown_disks_are_a_404_not_a_server_error(): void
+    {
+        try {
+            LaravelFileViewer::show('a.txt', 'a.txt', disk: 'does-not-exist');
+            $this->fail('An unknown disk did not abort.');
+        } catch (HttpException $e) {
+            $this->assertSame(404, $e->getStatusCode());
+        }
+
+        $this->get(LaravelFileViewer::streamUrl('does-not-exist', 'a.txt', 'a.txt'))->assertNotFound();
     }
 }

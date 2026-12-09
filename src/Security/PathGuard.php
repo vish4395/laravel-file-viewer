@@ -5,6 +5,21 @@ namespace Vish4395\LaravelFileViewer\Security;
 class PathGuard
 {
     /**
+     * Whether files may be served from this disk: it must be a configured filesystem disk and,
+     * when `security.allowed_disks` is not empty, one of the listed disks.
+     */
+    public static function allowsDisk(string $disk): bool
+    {
+        if ($disk === '' || ! is_array(config('filesystems.disks.'.$disk))) {
+            return false;
+        }
+
+        $allowed = (array) config('laravel-file-viewer.security.allowed_disks', []);
+
+        return $allowed === [] || in_array($disk, $allowed, true);
+    }
+
+    /**
      * Normalize a disk-relative path, or return null if it must not be served:
      * traversal segments, null bytes, hidden files and denied extensions.
      */

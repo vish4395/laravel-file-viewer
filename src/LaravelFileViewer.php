@@ -67,7 +67,7 @@ class LaravelFileViewer
         $disk = $disk ?? (string) config('laravel-file-viewer.default_disk', 'public');
         $path = PathGuard::check($filePath);
 
-        if ($path === null) {
+        if ($path === null || ! PathGuard::allowsDisk($disk)) {
             abort(404, __('file_not_found_or_deleted'));
         }
 
