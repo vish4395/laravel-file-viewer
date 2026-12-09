@@ -116,6 +116,10 @@
 <script src="{{ asset('vendor/laravel-file-viewer/officetohtml/PPTXjs/js/nv.d3.min.js') }}"></script>
 <script src="{{ asset('vendor/laravel-file-viewer/officetohtml/PPTXjs/js/filereader.js') }}"></script>
 <script src="{{ asset('vendor/laravel-file-viewer/officetohtml/PPTXjs/js/pptxjs.js') }}"></script>
+{{-- MicroType Express decoder for fonts embedded in PPTX files (CommonJS build, loaded through a shim). --}}
+<script>window.module = { exports: {} }; window.exports = window.module.exports;</script>
+<script src="{{ asset('vendor/laravel-file-viewer/mtx-decompressor/dist/index.js') }}"></script>
+<script>window.FileViewerMtx = window.module.exports; delete window.module; delete window.exports;</script>
 <script>
 (function () {
     var UI = window.FileViewerUI;
@@ -222,9 +226,56 @@
         requestAnimationFrame(layout);
     }
 
-    // Fonts the device lacks fall back to the browser default (usually Times). Give every font a
-    // fallback of the same kind instead: serif, script, monospace or the system sans-serif.
-    // (Embedded fonts in PPTX files use MicroType Express compression, which browsers cannot load.)
+    // Fonts embedded in the PPTX (ppt/fonts/*.fntdata) are EOT files with MicroType Express
+    // compression. Decode them to TrueType and register them, so slides use their real fonts.
+    var MAX_FONT_BYTES = 8 * 1024 * 1024;
+    var fontsReadyPromise = Promise.resolve(0);
+
+    function loadEmbeddedFonts(buffer) {
+        var mtx = window.FileViewerMtx;
+        if (!mtx || typeof mtx.eotToTtf !== 'function' || !window.FontFace || !document.fonts) return Promise.resolve(0);
+        var zip;
+        try { zip = new JSZip(buffer); } catch (e) { return Promise.resolve(0); }
+        var pres = zip.file('ppt/presentation.xml');
+        var rels = zip.file('ppt/_rels/presentation.xml.rels');
+        if (!pres || !rels) return Promise.resolve(0);
+
+        var parser = new DOMParser();
+        var presDoc = parser.parseFromString(pres.asText(), 'application/xml');
+        var relDoc = parser.parseFromString(rels.asText(), 'application/xml');
+        var targets = {};
+        Array.prototype.forEach.call(relDoc.getElementsByTagName('Relationship'), function (r) {
+            targets[r.getAttribute('Id')] = r.getAttribute('Target');
+        });
+
+        var R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        var VARIANTS = [['regular', '400', 'normal'], ['bold', '700', 'normal'], ['italic', '400', 'italic'], ['boldItalic', '700', 'italic']];
+        var jobs = [];
+        Array.prototype.forEach.call(presDoc.getElementsByTagNameNS('*', 'embeddedFont'), function (embedded) {
+            var fontEl = embedded.getElementsByTagNameNS('*', 'font')[0];
+            var family = fontEl && fontEl.getAttribute('typeface');
+            if (!family) return;
+            VARIANTS.forEach(function (variant) {
+                var el = embedded.getElementsByTagNameNS('*', variant[0])[0];
+                var target = el && targets[el.getAttributeNS(R_NS, 'id') || el.getAttribute('r:id')];
+                if (!target) return;
+                var path = target.charAt(0) === '/' ? target.slice(1) : 'ppt/' + target.replace(/^\.\//, '');
+                var entry = zip.file(path);
+                if (!entry) return;
+                try {
+                    var bytes = entry.asUint8Array();
+                    if (bytes.length > MAX_FONT_BYTES) return;
+                    var face = new FontFace(family, mtx.eotToTtf(bytes), { weight: variant[1], style: variant[2] });
+                    document.fonts.add(face);
+                    jobs.push(face.load().then(function () { return 1; }, function () { return 0; }));
+                } catch (e) { /* undecodable font: the fallback below applies */ }
+            });
+        });
+        return Promise.all(jobs).then(function (loaded) { return loaded.reduce(function (a, b) { return a + b; }, 0); });
+    }
+
+    // Fonts that are neither embedded nor installed fall back to the browser default (usually Times).
+    // Give every font a fallback of the same kind instead: serif, script, monospace or sans-serif.
     var SERIF = /serif|garamond|baskerville|times|georgia|crimson|cormorant|playfair|lora|merriweather|didone|bodoni|caslon|cambria|prata|cinzel|spectral|alice|marcellus|abril|bookman|palatino|century schoolbook|domine|vollkorn|cardo|gelasio/i;
     var SCRIPT = /script|hand|satisfy|pacifico|hallelujah|dancing|vibes|lobster|caveat|kalam|indie flower|shadows|amatic|sacramento|allura|parisienne|cookie|marker|brush|signature|kaushan|yellowtail|courgette|homemade|patrick hand/i;
     var MONO = /mono|code|courier|consolas|menlo/i;
@@ -314,12 +365,15 @@
         });
 
         // Measure once the fallback fonts are in place (slides are laid out even while hidden).
-        var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-        fontsReady.then(function () { slides.forEach(shrinkOverflowingText); });
+        fontsReadyPromise.then(function (count) {
+            if (count) UI.meta('fonts', count + ' ' + @json(__('embedded fonts')));
+            return document.fonts && document.fonts.ready;
+        }).then(function () { slides.forEach(shrinkOverflowingText); });
 
         totalLabel.textContent = '/ ' + found.length;
         gotoInput.setAttribute('aria-label', @json(__('Slide number')) + ' (1–' + found.length + ')');
         ready = true;
+        if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
         deck.hidden = false;
         toolbar.hidden = false;
         UI.state(stage, false);
@@ -369,20 +423,22 @@
     window.addEventListener('error', onRenderCrash);
     window.addEventListener('unhandledrejection', onRenderCrash);
 
-    // PPTXjs reports a bad download only with alert(); check the file first so we can show a proper error.
-    fetch(fileUrl, { method: 'HEAD', credentials: 'same-origin' }).then(function (response) {
-        if (!response.ok && response.status !== 405) throw new Error(response.status);
-        try {
-            jQuery(src).pptxToHtml({
-                pptxFileUrl: fileUrl,
-                slidesScale: '',
-                slideMode: false,
-                keyBoardShortCut: false,
-                mediaProcess: true
-            });
-        } catch (e) {
-            failed();
-        }
+    // Download the deck once: decode its embedded fonts and hand the same bytes to PPTXjs
+    // through a blob: URL (PPTXjs reports a bad download only with alert()).
+    var blobUrl = null;
+    fetch(fileUrl, { credentials: 'same-origin' }).then(function (response) {
+        if (!response.ok) throw new Error(response.status);
+        return response.arrayBuffer();
+    }).then(function (buffer) {
+        fontsReadyPromise = loadEmbeddedFonts(buffer).catch(function () { return 0; });
+        blobUrl = URL.createObjectURL(new Blob([buffer]));
+        jQuery(src).pptxToHtml({
+            pptxFileUrl: blobUrl,
+            slidesScale: '',
+            slideMode: false,
+            keyBoardShortCut: false,
+            mediaProcess: true
+        });
     }).catch(failed);
 
     toolbar.addEventListener('click', function (event) {

@@ -48,8 +48,8 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 - PDF search highlights the whole text run that contains the match, not just the matched characters.
 - PPTX rendering fidelity is limited by PPTXjs: chart colours use nvd3 defaults, and speaker notes, animations and SmartArt are not shown.
-- PPTX embedded fonts (`ppt/fonts/*.fntdata`) are EOT with MicroType Express compression, which browsers cannot load and no maintained JS decoder exists for; slides use a same-kind fallback font and overflowing text is shrunk to fit. Custom vector shapes with several `moveTo` commands in one path (common in Canva art) are skipped.
-- Tested with 5 SlidesCarnival (Canva) templates (1.5–24 MB, 19–25 slides each): all render in 0.5–1.7 s. One downloaded template was truncated at the source and correctly shows the error screen. Re-evaluate the engine before 4.0 (planv3 §17 note).
+- PPTX fonts: embedded fonts are decoded (MicroType Express → TrueType) and used; fonts that are neither embedded nor installed use a same-kind fallback, and overflowing text is shrunk to fit. Custom vector shapes with several `moveTo` commands in one path (common in Canva art) are skipped.
+- Tested with 5 SlidesCarnival (Canva) templates (1.5–24 MB, 19–25 slides each): all render in 0.6–2 s; 28 embedded fonts across 4 decks decode and load. One downloaded template was truncated at the source and correctly shows the error screen. Re-evaluate the engine before 4.0 (planv3 §17 note).
 - The spreadsheet viewer (Luckysheet) keeps its own light UI in dark mode.
 - ODF previews keep content, not layout.
 - Non-local disks stream through PHP without range support unless `stream.use_temporary_urls` is enabled.

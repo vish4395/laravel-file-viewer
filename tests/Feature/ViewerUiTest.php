@@ -102,4 +102,12 @@ class ViewerUiTest extends TestCase
         $this->assertStringNotContainsString('fv-md-modes', $html);
         $this->assertStringNotContainsString('marked.umd.js', $html);
     }
+
+    public function test_pptx_viewer_loads_the_embedded_font_decoder(): void
+    {
+        $html = $this->render('deck.pptx', $this->zipBytes(['ppt/presentation.xml' => '<p:presentation/>']));
+
+        $this->assertStringContainsString('vendor/laravel-file-viewer/mtx-decompressor/dist/index.js', $html);
+        $this->assertStringContainsString('loadEmbeddedFonts(buffer)', $html);
+    }
 }

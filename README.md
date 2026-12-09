@@ -269,6 +269,7 @@ If you discover any security issues, please email [vishal@newai.in](mailto:visha
 
 - [Vishal Sharma](https://github.com/vish4395)
 - [VolodymyrBaydalka/docxjs](https://github.com/VolodymyrBaydalka/docxjs)
+- [mtx-decompressor](https://github.com/ChristopherVR/mtx-decompressor) (MPL-2.0, a port of libeot) to load fonts embedded in PowerPoint files
 - [marked](https://github.com/markedjs/marked) (MIT) and [DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 / MPL-2.0) for the Markdown preview
 - [PDF.js](https://github.com/mozilla/pdf.js), [Viewer.js](https://github.com/fengyuanchen/viewerjs), [Video.js](https://github.com/videojs/video.js), [Prism](https://github.com/PrismJS/prism), [js-beautify](https://github.com/beautifier/js-beautify), [JSZip](https://github.com/Stuk/jszip)
 - [Luckysheet](https://github.com/dream-num/Luckysheet) and [LuckyExcel](https://github.com/dream-num/Luckyexcel), [PPTXjs](https://github.com/meshesha/PPTXjs)
