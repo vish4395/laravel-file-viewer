@@ -14,6 +14,8 @@ Route::get('/laravel-file-viewer/docx-frame', function () {
 
 Route::get('/laravel-file-viewer/odf-frame', function () {
     $url = request()->query('url');
+    $fileType = request()->query('type');
     abort_if(empty($url) || ! str_starts_with($url, 'http'), 400);
-    return view('laravel-file-viewer::odfFrame', ['fileUrl' => $url]);
+    abort_unless(in_array($fileType, ['odt', 'ods', 'odp'], true), 400);
+    return view('laravel-file-viewer::odfFrame', ['fileUrl' => $url, 'fileType' => $fileType]);
 })->name('laravel-file-viewer.odf-frame')->middleware('signed');

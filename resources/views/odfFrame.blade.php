@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        html, body { margin: 0; padding: 0; background: #f8f8f8; }
+        html, body { margin: 0; padding: 0; height: 100%; background: #f8f8f8; }
         #loading {
             display: flex;
             align-items: center;
@@ -14,44 +14,51 @@
             color: #888;
             font-size: 14px;
         }
-        #canvas {
-            padding: 24px;
-            box-sizing: border-box;
-        }
+        #document { display: none; width: 100%; height: 100%; border: 0; }
     </style>
 </head>
 <body>
     <div id="loading">Rendering document…</div>
-    <div id="canvas"></div>
+    <iframe id="document" sandbox="allow-scripts" title="Document preview"></iframe>
 
+    <script src="{{ asset('vendor/laravel-file-viewer/odf-viewer/odf-viewer.min.js') }}"></script>
     <script>
     (function () {
-        var fileUrl = @json($fileUrl);
-        var script  = document.createElement('script');
-        script.src  = '{{ asset('vendor/laravel-file-viewer/webodf/webodf.js') }}';
-        script.type = 'text/javascript';
+        var url      = @json($fileUrl);
+        var fileType = @json($fileType);
+        var loading  = document.getElementById('loading');
+        var frame    = document.getElementById('document');
 
-        script.onload = function () {
-            runtime.loadClass('odf.OdfCanvas');
+        function fail(message) {
+            loading.textContent = 'Failed to render: ' + message;
+            loading.style.color = '#f88';
+        }
 
-            var canvas    = document.getElementById('canvas');
-            var odfCanvas = new odf.OdfCanvas(canvas);
+        if (!window.OdfViewer) {
+            fail('viewer script not found. Publish the assets: php artisan vendor:publish --tag=assets --force');
+            return;
+        }
 
-            odfCanvas.addListener('statereadychange', function () {
-                document.getElementById('loading').style.display = 'none';
+        fetch(url)
+            .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.arrayBuffer();
+            })
+            .then(function (buffer) {
+                return window.OdfViewer.toHtml(buffer, fileType);
+            })
+            .then(function (result) {
+                // The converted document runs in a sandbox without allow-same-origin:
+                // its own scripts (sheet tabs, column resizing) work, but it cannot
+                // reach this page, the host app or its cookies.
+                frame.srcdoc = result.html;
+                frame.style.display = 'block';
+                loading.style.display = 'none';
+            })
+            .catch(function (err) {
+                fail(err && err.message ? err.message : String(err));
             });
-
-            odfCanvas.load(fileUrl);
-        };
-
-        script.onerror = function () {
-            var el       = document.getElementById('loading');
-            el.textContent = 'Failed to load viewer.';
-            el.style.color = '#f88';
-        };
-
-        document.head.appendChild(script);
-    }());
+    })();
     </script>
 </body>
 </html>

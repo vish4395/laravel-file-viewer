@@ -80,3 +80,15 @@ All notable changes to `laravel-file-viewer` will be documented in this file
 ### Documentation
 - Updated README with improved formatting, new star history chart, and removed sponsor section.
 - Minor corrections and enhancements for clarity.
+
+## [Unreleased]
+
+### Changed
+- ODT/ODS/ODP previews now use an ODF-only build of [officeParser](https://github.com/harshankur/officeParser) (MIT), converted to HTML in the browser and shown in a sandboxed iframe. Replaces WebODF, which is AGPL-3.0 and no longer maintained. Text, formatting, lists, tables, images and spreadsheet sheets are kept; page layout, headers/footers and positioned images are not.
+- The `laravel-file-viewer.odf-frame` route now also takes a signed `type` parameter (`odt`, `ods` or `odp`).
+
+### Fixed
+- Legacy Word `.doc` files no longer fail to preview: they go to the Office Online / Google fallback instead of docx-preview, which only reads `.docx`.
+
+### Removed
+- `resources/assets/webodf/` (WebODF). Republish assets after upgrading: `php artisan vendor:publish --tag=assets --force`.

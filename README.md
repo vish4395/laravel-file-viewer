@@ -152,17 +152,20 @@ return [
 | Video      | MP4, WebM, OGG, etc.                         | Native `<video>`        |
 | Audio      | MP3, WAV, OGG, etc.                          | Native `<audio>`        |
 | PDF        | `.pdf`                                       | Embedded PDF viewer     |
-| Word       | `.docx`, `.doc`                              | docx-preview.js         |
+| Word       | `.docx`                                      | docx-preview.js         |
+| Word 97–2003 | `.doc`                                     | Office Online or Google Docs Viewer (fallback) |
 | Excel      | `.xlsx`, `.xls`                              | SheetJS                 |
 | PowerPoint | `.pptx`, `.ppt`                              | Office Online / iframe  |
-| ODF Text   | `.odt`                                       | WebODF (self-hosted)    |
-| ODF Sheet  | `.ods`                                       | WebODF (self-hosted)    |
-| ODF Pres.  | `.odp`                                       | WebODF (self-hosted)    |
+| ODF Text   | `.odt`                                       | officeParser → HTML (self-hosted) |
+| ODF Sheet  | `.ods`                                       | officeParser → HTML (self-hosted) |
+| ODF Pres.  | `.odp`                                       | officeParser → HTML (self-hosted) |
 | CSV        | `.csv`                                       | Inline table            |
 | Text       | `.txt`, `.log`, `.md`, `.json`               | Syntax-highlighted text |
 | ZIP        | `.zip`                                       | File tree (JSZip)       |
 | Archives   | `.rar`, `.tar`, `.gz`                        | Details panel           |
 | Other      | Any unsupported type                         | Office Online or Google Docs Viewer (if enabled) |
+
+> **ODF previews are content-faithful, not layout-faithful.** `.odt`, `.ods` and `.odp` files are converted to HTML in the browser: text, headings, inline formatting, lists, tables, images and spreadsheet cells come through, but page size and margins, headers and footers, text boxes and positioned images do not. Use a PDF when the exact layout matters.
 
 ---
 
@@ -211,7 +214,7 @@ If you discover any security issues, please email [vishal@newai.in](mailto:visha
 - [Vishal Sharma](https://github.com/vish4395)
 - [VolodymyrBaydalka/docxjs](https://github.com/VolodymyrBaydalka/docxjs)
 - [SheetJS](https://sheetjs.com)
-- [WebODF / KO GmbH](https://github.com/kogmbh/WebODF) — AGPL-3.0, bundled via [ViewerJS](https://viewerjs.org/)
+- [officeParser](https://github.com/harshankur/officeParser) — MIT, ODF-only build in `resources/assets/odf-viewer/` (bundled licenses in `THIRD-PARTY-LICENSES.txt`)
 - [All Contributors](../../contributors)
 
 ---

@@ -1,4 +1,11 @@
-<?php $page_title = $fileName; ?>
+<?php
+$page_title = $fileName;
+$odfType = match (strtok($type, ';')) {
+    'application/vnd.oasis.opendocument.spreadsheet' => 'ods',
+    'application/vnd.oasis.opendocument.presentation' => 'odp',
+    default => 'odt',
+};
+?>
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
 @section('content')
@@ -8,7 +15,7 @@
     <div class="flex-1 overflow-hidden bg-[#f8f8f8]">
         <iframe id="odf-frame"
                 class="w-full h-full border-0 block"
-                src="{{ URL::temporarySignedRoute('laravel-file-viewer.odf-frame', now()->addHour(), ['url' => $fileUrl]) }}"
+                src="{{ URL::temporarySignedRoute('laravel-file-viewer.odf-frame', now()->addHour(), ['url' => $fileUrl, 'type' => $odfType]) }}"
                 title="{{ $fileName }}">
         </iframe>
     </div>
