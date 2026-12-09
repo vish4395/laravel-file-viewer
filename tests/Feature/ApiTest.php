@@ -112,6 +112,16 @@ class ApiTest extends TestCase
         $this->get(html_entity_decode($m[1]))->assertOk()->assertSee('a.pdf');
     }
 
+    public function test_docx_frame_sanitizes_the_document_before_showing_it(): void
+    {
+        $url = \URL::temporarySignedRoute('laravel-file-viewer.docx-frame', now()->addMinute(), ['url' => '/a.docx']);
+        $html = $this->get($url)->assertOk()->getContent();
+
+        $this->assertStringContainsString('renderAltChunks: false', $html);
+        $this->assertStringContainsString('purifier.sanitize(staging, PURIFY)', $html);
+        $this->assertStringContainsString('vendor/laravel-file-viewer/dompurify/dist/purify.min.js', $html);
+    }
+
     public function test_frame_routes_accept_only_signed_http_or_same_origin_urls(): void
     {
         $sign = fn (array $params) => \URL::temporarySignedRoute('laravel-file-viewer.docx-frame', now()->addMinute(), $params);

@@ -36,6 +36,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - Archive limits `archive.max_size` (200 MB) and `archive.max_entries` (5000): larger ZIPs are not downloaded into the browser, and very long listings are cut off with a notice.
 - **JSON tree view**: Tree / Code modes (`T`), collapsible nodes rendered on demand, expand/collapse all, search across keys and values with highlighted matches, and a clear message for invalid JSON.
 - **Video and audio**: playback speed (0.5×–2×), picture-in-picture for video, `K` to play/pause, and a clear "your browser cannot play this file" page with a download button for formats or codecs the browser does not support (e.g. AVI, MKV), instead of a broken player.
+- **Word documents**: zoom (`+`/`-`, fit width with `0`) and find in document with highlighted matches (`Ctrl`/`Cmd`+`F`, also from the viewer page).
 - **Archive viewer**: collapsible folders, file-type icons and correct folder counts for ZIP files that store no folder entries.
 - Office font fallbacks: documents that use Calibri, Aptos, Cambria, Segoe UI and similar fonts render with a metric-compatible local font instead of the browser's serif default.
 - Workbench demo redesigned: a product-style home page with filters and search, and an embed page that shows the component inside a sample host application.
@@ -70,6 +71,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - `composer serve` stopped after five minutes (Composer's script timeout).
 
 ### Security
+- **Word (DOCX) XSS (also present in 2.x):** docx-preview rendered HTML chunks embedded in a document (`altChunk`) in an unsandboxed frame on your domain, and kept `javascript:` hyperlinks, so a crafted `.docx` could run script on your domain when it was previewed. Embedded HTML is no longer rendered, and documents are rendered off-page and sanitized with DOMPurify before they are shown.
 - **PowerPoint XSS (also present in 2.x):** PPTXjs concatenated hyperlink targets and shape names from the file into HTML attributes without escaping, so a crafted `.pptx` could run script on your domain as soon as it was previewed, without any click. Link targets are now limited to `http`, `https` and `mailto` and escaped, and every slide's HTML is sanitized with DOMPurify before it is inserted; remote images and media referenced by a deck are dropped. Upgrade if you preview presentations uploaded by users.
 - PDF documents are opened with `isEvalSupported: false`, which closes CVE-2024-4367 (JavaScript execution through crafted fonts) in the bundled pdf.js 3.11.174. A test enforces this for every `getDocument()` call.
 - Invalid `ui.theme` and `ui.accent` values fall back to safe defaults and cannot inject markup into the page.

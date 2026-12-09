@@ -14,3 +14,15 @@
     </div></main>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Ctrl/Cmd+F on the viewer page opens the search inside the document frame.
+document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'f') return;
+    var frame = document.getElementById('docx-frame');
+    var api = frame && frame.contentWindow && frame.contentWindow.FileViewerDocx;
+    if (api) { e.preventDefault(); api.openFind(); }
+});
+</script>
+@endpush

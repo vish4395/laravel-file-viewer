@@ -37,6 +37,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | U-09 | DOCX/ODF/Office/Google | Shell, states, theme-aware frames, Office font fallbacks | Verified | Browser (calibre demo.docx, POI sample.docx, ODT/ODS/ODP) |
 | U-10 | Demo | Product-style home page, host-app embed page | Verified | Browser screenshots at 1440×900 |
 | U-13 | JSON | Tree/Code modes, lazy nodes, expand/collapse all, search, invalid-JSON message | Verified | `ViewerUiTest`; browser (nested API sample, HTML-looking values stay text, broken.json) |
+| U-15 | DOCX | Zoom, find with highlights, sanitized rendering (altChunk off, DOMPurify) | Verified | `ApiTest`; browser (calibre demo, attack DOCX with javascript: link and HTML altChunk neutralised) |
 | U-14 | Video/audio | Speed, picture-in-picture, unsupported-codec page | Verified | Browser (MP4, WAV, AVI) |
 | F-07 | Archive limits | `archive.max_size`, `archive.max_entries` | Verified | `ViewerUiTest`; browser |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
@@ -70,6 +71,5 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 ## Next (first incomplete Tier A tasks)
 
-1. DOCX viewer: zoom and in-document search (planv3 §15).
-2. Spreadsheet search (planv3 §16).
-3. Browser checks in Firefox and Safari, and on a real phone.
+1. Spreadsheet search (planv3 §16).
+2. Browser checks in Firefox and Safari, and on a real phone.
