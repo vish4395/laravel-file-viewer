@@ -21,6 +21,7 @@
         "illuminate/contracts": "^11.0|^12.0|^13.0"
     },
     "require-dev": {
+        "laravel/pint": "^1.18",
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "phpunit/phpunit": "^11.0|^12.0"
     },
@@ -31,13 +32,19 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Vish4395\\LaravelFileViewer\\Tests\\": "tests"
+            "Vish4395\\LaravelFileViewer\\Tests\\": "tests",
+            "Workbench\\App\\": "workbench/app/"
         }
     },
     "scripts": {
         "test": "vendor/bin/phpunit",
-        "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
-
+        "test-coverage": "vendor/bin/phpunit --coverage-html coverage",
+        "format": "vendor/bin/pint",
+        "lint": "vendor/bin/pint --test",
+        "serve": [
+            "@php vendor/bin/testbench workbench:build --ansi",
+            "@php vendor/bin/testbench serve --ansi"
+        ]
     },
     "config": {
         "sort-packages": true

@@ -1,0 +1,12 @@
+# Local demo: composer serve, then open http://127.0.0.1:8000
+providers:
+  - Vish4395\LaravelFileViewer\LaravelFileViewerServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+workbench:
+  start: '/'
+  install: true
+  discovers:
+    web: true
+  build:
+    - file-viewer:install
