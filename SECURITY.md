@@ -1,0 +1,22 @@
+# Security Policy
+
+## Supported versions
+
+| Version | Supported |
+|---------|-----------|
+| 3.x     | Yes       |
+| 2.x     | Critical fixes only, best effort |
+| < 2.0   | No        |
+
+## Reporting a vulnerability
+
+Please email **vishal@newai.in** instead of opening a public issue. Include the package version, Laravel and PHP versions, and steps to reproduce.
+
+## Security model
+
+- Files are served through package routes that are **signed** with the application key and **expire** (`url_expiry`, 60 minutes by default). Changing any parameter invalidates the signature.
+- A signed URL works for anyone who has it until it expires. To re-check access on every request, set `authorization.gate`; the gate runs when the preview renders and on every file and preview request.
+- Paths containing `..`, null bytes, hidden segments (`.env`, `.git/…`) or denied extensions (`security.denied_extensions`) are refused on every disk.
+- Streamed HTML, SVG, XML and JavaScript are sent with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`, so opening the file URL directly cannot run scripts on your domain. ODF documents render in a sandboxed iframe without same-origin access. Text and CSV content is inserted as text, never as HTML.
+- All viewer assets are self-hosted. No file or URL is sent to a third party unless you enable `google_viewer_fallback`, which shares the file URL with Google.
+- Hiding the download button does not prevent downloading: anything the browser can display, the user can save.

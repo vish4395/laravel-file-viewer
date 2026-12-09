@@ -19,153 +19,203 @@
 
 ## 🚦 Features
 
-- 📄 Preview images, videos, audio, PDF, DOCX, PPTX, XLSX, CSV, plain text, JSON, and archives
-- ⚡️ Super simple integration — one method call in your controller
-- 🎨 Customizable UI — publish and tweak the views
-- 🛡️ Secure: validates file existence via Laravel's storage disks; DOCX frame route uses signed URLs
+- 📄 Previews images, video, audio, PDF, Word (DOCX), Excel (XLSX), PowerPoint (PPTX), OpenDocument (ODT/ODS/ODP), CSV, code and text, and ZIP archives
+- 🔐 **Private files work out of the box**: files are streamed through signed, expiring URLs, so local and S3 disks need no public URL
+- 🛡️ Optional authorization gate, checked again on every file request, plus built-in protection against path traversal, hidden files and secret files (`.env`, keys)
+- 🧩 Extensible: register your own renderers, replace or disable built-in ones
+- ✨ Fluent API, the classic `show()` method, and an embeddable Blade component
+- 🏠 Fully self-hosted: every script, style and font ships with the package; no CDN, no third-party viewer unless you opt in
 - 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen)
-- 🌍 Multilingual ready
-- 🔌 Auto-discovered — no manual registration required in Laravel 11+
+- 🔌 Auto-discovered
 
 ---
 
 ## 📋 Requirements
 
-- PHP 8.2+
-- Laravel 11, 12, or 13
+- PHP 8.2+ (Laravel 13 needs PHP 8.3+)
+- Laravel 11, 12 or 13
+- PHP `fileinfo` extension (for MIME detection)
 
 ---
 
 ## 🛠️ Installation
 
-Install via Composer:
-
 ```bash
 composer require vish4395/laravel-file-viewer
+php artisan file-viewer:install
 ```
 
-Publish the assets (required):
-
-```bash
-php artisan vendor:publish --provider="Vish4395\LaravelFileViewer\LaravelFileViewerServiceProvider" --tag=assets
-```
-
-Publish the config (optional):
-
-```bash
-php artisan vendor:publish --provider="Vish4395\LaravelFileViewer\LaravelFileViewerServiceProvider" --tag=config
-```
-
-Publish views for UI customization (optional):
-
-```bash
-php artisan vendor:publish --provider="Vish4395\LaravelFileViewer\LaravelFileViewerServiceProvider" --tag=views
-```
+`file-viewer:install` publishes the viewer assets to `public/vendor/laravel-file-viewer`. **Run it again after every package update.** Add `--config` to also publish the config file, or `--views` to publish the Blade views for customization.
 
 ---
 
 ## 🚀 Quick Start
 
-The package is auto-discovered in Laravel 11+. No manual provider or alias registration needed.
-
-### Example Controller
+### Fluent API (recommended)
 
 ```php
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
 
-class FilePreviewController extends Controller
+class DocumentController extends Controller
 {
-    public function show(string $fileName)
+    public function show(Document $document)
     {
-        return LaravelFileViewer::show(
-            fileName: $fileName,
-            filePath: $fileName,
-            fileUrl: asset('storage/' . $fileName),
-            disk: 'public',
-            fileData: [
-                ['label' => 'Uploaded by', 'value' => 'Jane Doe'],
-                ['label' => 'Department',  'value' => 'Finance'],
-            ]
-        );
+        $this->authorize('view', $document);
+
+        return LaravelFileViewer::disk('s3')        // any disk, public or private
+            ->file($document->path)
+            ->name($document->original_name)        // optional display name
+            ->metadata(['Uploaded by' => $document->owner->name])
+            ->render();                             // or return the builder itself
     }
 }
 ```
 
-Add a route in `routes/web.php`:
+The file is streamed to the browser through a signed URL that expires after `url_expiry` minutes (60 by default; change it per preview with `->expiresIn(15)`). Use `->url($publicUrl)` if you would rather serve the file from your own URL.
+
+### Classic `show()` (v1/v2 compatible)
 
 ```php
-Route::get('/files/{fileName}', [FilePreviewController::class, 'show']);
+return LaravelFileViewer::show(
+    fileName: 'report.pdf',
+    filePath: 'documents/report.pdf',
+    fileUrl: null,          // null = signed stream URL; or pass a URL the browser can reach
+    disk: 'public',
+    fileData: [
+        ['label' => 'Department', 'value' => 'Finance'],
+    ],
+);
 ```
 
-### `LaravelFileViewer::show()` Parameters
+| Parameter          | Type           | Default         | Description                                                    |
+|--------------------|----------------|-----------------|----------------------------------------------------------------|
+| `fileName`         | `string`       | —               | Display name                                                   |
+| `filePath`         | `string`       | —               | Path relative to the disk                                      |
+| `fileUrl`          | `string\|null` | `null`          | URL the browser loads the file from. `null`: signed stream URL |
+| `disk`             | `string\|null` | `default_disk`  | Laravel storage disk                                           |
+| `fileData`         | `array`        | `[]`            | Header details: `[['label' => …, 'value' => …]]` or `['Label' => 'value']` |
+| `expiresInMinutes` | `int\|null`    | `url_expiry`    | Lifetime of the generated signed URLs                          |
 
-| Parameter  | Type          | Default    | Description                                      |
-|------------|---------------|------------|--------------------------------------------------|
-| `fileName` | `string`      | —          | Display name for the file                        |
-| `filePath` | `string`      | —          | Path relative to the storage disk                |
-| `fileUrl`  | `string`      | —          | Public URL used to render the preview            |
-| `disk`     | `string\|null` | `'public'` | Laravel storage disk (overrides config default)  |
-| `fileData` | `array`       | `[]`       | Key/value pairs displayed in the details panel   |
+### Embed in any page (Blade component)
+
+```blade
+<x-laravel-file-viewer::viewer path="documents/report.pdf" disk="s3" height="600px" />
+```
+
+The viewer is rendered in an iframe, so its CSS and scripts never touch your page. Attributes: `path` (required), `disk`, `name`, `height` (default `600px`), `:metadata="[...]"`, `:expires-in="30"`, plus any HTML attribute (`class`, `style`, ...).
+
+For your own links or iframes, `LaravelFileViewer::disk('s3')->file($path)->previewUrl()` returns a signed URL to the preview page, and `->streamUrl()` a signed URL to the file itself.
+
+---
+
+## 🔐 Private files and authorization
+
+Package URLs are signed with your `APP_KEY` and expire, so nobody can change the path or reuse a link forever. A signed link still works for anyone who has it until it expires. To check access on **every** request, so that revoked access takes effect immediately, define a gate and name it in the config:
+
+```php
+// AppServiceProvider::boot()
+Gate::define('view-file', function (?User $user, string $disk, string $path) {
+    return $user !== null && $user->canSeeFile($disk, $path);
+});
+```
+
+```php
+// config/laravel-file-viewer.php
+'authorization' => ['gate' => 'view-file'],   // or FILE_VIEWER_GATE=view-file
+```
+
+The gate runs when the preview is rendered and on every file, preview and stream request. The `$user` parameter must be nullable for the gate to run for guests. The package routes use the `web` middleware group, so the session user is available.
+
+The package also always refuses paths containing `..`, null bytes, segments starting with a dot (`.env`, `.git/…`) and the extensions listed in `security.denied_extensions` (`env`, `pem`, `key`, `p12`, `pfx`, …), whatever disk they are on.
 
 ---
 
 ## ⚙️ Configuration
 
-After publishing the config (`config/laravel-file-viewer.php`), you can customize behavior via environment variables or directly in the config file.
+Publish with `php artisan file-viewer:install --config`. Main options:
 
-```php
-return [
-    // Default storage disk used when no disk is passed to ::show()
-    'default_disk' => env('FILE_VIEWER_DISK', 'public'),
+| Key | Env | Default | Description |
+|-----|-----|---------|-------------|
+| `default_disk` | `FILE_VIEWER_DISK` | `public` | Disk used when none is given |
+| `url_expiry` | `FILE_VIEWER_URL_EXPIRY` | `60` | Minutes the signed URLs stay valid |
+| `google_viewer_fallback` | `FILE_VIEWER_GOOGLE_FALLBACK` | `false` | Send unsupported files to the Google Docs viewer (shares the URL with Google; needs a public URL) |
+| `routes.prefix` | `FILE_VIEWER_ROUTE_PREFIX` | `laravel-file-viewer` | URL prefix of the package routes |
+| `routes.middleware` | — | `['web']` | Middleware of the package routes (`signed` is always added) |
+| `authorization.gate` | `FILE_VIEWER_GATE` | `null` | Gate checked on every request |
+| `security.deny_hidden_files` | — | `true` | Refuse dot-files and dot-directories |
+| `security.denied_extensions` | — | `env, pem, key, …` | Extensions that are never served |
+| `stream.use_temporary_urls` | `FILE_VIEWER_USE_TEMPORARY_URLS` | `false` | On S3-like disks, redirect to a short-lived temporary URL instead of streaming through PHP (needs CORS on the bucket) |
+| `renderers.register` / `renderers.disable` | — | `[]` | Add renderer classes / turn off built-in renderers by name |
+| `toolbar.*` | `FILE_VIEWER_TOOLBAR_*` | `true` | Show the download, new-tab, copy-link and fullscreen buttons |
+| `csv_row_limit` | `FILE_VIEWER_CSV_ROW_LIMIT` | `5000` | Rows shown in the CSV viewer |
+| `pptx_slides_scale` | `FILE_VIEWER_PPTX_SLIDES_SCALE` | `50%` | Slide scale in the PowerPoint viewer |
+| `code_theme` | `FILE_VIEWER_CODE_THEME` | `prism-tomorrow` | Default syntax-highlight theme (users can switch in the viewer) |
 
-    // Fall back to Google Docs Viewer for unsupported file types
-    'google_viewer_fallback' => env('FILE_VIEWER_GOOGLE_FALLBACK', false),
-
-    // Toolbar button visibility
-    'toolbar' => [
-        'download'        => env('FILE_VIEWER_TOOLBAR_DOWNLOAD', true),
-        'open_in_new_tab' => env('FILE_VIEWER_TOOLBAR_NEW_TAB', true),
-        'copy_link'       => env('FILE_VIEWER_TOOLBAR_COPY_LINK', true),
-        'fullscreen'      => env('FILE_VIEWER_TOOLBAR_FULLSCREEN', true),
-    ],
-];
-```
-
-### Environment Variables
-
-| Variable                        | Default  | Description                              |
-|---------------------------------|----------|------------------------------------------|
-| `FILE_VIEWER_DISK`              | `public` | Default storage disk                     |
-| `FILE_VIEWER_GOOGLE_FALLBACK`   | `false`  | Use Google Docs Viewer as fallback       |
-| `FILE_VIEWER_TOOLBAR_DOWNLOAD`  | `true`   | Show download button                     |
-| `FILE_VIEWER_TOOLBAR_NEW_TAB`   | `true`   | Show "open in new tab" button            |
-| `FILE_VIEWER_TOOLBAR_COPY_LINK` | `true`   | Show copy link button                    |
-| `FILE_VIEWER_TOOLBAR_FULLSCREEN`| `true`   | Show fullscreen button                   |
+Streaming from a local disk supports HTTP range requests (video seeking), `ETag` and `Last-Modified`. Other disks are streamed in full through PHP unless `stream.use_temporary_urls` is on.
 
 ---
 
 ## 📂 Supported File Types
 
-| Category   | Types                                        | Viewer                  |
-|------------|----------------------------------------------|-------------------------|
-| Images     | JPEG, PNG, GIF, WebP, SVG, etc.              | Native `<img>`          |
-| Video      | MP4, WebM, OGG, etc.                         | Native `<video>`        |
-| Audio      | MP3, WAV, OGG, etc.                          | Native `<audio>`        |
-| PDF        | `.pdf`                                       | Embedded PDF viewer     |
-| Word       | `.docx`                                      | docx-preview.js         |
-| Word 97–2003 | `.doc`                                     | Office Online or Google Docs Viewer (fallback) |
-| Excel      | `.xlsx`, `.xls`                              | SheetJS                 |
-| PowerPoint | `.pptx`, `.ppt`                              | Office Online / iframe  |
-| ODF Text   | `.odt`                                       | officeParser → HTML (self-hosted) |
-| ODF Sheet  | `.ods`                                       | officeParser → HTML (self-hosted) |
-| ODF Pres.  | `.odp`                                       | officeParser → HTML (self-hosted) |
-| CSV        | `.csv`                                       | Inline table            |
-| Text       | `.txt`, `.log`, `.md`, `.json`               | Syntax-highlighted text |
-| ZIP        | `.zip`                                       | File tree (JSZip)       |
-| Archives   | `.rar`, `.tar`, `.gz`                        | Details panel           |
-| Other      | Any unsupported type                         | Office Online or Google Docs Viewer (if enabled) |
+| Category | Extensions | Viewer |
+|----------|------------|--------|
+| Images | `jpg`, `png`, `gif`, `webp`, `svg`, `avif`, `bmp`, `ico` | Viewer.js (zoom, rotate) |
+| Video | `mp4`, `webm`, `ogv`, `mov`, … (any `video/*`) | Video.js. Playback depends on the browser's codecs |
+| Audio | `mp3`, `wav`, `ogg`, `m4a`, `aac`, `flac`, `opus` | Native player with visualizer |
+| PDF | `pdf` | PDF.js |
+| Word | `docx` | docx-preview |
+| Excel | `xlsx` | LuckyExcel + Luckysheet (read-only) |
+| PowerPoint | `pptx` | PPTXjs |
+| OpenDocument | `odt`, `ods`, `odp` | officeParser → HTML, sandboxed |
+| CSV | `csv` | Table (first `csv_row_limit` rows) |
+| Code and text | `txt`, `log`, `md`, `json`, `xml`, `yml`, `toml`, `ini`, `php`, `js`, `ts`, `py`, `sql`, `sh`, … | Prism.js highlighting, theme picker, formatter for JSON/JS/HTML/CSS/XML |
+| ZIP | `zip` | File tree with search (JSZip) |
+| Everything else | `doc`, `xls`, `ppt`, `rar`, `7z`, `tiff`, `heic`, … | Download page (or Google Docs viewer if enabled) |
+
+Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser libraries cannot read, so they get the download page rather than a broken preview.
 
 > **ODF previews are content-faithful, not layout-faithful.** `.odt`, `.ods` and `.odp` files are converted to HTML in the browser: text, headings, inline formatting, lists, tables, images and spreadsheet cells come through, but page size and margins, headers and footers, text boxes and positioned images do not. Use a PDF when the exact layout matters.
+
+Run `php artisan file-viewer:formats` to list the renderers active in your app.
+
+---
+
+## 🧩 Custom renderers
+
+A renderer decides whether it supports a file and returns a view. The simplest way is a `ViewRenderer`:
+
+```php
+use Vish4395\LaravelFileViewer\LaravelFileViewer;
+use Vish4395\LaravelFileViewer\Renderers\ViewRenderer;
+
+// AppServiceProvider::boot()
+LaravelFileViewer::registerRenderer(new ViewRenderer(
+    name: 'glb',
+    view: 'previews.model',          // your Blade view; receives $fileUrl, $fileName, $type, $file, ...
+    mimeTypes: ['model/gltf-binary'],
+    extensions: ['glb'],
+    priority: 60,                    // higher is asked first; built-ins use 50–90
+));
+```
+
+For full control, implement `Vish4395\LaravelFileViewer\Contracts\Renderer` (`name()`, `priority()`, `supports(PreviewFile $file)`, `render(PreviewFile $file, array $viewData)`). Registering a renderer with a built-in name (`pdf`, `docx`, `xlsx`, `pptx`, `odf`, `csv`, `archive`, `image`, `video`, `audio`, `text`) replaces it. Renderers can also be listed in `renderers.register`, and built-ins turned off with `renderers.disable`.
+
+---
+
+## ⬆️ Upgrading
+
+See [UPGRADING.md](UPGRADING.md). Coming from v2: `show()` calls keep working; re-run `php artisan file-viewer:install` and re-publish any customized views.
+
+---
+
+## 🧪 Development
+
+```bash
+composer install
+composer test        # PHPUnit
+composer lint        # Pint (code style)
+composer serve       # demo app at http://127.0.0.1:8000: put sample files in workbench/samples
+```
 
 ---
 
@@ -173,7 +223,7 @@ return [
 
 - **Save hours**: No need to wire up multiple JS libraries yourself.
 - **Modern UI**: Looks great out of the box with a consistent toolbar.
-- **Flexible**: Works with any Laravel storage disk — local, S3, or custom.
+- **Flexible**: Works with any Laravel storage disk: local, S3, or custom, public or private.
 - **Trusted**: Used in production by agencies and startups.
 
 ---
@@ -213,7 +263,8 @@ If you discover any security issues, please email [vishal@newai.in](mailto:visha
 
 - [Vishal Sharma](https://github.com/vish4395)
 - [VolodymyrBaydalka/docxjs](https://github.com/VolodymyrBaydalka/docxjs)
-- [SheetJS](https://sheetjs.com)
+- [PDF.js](https://github.com/mozilla/pdf.js), [Viewer.js](https://github.com/fengyuanchen/viewerjs), [Video.js](https://github.com/videojs/video.js), [Prism](https://github.com/PrismJS/prism), [js-beautify](https://github.com/beautifier/js-beautify), [JSZip](https://github.com/Stuk/jszip)
+- [Luckysheet](https://github.com/dream-num/Luckysheet) and [LuckyExcel](https://github.com/dream-num/Luckyexcel), [PPTXjs](https://github.com/meshesha/PPTXjs)
 - [officeParser](https://github.com/harshankur/officeParser) — MIT, ODF-only build in `resources/assets/odf-viewer/` (bundled licenses in `THIRD-PARTY-LICENSES.txt`)
 - [All Contributors](../../contributors)
 
