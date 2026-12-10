@@ -4,6 +4,7 @@ namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
 use Illuminate\Support\Facades\Blade;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
+use Vish4395\LaravelFileViewer\PreviewFile;
 use Vish4395\LaravelFileViewer\Tests\TestCase;
 
 class ViewerUiTest extends TestCase
@@ -207,7 +208,7 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString('id="fv-log-pane"', $html);
         $this->assertStringContainsString('window.FileViewerLog', $html);
         $this->assertStringContainsString('Text file', $html); // not "HTML file"
-        $this->assertSame('text/plain', \Vish4395\LaravelFileViewer\PreviewFile::resolveMimeType('text/html', 'laravel.log'));
+        $this->assertSame('text/plain', PreviewFile::resolveMimeType('text/html', 'laravel.log'));
     }
 
     public function test_xml_files_get_the_tree_view(): void
