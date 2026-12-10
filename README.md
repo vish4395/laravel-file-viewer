@@ -246,6 +246,8 @@ The modal uses a native `<dialog>`: focus stays inside it, `Esc` or a click on t
 
 TypeScript users can reference the typings: `/// <reference path="../../public/vendor/laravel-file-viewer/file-viewer/types/embed.d.ts" />`.
 
+Examples for Livewire, Inertia (Vue and React), Filament and Nova: [docs/integrations.md](docs/integrations.md).
+
 **Frontend events.** Every viewer page dispatches `viewer:<name>` events on its `document`. Embedded viewers also post them to the parent page, where `FileViewer` re-dispatches them on the container (they bubble) and passes them to `viewer.on()` listeners. Only same-origin parents receive them.
 
 | Event | Detail |

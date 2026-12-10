@@ -53,6 +53,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | B-09 | XML viewer | XML → tree (attributes, text, CDATA, repeated tags), shared JSON tree UI, clean parser errors, extra XML extensions routed | Verified | `ViewerUiTest`, `RendererResolutionTest`; browser (catalog.xml, broken.xml) |
 | B-10 | Spreadsheet sort/filter | Table view from parsed workbook: sheet select, header toggle, numeric/locale sort, filter + highlight, sticky header, 1,000-row pages | Verified | `ViewerUiTest`; browser (1,500-row generated workbook: sort asc/desc, filter 257 rows, HTML-looking cell stays text, show more → 1,500) |
 | B-11 | TypeScript build | `build/file-viewer`: TS sources (viewer, embed, viewer-api, protocol), Vite IIFE build (ES2017, unminified, banner kept, no extra globals), `.d.ts` typings, `npm run check` + CI `frontend` job | Verified | `npm run check`; PHPUnit; browser sweep 58 samples (3 expected error pages) + `/js-api` |
+| B-12 | Framework examples | `docs/integrations.md`: Blade (verified), Livewire, Inertia Vue/React, Filament, Nova (labelled illustrative); full page, embed, modal, private files, file manager, toolbar options, authorization | Implemented | Review; Blade examples match the workbench demo |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 
