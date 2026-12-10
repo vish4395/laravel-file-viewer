@@ -2086,6 +2086,8 @@ Clearly distinguish fully tested integrations from illustrative integration exam
 
 ## 33. Internationalization
 
+> **Status (2026-12-11): done.** Every interface string goes through Laravel's translator; the 10 most-spoken languages ship (en, zh_CN, hi, es, ar, fr, bn, pt_BR, ru, id), with closest-locale matching and right-to-left layout. `TranslationsTest` enforces complete files with matching placeholders. Plural forms use a single word per language (no ICU plurals), and strings drawn inside third-party libraries (for example Luckysheet menus) stay in English.
+
 Implement multilingual support through Laravel translations.
 
 Provide translations for:

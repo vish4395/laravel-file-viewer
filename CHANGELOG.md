@@ -7,6 +7,7 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 Upgrade guide: [UPGRADING.md](UPGRADING.md).
 
 ### Added
+- **10 interface languages**: English, Chinese (Simplified, `zh_CN`), Hindi, Spanish, Arabic (right-to-left), French, Bengali, Portuguese (`pt_BR`), Russian and Indonesian. The viewer picks the closest translation for the app's locale (`pt` → `pt_BR`, `es_MX` → `es`, `zh` → `zh_CN`; Traditional Chinese is never mapped to Simplified).
 - **AI agent guidelines**: [Laravel Boost](https://laravel.com/docs/boost) guidelines in `resources/boost/guidelines/core.blade.php` (picked up by `php artisan boost:install`), and an `llms.txt` summary in the repository.
 - **New look**: logo, social preview image and a redesigned README with a comparison table and FAQ (`docs/brand/`).
 - **Private files**: when no `fileUrl` is given, files are streamed through a new signed, expiring route (`laravel-file-viewer.file`). Local disks support HTTP range requests (video seeking), `ETag` and `Last-Modified`; S3-like disks can redirect to temporary URLs (`stream.use_temporary_urls`).

@@ -77,6 +77,22 @@ Route::get('/embed', fn () => view('demo::embed', [
 ]));
 
 // In-page JavaScript API demo: modal, gallery and an inline viewer with live events.
+Route::get('/languages', function () {
+    $languages = ['en' => 'English', 'zh_CN' => '中文 (简体)', 'hi' => 'हिन्दी', 'es' => 'Español', 'ar' => 'العربية', 'fr' => 'Français', 'bn' => 'বাংলা', 'pt_BR' => 'Português (Brasil)', 'ru' => 'Русский', 'id' => 'Bahasa Indonesia'];
+    $files = collect(['rich-paper.pdf', 'animated-deck.pptx', 'sales.xlsx', 'rich-demo.docx', 'laravel.log', 'update.eml', 'tiny-book.epub', 'photo-coast.jpg', 'sample.rar'])
+        ->filter(fn ($p) => Storage::disk('samples')->exists($p))->values()->all();
+    $current = array_key_exists((string) request('locale'), $languages) ? (string) request('locale') : 'ar';
+    $path = in_array(request('path'), $files, true) ? (string) request('path') : ($files[0] ?? 'sample.pdf');
+
+    return view('demo::languages', [
+        'languages' => $languages,
+        'files' => $files,
+        'current' => $current,
+        'path' => $path,
+        'src' => LaravelFileViewer::disk('samples')->file($path)->locale($current)->previewUrl(),
+    ]);
+});
+
 Route::get('/js-api', fn () => view('demo::js-api', [
     'files' => collect(['rich-paper.pdf', 'animated-deck.pptx', 'rich-demo.docx', 'photo-coast.jpg', 'photo-city.jpg'])
         ->filter(fn ($p) => Storage::disk('samples')->exists($p))

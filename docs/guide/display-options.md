@@ -12,7 +12,7 @@ return LaravelFileViewer::disk('s3')
     ->printable(false)                             // hide Print; printing from the browser gives a blank page
     ->fullscreen(false)                            // hide the fullscreen button
     ->watermark('Confidential · :name · :date')    // drawn across the preview
-    ->locale('hi')                                 // interface language for this preview
+    ->locale('ar')                                 // interface language for this preview
     ->render();
 ```
 
@@ -60,7 +60,34 @@ Turn it off for one preview with `->watermark('')`.
 
 ## Languages
 
-The interface follows your app's locale (`App::setLocale()`) using Laravel's JSON translations. English and Hindi (`hi`) ship with the package. Pick a language for one preview with `->locale('hi')` or `locale="hi"` on the component.
+The interface follows your app's locale (`App::setLocale()`) using Laravel's JSON translations. These languages ship with the package:
+
+| Language | Locale | | Language | Locale |
+|---|---|---|---|---|
+| English | `en` | | French | `fr` |
+| Chinese (Simplified) | `zh_CN` | | Bengali | `bn` |
+| Hindi | `hi` | | Portuguese (Brazil) | `pt_BR` |
+| Spanish | `es` | | Russian | `ru` |
+| Arabic (right-to-left) | `ar` | | Indonesian | `id` |
+
+Pick a language for one preview with `->locale('fr')` or `locale="fr"` on the component.
+
+### How the language is chosen
+
+The viewer uses the closest translation it has, so you don't need to match its file names:
+
+| Your locale | Viewer uses |
+|---|---|
+| `pt`, `pt-BR`, `pt_PT` | `pt_BR` |
+| `es_MX`, `es-AR` | `es` |
+| `zh`, `zh-CN`, `zh_Hans` | `zh_CN` |
+| `zh_TW`, `zh_HK`, `zh_Hant` | your locale unchanged: Traditional Chinese is never shown as Simplified, so Laravel's fallback locale applies |
+| `en_US`, `en_GB` | English, without changing your locale |
+| anything else without a translation | your locale unchanged; Laravel's `fallback_locale` applies |
+
+Your own translations count too: files in `lang/vendor/laravel-file-viewer/` and app-level `lang/{locale}.json` files that contain the viewer's strings.
+
+Some controls are drawn by third-party libraries and stay in English, for example the spreadsheet grid's own menus.
 
 To add a language or change wording, publish the translations:
 

@@ -145,4 +145,43 @@ class ViewerOptionsTest extends TestCase
         $this->expectException(HttpException::class);
         LaravelFileViewer::disk('public')->gallery(['a.pdf'])->render();
     }
+
+    public function test_the_ten_most_spoken_languages_ship(): void
+    {
+        foreach (['en', 'zh_CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt_BR', 'ru', 'id'] as $locale) {
+            $this->assertContains($locale, ViewerOptions::translatedLocales(), $locale);
+        }
+    }
+
+    public function test_locales_match_the_closest_translation(): void
+    {
+        $cases = [
+            'pt' => 'pt_BR', 'pt-BR' => 'pt_BR', 'pt_br' => 'pt_BR', 'pt_PT' => 'pt_BR',
+            'es_MX' => 'es', 'es-AR' => 'es', 'fr_CA' => 'fr', 'ar_EG' => 'ar',
+            'zh' => 'zh_CN', 'zh-CN' => 'zh_CN', 'zh_Hans' => 'zh_CN',
+            'zh_TW' => 'zh_TW', 'zh-Hant' => 'zh-Hant',   // Traditional Chinese is never shown as Simplified
+            'en_US' => 'en_US', 'en' => 'en', 'de' => 'de', 'hi' => 'hi',
+        ];
+
+        foreach ($cases as $given => $expected) {
+            $this->assertSame($expected, ViewerOptions::matchLocale($given), $given);
+        }
+    }
+
+    public function test_the_app_locale_is_matched_when_no_preview_locale_is_given(): void
+    {
+        app()->setLocale('pt');
+        $html = $this->renderFluent(fn ($p) => $p);
+
+        $this->assertStringContainsString('lang="pt-BR"', $html);
+        $this->assertStringContainsString('Baixar', $html);
+    }
+
+    public function test_arabic_renders_right_to_left_and_translated(): void
+    {
+        $html = $this->renderFluent(fn ($p) => $p->locale('ar'));
+
+        $this->assertStringContainsString('dir="rtl"', $html);
+        $this->assertStringContainsString('تنزيل', $html);
+    }
 }

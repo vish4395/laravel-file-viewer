@@ -160,7 +160,7 @@
                 $features = [
                     ['fa-stamp', 'Watermark, no download, no print', "/view?path=rich-paper.pdf&watermark={$wm}&download=0&print=0", '->watermark()->downloadable(false)->printable(false)'],
                     ['fa-moon', 'Forced dark theme', '/view?path=rich-demo.docx&theme=dark', '->theme(\'dark\')'],
-                    ['fa-language', 'Hindi interface', '/view?path=animated-deck.pptx&locale=hi', '->locale(\'hi\'): toolbar, states and video controls'],
+                    ['fa-language', '10 interface languages', '/languages', '->locale(\'zh_CN\'): English, 中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Русский, Indonesia'],
                     ['fa-right-left', 'Right-to-left layout', '/view?path=outline-test.pdf&locale=ar', 'dir="rtl", numbers kept in order'],
                     ['fa-images', 'Gallery', '/gallery', '->gallery([...]); unsafe and missing entries are dropped'],
                     ['fa-window-restore', 'JS API, modal & events', '/js-api', '@fileViewerScripts, FileViewer.create() / open()'],

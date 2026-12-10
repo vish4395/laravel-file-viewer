@@ -110,9 +110,93 @@ final class ViewerOptions
     public static function applyLocale(array $viewer): void
     {
         $locale = $viewer['locale'] ?? null;
+        $locale = is_string($locale) && $locale !== '' ? $locale : app()->getLocale();
+        $locale = self::matchLocale($locale);
 
-        if (is_string($locale) && $locale !== '' && $locale !== app()->getLocale()) {
+        if ($locale !== app()->getLocale()) {
             app()->setLocale($locale);
         }
+    }
+
+    /**
+     * The closest locale the viewer has translations for, so that an app set to "pt" gets the
+     * Brazilian Portuguese strings and "es_MX" or "es-AR" get Spanish. Tried in order: the locale
+     * itself, the same locale spelled with "_" or "-", the base language ("es_MX" → "es"), then a
+     * shipped regional variant of the base language ("pt" → "pt_BR", "zh" → "zh_CN"). Traditional
+     * Chinese ("zh_TW", "zh_HK", "zh_Hant") is never mapped to Simplified. Returns the locale
+     * unchanged when nothing matches, so Laravel's fallback locale applies as before.
+     */
+    public static function matchLocale(string $locale): string
+    {
+        $available = self::translatedLocales();
+        if ($available === []) {
+            return $locale;
+        }
+
+        $byLower = [];
+        foreach ($available as $name) {
+            $byLower[strtolower(str_replace('-', '_', $name))] = $name;
+        }
+
+        $wanted = strtolower(str_replace('-', '_', $locale));
+        if (isset($byLower[$wanted])) {
+            return $byLower[$wanted] === $locale ? $locale : $byLower[$wanted];
+        }
+
+        if (self::isTraditionalChinese($wanted)) {
+            return $locale;
+        }
+
+        $base = explode('_', $wanted)[0];
+        if ($base === 'en') {
+            return $locale; // the keys are English: no need to change the app's locale
+        }
+        if (isset($byLower[$base])) {
+            return $byLower[$base];
+        }
+
+        foreach ($byLower as $lower => $name) {
+            if (str_starts_with($lower, $base.'_') && ! self::isTraditionalChinese($lower)) {
+                return $name;
+            }
+        }
+
+        return $locale;
+    }
+
+    /**
+     * Locales with viewer translations: the package's own files, published or added ones in
+     * lang/vendor/laravel-file-viewer, and app-level lang/{locale}.json files that translate the
+     * viewer's strings. English is always available (the keys are English).
+     *
+     * @return list<string>
+     */
+    public static function translatedLocales(): array
+    {
+        static $cache = [];
+        $langPath = app()->langPath();
+        if (isset($cache[$langPath])) {
+            return $cache[$langPath];
+        }
+
+        $locales = ['en'];
+        foreach ([dirname(__DIR__).'/resources/lang', $langPath.'/vendor/laravel-file-viewer'] as $dir) {
+            foreach (glob($dir.'/*.json') ?: [] as $file) {
+                $locales[] = basename($file, '.json');
+            }
+        }
+        foreach (glob($langPath.'/*.json') ?: [] as $file) {
+            $contents = @file_get_contents($file);
+            if (is_string($contents) && str_contains($contents, '"Preview failed"')) {
+                $locales[] = basename($file, '.json');
+            }
+        }
+
+        return $cache[$langPath] = array_values(array_unique($locales));
+    }
+
+    private static function isTraditionalChinese(string $lower): bool
+    {
+        return in_array($lower, ['zh_tw', 'zh_hk', 'zh_mo', 'zh_hant'], true) || str_starts_with($lower, 'zh_hant');
     }
 }
