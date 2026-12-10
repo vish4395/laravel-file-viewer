@@ -9,7 +9,25 @@ const FILES = [
 
 async function waitForViewer(page) {
     await expect(page.locator('.fv-state--loading:not([hidden])')).toHaveCount(0, { timeout: 30_000 });
-    await expect(page.locator('.fv-state--error:not([hidden])')).toHaveCount(0);
+    const error = page.locator('.fv-state--error:not([hidden])');
+    // Show the viewer's own message when it fails, so CI output says why.
+    const message = (await error.count()) ? await error.first().innerText() : '';
+    expect(message, 'viewer error: ' + message).toBe('');
+}
+
+const MODELS = /\.(glb|gltf|stl|obj)$/;
+
+// Headless browsers on CI machines may have no WebGL (no GPU). The 3D viewer must then say so
+// instead of failing silently; anything else is a real failure.
+async function skipWithoutWebGL(page, file) {
+    if (!MODELS.test(file)) return;
+    const webgl = await page.evaluate(() => {
+        const c = document.createElement('canvas');
+        return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    });
+    if (webgl) return;
+    await expect(page.locator('.fv-state--error:not([hidden])')).toContainText('WebGL', { timeout: 30_000 });
+    test.skip(true, 'No WebGL in this browser; the viewer shows its WebGL message.');
 }
 
 for (const file of FILES) {
@@ -21,6 +39,7 @@ for (const file of FILES) {
 
         await page.goto('/view?path=' + encodeURIComponent(file));
         await expect(page.locator('.fv-header')).toBeVisible();
+        await skipWithoutWebGL(page, file);
         await waitForViewer(page);
 
         expect(errors, errors.join('\n')).toEqual([]);
@@ -101,6 +120,7 @@ for (const file of ['update.eml', 'tiny-book.epub', 'cube.gltf', 'tetra.obj', 'p
         page.on('request', (r) => { if (/tracker\.example|evil\.example/.test(r.url())) remote.push(r.url()); });
         page.on('dialog', (d) => { dialogs++; d.dismiss(); });
         await page.goto('/view?path=' + encodeURIComponent(file));
+        await skipWithoutWebGL(page, file);
         await waitForViewer(page);
         if (file === 'tiny-book.epub') {
             await page.getByText('Chapter 2: The map').click({ timeout: 10_000 }).catch(() => {});
@@ -123,6 +143,7 @@ test('email: header, blocked images notice, inline image, attachment', async ({ 
 
 test('3D: model statistics and blocked external texture', async ({ page }) => {
     await page.goto('/view?path=cube.gltf');
+    await skipWithoutWebGL(page, 'cube.gltf');
     await expect(page.locator('#fv-3d-info')).toContainText('12');
     await expect(page.locator('#fv-3d-info')).toContainText('1');
 });

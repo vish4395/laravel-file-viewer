@@ -12,6 +12,9 @@ Laravel File Viewer turns a file on any Laravel storage disk into a preview page
 | Laravel | 11, 12 or 13 |
 | PHP extensions | `fileinfo` (MIME detection). Optional: `gd` (image thumbnails), `curl` (remote URLs) |
 
+> [!NOTE]
+> Laravel 11 no longer receives security fixes, and Composer 2.9+ refuses to install it by default. The package still works and is tested on it, but use Laravel 12 or 13 for new projects.
+
 Nothing else is needed for the built-in viewers: they run in the browser with scripts served by your app. Server programs (LibreOffice, FFmpeg, ImageMagick, poppler) are only for the optional [conversion and thumbnails](conversion-and-thumbnails.md).
 
 ## 1. Install

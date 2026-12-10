@@ -45,6 +45,9 @@ jobs:
 
       - name: Install dependencies
         run: |
+          # Laravel 11 is past end of life, and Composer 2.9+ refuses every 11.x release because of
+          # open security advisories. Allow it only in these jobs, to keep testing compatibility.
+          if [ "${{ matrix.laravel }}" = "11" ]; then composer config audit.block-insecure false; fi
           composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
 

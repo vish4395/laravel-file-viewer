@@ -84,6 +84,9 @@ Captured from the workbench demo (`composer serve`) at 1440 × 900.
 - Laravel 11, 12 or 13
 - PHP `fileinfo` extension (for MIME detection)
 
+> [!NOTE]
+> Laravel 11 no longer receives security fixes, and Composer 2.9+ refuses to install it by default. The package still works and is tested on it, but use Laravel 12 or 13 for new projects.
+
 ---
 
 ## 🛠️ Installation

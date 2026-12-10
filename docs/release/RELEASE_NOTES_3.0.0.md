@@ -73,7 +73,7 @@ Laravel File Viewer 3.0 shows any file from any Laravel storage disk as a previe
 | 12 | 8.2, 8.3, 8.4, 8.5 |
 | 13 | 8.3, 8.4, 8.5 |
 
-Unchanged from 2.x. No database, queue, Node.js or Docker needed for the viewers.
+Unchanged from 2.x. No database, queue, Node.js or Docker needed for the viewers. Laravel 11 no longer receives security fixes, and Composer 2.9+ refuses to install it by default. The package still works and is tested on it, but use Laravel 12 or 13 for new projects.
 
 ## Breaking and behaviour changes
 
