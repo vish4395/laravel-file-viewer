@@ -2,6 +2,7 @@
 
 namespace Vish4395\LaravelFileViewer\Thumbnails;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Vish4395\LaravelFileViewer\Conversion\ConversionManager;
 use Vish4395\LaravelFileViewer\Conversion\FfmpegConverter;
@@ -75,12 +76,13 @@ class ThumbnailManager
         if ($file->extension === 'pdf') {
             return ProcessRunner::available($this->pdftoppm());
         }
+        // Converters are used only when listed in conversion.converters (the operator's allowlist).
         if (in_array($file->extension, self::VIDEOS, true)) {
-            return app(FfmpegConverter::class)->available(); // every VIDEOS entry has a forced demuxer (FfmpegConverter::DEMUXERS)
+            return $this->manager()->configured(FfmpegConverter::class) !== null; // every VIDEOS entry has a forced demuxer
         }
 
         return in_array($file->extension, self::DOCUMENTS, true)
-            && app(LibreOfficeConverter::class)->available() && ProcessRunner::available($this->pdftoppm());
+            && $this->manager()->configured(LibreOfficeConverter::class) !== null && ProcessRunner::available($this->pdftoppm());
     }
 
     /**
@@ -88,7 +90,7 @@ class ThumbnailManager
      *
      * @return array{disk: string, path: string, mime: string}|null
      */
-    public function get(PreviewFile $file, int $width): ?array
+    public function get(PreviewFile $file, int $width, bool $queue = true): ?array
     {
         $width = self::width($width);
         $disk = Storage::disk(ConversionManager::cacheDisk());
@@ -102,8 +104,27 @@ class ThumbnailManager
             return null;
         }
 
-        $max = (int) config('laravel-file-viewer.thumbnails.max_source_size', 30 * 1024 * 1024);
-        if ($max > 0 && $file->size > $max && in_array($file->extension, self::IMAGES, true)) {
+        // Size caps for every type: images are decoded in PHP, the rest go to external programs.
+        $isImage = in_array($file->extension, self::IMAGES, true);
+        $max = $isImage
+            ? (int) config('laravel-file-viewer.thumbnails.max_source_size', 30 * 1024 * 1024)
+            : (int) config('laravel-file-viewer.conversion.max_size', 100 * 1024 * 1024);
+        if ($max > 0 && $file->size > $max) {
+            return null;
+        }
+
+        // With conversion.queue, external programs never run inside a web request: queue the work
+        // (once, behind a lock) and answer 404 until the thumbnail is cached.
+        if (! $isImage && $queue && config('laravel-file-viewer.conversion.queue', false)) {
+            $lock = 'laravel-file-viewer:thumb:'.basename($target);
+            if (Cache::add($lock, 1, (int) config('laravel-file-viewer.conversion.timeout', 120) + 60)) {
+                $job = new GenerateThumbnailJob($file->disk, $file->path, $width);
+                if ($connection = config('laravel-file-viewer.conversion.queue_connection')) {
+                    $job->onConnection((string) $connection);
+                }
+                dispatch($job);
+            }
+
             return null;
         }
 
@@ -133,10 +154,16 @@ class ThumbnailManager
             return $input;
         }
         if (in_array($file->extension, self::VIDEOS, true)) {
-            return app(FfmpegConverter::class)->poster($input, $workDir, $file->extension);
+            $ffmpeg = $this->manager()->configured(FfmpegConverter::class);
+
+            return $ffmpeg?->poster($input, $workDir, $file->extension);
         }
         if (in_array($file->extension, self::DOCUMENTS, true)) {
-            $input = app(LibreOfficeConverter::class)->convert($input, $workDir, $file);
+            $office = $this->manager()->configured(LibreOfficeConverter::class);
+            if ($office === null) {
+                return null;
+            }
+            $input = $office->convert($input, $workDir, $file);
         }
 
         // PDF first page at twice the width (sharp after scaling); -r caps the work for huge pages.
@@ -173,6 +200,11 @@ class ThumbnailManager
         imagedestroy($thumb);
 
         return (string) ob_get_clean() ?: null;
+    }
+
+    private function manager(): ConversionManager
+    {
+        return app(ConversionManager::class);
     }
 
     private function pdftoppm(): string

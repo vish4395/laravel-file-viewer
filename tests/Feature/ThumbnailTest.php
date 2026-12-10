@@ -3,10 +3,13 @@
 namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\ExecutableFinder;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
 use Vish4395\LaravelFileViewer\Tests\TestCase;
+use Vish4395\LaravelFileViewer\Thumbnails\GenerateThumbnailJob;
+use Vish4395\LaravelFileViewer\Thumbnails\ThumbnailManager;
 
 class ThumbnailTest extends TestCase
 {
@@ -141,5 +144,53 @@ class ThumbnailTest extends TestCase
         $this->assertSame(2, substr_count($html, 'loading="lazy"'));
         $this->assertStringContainsString('laravel-file-viewer/thumbnail?', $html);
         $this->assertStringContainsString('onerror="this.replaceWith(', $html);
+    }
+
+    public function test_converters_outside_the_allowlist_are_never_used(): void
+    {
+        config([
+            'laravel-file-viewer.conversion.enabled' => true,
+            'laravel-file-viewer.conversion.converters' => [],
+            'laravel-file-viewer.conversion.binaries.ffmpeg' => PHP_BINARY, // "installed", but not allowed
+        ]);
+        $this->putFile('clip.mp4', 'x');
+
+        $this->get(LaravelFileViewer::thumbnailUrl('public', 'clip.mp4'))->assertNotFound();
+    }
+
+    public function test_queued_mode_never_runs_programs_in_the_request(): void
+    {
+        $pdftoppm = (new ExecutableFinder)->find('pdftoppm');
+        if ($pdftoppm === null) {
+            $this->markTestSkipped('pdftoppm is not installed.');
+        }
+        Queue::fake();
+        config([
+            'cache.default' => 'array',
+            'laravel-file-viewer.conversion.enabled' => true,
+            'laravel-file-viewer.conversion.queue' => true,
+            'laravel-file-viewer.conversion.binaries.pdftoppm' => $pdftoppm,
+        ]);
+        $this->putFile('a.pdf', $this->onePagePdf());
+        $url = LaravelFileViewer::thumbnailUrl('public', 'a.pdf', 160);
+
+        $this->get($url)->assertNotFound();
+        $this->get($url)->assertNotFound();
+        Queue::assertPushed(GenerateThumbnailJob::class, 1);
+
+        (new GenerateThumbnailJob('public', 'a.pdf', 160))->handle(app(ThumbnailManager::class));
+        $this->get($url)->assertOk();
+    }
+
+    public function test_size_caps_apply_to_every_type(): void
+    {
+        $pdftoppm = (new ExecutableFinder)->find('pdftoppm');
+        if ($pdftoppm === null) {
+            $this->markTestSkipped('pdftoppm is not installed.');
+        }
+        config(['laravel-file-viewer.conversion.enabled' => true, 'laravel-file-viewer.conversion.max_size' => 100, 'laravel-file-viewer.conversion.binaries.pdftoppm' => $pdftoppm]);
+        $this->putFile('a.pdf', $this->onePagePdf());
+
+        $this->get(LaravelFileViewer::thumbnailUrl('public', 'a.pdf'))->assertNotFound();
     }
 }

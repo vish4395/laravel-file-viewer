@@ -40,6 +40,28 @@ class ConversionManager
         return $list;
     }
 
+    /**
+     * A converter of the given class, only if it is listed in conversion.converters and installed.
+     *
+     * @template T of Converter
+     *
+     * @param  class-string<T>  $class
+     * @return T|null
+     */
+    public function configured(string $class): ?Converter
+    {
+        if (! self::enabled()) {
+            return null;
+        }
+        foreach ($this->converters() as $converter) {
+            if ($converter instanceof $class && $converter->available()) {
+                return $converter;
+            }
+        }
+
+        return null;
+    }
+
     public function find(PreviewFile $file): ?Converter
     {
         if (! self::enabled()) {
