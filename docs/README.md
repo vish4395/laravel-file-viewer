@@ -39,6 +39,7 @@ New here? Start with **[Getting started](guide/getting-started.md)**. The projec
 
 ## For contributors
 
+- [Architecture](ARCHITECTURE.md), [Testing](TESTING.md), [Dependencies](DEPENDENCIES.md) and [Performance](PERFORMANCE.md)
 - [Implementation status](IMPLEMENTATION_STATUS.md) and the [v3 plan](planv3.md)
 - [Tier D research notes](research/tier-d.md)
 - [Brand assets](brand/): logo (SVG, PNG) and the social preview image

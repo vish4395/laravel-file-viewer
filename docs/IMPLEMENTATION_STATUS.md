@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-12-09 · Branch: `develop/v3` · Target: v3.0.0 (not tagged; release needs maintainer approval)
+Last updated: 2026-12-11 · Branch: `develop/v3` · Target: v3.0.0 (not tagged; release needs maintainer approval)
 
 The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers the current state, the decisions already made and the release tiers.
 
@@ -9,10 +9,13 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | Phase (planv3 §41) | Status | Notes |
 |---|---|---|
 | 0 Baseline and research | Verified | Audit findings fixed; see CHANGELOG 3.0.0 |
-| 1 Secure foundation | Verified | Remaining Tier A item: disk allowlist (`security.allowed_disks`) |
-| 2 Modern frontend | In progress | Shared shell, themes, toolbar, states and responsive header done. Pending: modal mode and in-page JS API (Tier B), TypeScript/Vite build (Tier B) |
-| 3 Core renderers | In progress | Images, PDF, PPTX, CSV, code, archive done to Tier A level. Pending: DOCX zoom/search, spreadsheet search/sort (Luckysheet), JSON tree, Markdown preview |
-| 4–7 | Pending | See planv3 §0.3 tiers |
+| 1 Secure foundation | Verified | Including the disk allowlist |
+| 2 Modern frontend | Verified | Shell, themes, modal and in-page JS API, TypeScript + Vite build |
+| 3 Core renderers | Verified | All Tier A renderers plus Tier B polish |
+| 4 Extended features | Verified | Gallery, thumbnails, conversion, remote URLs, 3D, email, EPUB, maps (Tiers B–D as scoped) |
+| 5 Documentation | Verified | README, `docs/guide/` (14 guides), ARCHITECTURE, DEPENDENCIES, PERFORMANCE, TESTING |
+| 6 Quality | Implemented | PHPUnit, PHPStan, Pint, TS check, Playwright and coverage in CI; waiting for the first green CI run and coverage number |
+| 7 Release | Pending | Maintainer actions: merge, tag `3.0.0`, GitHub release |
 
 ## Task tracker
 
