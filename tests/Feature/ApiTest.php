@@ -155,13 +155,13 @@ class ApiTest extends TestCase
 
     public function test_custom_renderer_contract(): void
     {
-        $this->putFile('model.glb', 'glTF'.str_repeat("\0", 16));
+        $this->putFile('model.xyz', 'custom');
 
         LaravelFileViewer::registerRenderer(new class implements Renderer
         {
             public function name(): string
             {
-                return 'glb';
+                return 'xyz';
             }
 
             public function priority(): int
@@ -171,7 +171,7 @@ class ApiTest extends TestCase
 
             public function supports(PreviewFile $file): bool
             {
-                return $file->extension === 'glb';
+                return $file->extension === 'xyz';
             }
 
             public function render(PreviewFile $file, array $viewData): View
@@ -180,7 +180,7 @@ class ApiTest extends TestCase
             }
         });
 
-        $this->assertTrue(LaravelFileViewer::show('model.glb', 'model.glb')->getData()['custom']);
+        $this->assertTrue(LaravelFileViewer::show('model.xyz', 'model.xyz')->getData()['custom']);
     }
 
     public function test_renderer_with_same_name_replaces_the_built_in_one(): void

@@ -24,6 +24,16 @@ final class PreviewFile
         'md' => 'text/markdown',
         'markdown' => 'text/markdown',
         'log' => 'text/plain',
+        'epub' => 'application/epub+zip',
+        'eml' => 'message/rfc822',
+        'msg' => 'application/vnd.ms-outlook',
+        'glb' => 'model/gltf-binary',
+        'gltf' => 'model/gltf+json',
+        'stl' => 'model/stl',
+        'obj' => 'model/obj',
+        'geojson' => 'application/geo+json',
+        'gpx' => 'application/gpx+xml',
+        'kml' => 'application/vnd.google-earth.kml+xml',
         'txt' => 'text/plain',
         'xml' => 'application/xml',
     ];
@@ -82,7 +92,7 @@ final class PreviewFile
 
         // ODF files sniff as zip; Markdown, logs and text files that contain HTML tags sniff as text/html.
         // Always trust the extension for these, so a .log is never served or labelled as a web page.
-        if (in_array($extension, ['odt', 'ods', 'odp', 'md', 'markdown', 'log', 'txt'], true) || in_array($base, self::GENERIC_MIME_TYPES, true)) {
+        if (in_array($extension, ['odt', 'ods', 'odp', 'md', 'markdown', 'log', 'txt', 'epub', 'eml', 'msg', 'glb', 'gltf', 'stl', 'obj', 'geojson', 'gpx', 'kml'], true) || in_array($base, self::GENERIC_MIME_TYPES, true)) {
             return $known;
         }
 

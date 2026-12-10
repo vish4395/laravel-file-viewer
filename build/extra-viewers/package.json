@@ -1,0 +1,21 @@
+{
+  "name": "laravel-file-viewer-extra-viewers-build",
+  "private": true,
+  "description": "Builds the optional 3D, email, EPUB and map viewer bundles in resources/assets/extra-viewers/ from pinned upstream packages.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@kenjiuno/msgreader": "1.29.0",
+    "@tmcw/togeojson": "7.1.2",
+    "buffer": "^6.0.3",
+    "epubjs": "0.3.93",
+    "esbuild": "0.25.12",
+    "jszip": "3.10.2",
+    "leaflet": "1.9.4",
+    "postal-mime": "4.2.1",
+    "three": "0.181.2"
+  }
+}

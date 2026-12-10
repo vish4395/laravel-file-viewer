@@ -19,7 +19,7 @@
 
 ## 🚦 Features
 
-- 📄 Previews images, video, audio, PDF, Word (DOCX), Excel (XLSX), PowerPoint (PPTX), OpenDocument (ODT/ODS/ODP), CSV, code and text, and ZIP archives
+- 📄 Previews images, video, audio, PDF, Word (DOCX), Excel (XLSX), PowerPoint (PPTX), OpenDocument (ODT/ODS/ODP), CSV, code and text, logs, XML, ZIP archives, 3D models, emails (EML/MSG), EPUB eBooks and maps (GeoJSON/GPX/KML)
 - 🔐 **Private files work out of the box**: files are streamed through signed, expiring URLs, so local and S3 disks need no public URL
 - 🛡️ Optional authorization gate, checked again on every file request, plus built-in protection against path traversal, hidden files and secret files (`.env`, keys)
 - 🧩 Extensible: register your own renderers, replace or disable built-in ones
@@ -251,9 +251,16 @@ Streaming from a local disk supports HTTP range requests (video seeking), `ETag`
 | CSV | `csv` | Table (first `csv_row_limit` rows) |
 | Code and text | `txt`, `log`, `md`, `json`, `xml`, `yml`, `toml`, `ini`, `php`, `js`, `ts`, `py`, `sql`, `sh`, … | Prism.js highlighting, theme picker, formatter for JSON/JS/HTML/CSS/XML |
 | ZIP | `zip` | File tree with search (JSZip) |
-| Everything else | `doc`, `xls`, `ppt`, `rar`, `7z`, `tiff`, `heic`, … | Download page (or Google Docs viewer if enabled) |
+| Logs and XML | `log`; `xml`, `xsd`, `xsl`, `rss`, `atom`, `wsdl`, `plist` | Log entries with level filters; XML tree with search |
+| 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, model statistics. Files a model refers to (textures, `.bin`, `.mtl`) are never fetched |
+| Email | `eml`, `msg` | postal-mime / msgreader: sender, recipients, date, sanitized HTML in a script-free frame, plain text, attachments. Remote images and tracking pixels load only on request |
+| eBooks | `epub` | epub.js: contents, search, font size, light/sepia/dark, progress. Scripts, forms and remote resources are stripped from every chapter |
+| Maps | `geojson`, `gpx`, `kml` | Leaflet: shapes on a plain grid with a feature list. A tile background appears only if you set `maps.tiles`, because tiles send coordinates to the provider |
+| Everything else | `doc`, `xls`, `ppt`, `rar`, `7z`, `tiff`, `heic`, … | Download page (or Google Docs viewer if enabled); with [conversion](#-conversion-and-thumbnails-optional) enabled, legacy Office files, more video/audio formats and TIFF/HEIC/PSD are converted for preview |
 
-Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser libraries cannot read, so they get the download page rather than a broken preview.
+Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser libraries cannot read, so they get the download page unless conversion (LibreOffice) is enabled. The 3D, email, eBook and map scripts load only on their own pages; disable any viewer with `renderers.disable` (`model`, `email`, `epub`, `map`).
+
+> **Tested with:** generated GLB/GLTF/OBJ/STL models, an EML with a tracking pixel, script, form and inline image, a three-chapter EPUB with a script and a remote image, and GeoJSON/GPX/KML files, in Chromium and WebKit. **MSG has not been tested with a real Outlook file.**
 
 > **ODF previews are content-faithful, not layout-faithful.** `.odt`, `.ods` and `.odp` files are converted to HTML in the browser: text, headings, inline formatting, lists, tables, images and spreadsheet cells come through, but page size and margins, headers and footers, text boxes and positioned images do not. Use a PDF when the exact layout matters.
 
@@ -414,6 +421,7 @@ If you discover any security issues, please email [vishal@newai.in](mailto:visha
 - [marked](https://github.com/markedjs/marked) (MIT) and [DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 / MPL-2.0) for the Markdown preview
 - [PDF.js](https://github.com/mozilla/pdf.js), [Viewer.js](https://github.com/fengyuanchen/viewerjs), [Video.js](https://github.com/videojs/video.js), [Prism](https://github.com/PrismJS/prism), [js-beautify](https://github.com/beautifier/js-beautify), [JSZip](https://github.com/Stuk/jszip)
 - [Luckysheet](https://github.com/dream-num/Luckysheet) and [LuckyExcel](https://github.com/dream-num/Luckyexcel), [PPTXjs](https://github.com/meshesha/PPTXjs)
+- [three.js](https://github.com/mrdoob/three.js) (MIT), [postal-mime](https://github.com/postalsys/postal-mime) (MIT-0), [msgreader](https://github.com/HiraokaHyperTools/msgreader) (Apache-2.0), [epub.js](https://github.com/futurepress/epub.js) (BSD-2-Clause), [Leaflet](https://github.com/Leaflet/Leaflet) (BSD-2-Clause), [togeojson](https://github.com/placemark/togeojson) (BSD-2-Clause): bundled in `resources/assets/extra-viewers/` by `build/extra-viewers`, licenses alongside
 - [officeParser](https://github.com/harshankur/officeParser) — MIT, ODF-only build in `resources/assets/odf-viewer/` (bundled licenses in `THIRD-PARTY-LICENSES.txt`)
 - [All Contributors](../../contributors)
 

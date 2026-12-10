@@ -12,6 +12,7 @@ $kinds = [
     'sheets' => ['label' => 'Spreadsheets', 'icon' => 'fa-table', 'ext' => ['xlsx', 'xls', 'ods', 'csv', 'tsv']],
     'images' => ['label' => 'Images', 'icon' => 'fa-image', 'ext' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif', 'bmp', 'ico']],
     'media' => ['label' => 'Audio & video', 'icon' => 'fa-play', 'ext' => ['mp4', 'webm', 'mov', 'm4v', 'ogv', 'mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'opus']],
+    'more' => ['label' => '3D, mail, books & maps', 'icon' => 'fa-cube', 'ext' => ['glb', 'gltf', 'stl', 'obj', 'eml', 'msg', 'epub', 'geojson', 'gpx', 'kml']],
     'code' => ['label' => 'Code & data', 'icon' => 'fa-code', 'ext' => ['php', 'js', 'ts', 'json', 'xml', 'yaml', 'yml', 'md', 'txt', 'log', 'css', 'html', 'py', 'sql', 'sh']],
     'archives' => ['label' => 'Archives', 'icon' => 'fa-file-zipper', 'ext' => ['zip', 'rar', 'tar', 'gz', '7z']],
 ];

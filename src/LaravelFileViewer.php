@@ -543,7 +543,8 @@ class LaravelFileViewer
         $subtype = strtolower(trim((string) strtok($rawSubtype, ';')));
 
         return match (strtolower($mainType)) {
-            'image' => 'fa-solid fa-file-image',
+            'model' => 'fa-solid fa-cube',
+            'message' => 'fa-solid fa-envelope',
             'video' => 'fa-solid fa-file-video',
             'audio' => 'fa-solid fa-file-audio',
             'text' => match (true) {
@@ -566,6 +567,9 @@ class LaravelFileViewer
                 'x-rar-compressed', 'vnd.rar',
                 'x-tar', 'gzip', 'x-gzip', 'x-7z-compressed' => 'fa-solid fa-file-zipper',
                 'json', 'javascript', 'xml' => 'fa-solid fa-file-code',
+                'epub+zip' => 'fa-solid fa-book',
+                'vnd.ms-outlook' => 'fa-solid fa-envelope',
+                'geo+json', 'gpx+xml', 'vnd.google-earth.kml+xml' => 'fa-solid fa-map-location-dot',
                 default => 'fa-solid fa-file',
             },
             default => 'fa-solid fa-file',

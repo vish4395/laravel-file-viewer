@@ -1341,6 +1341,8 @@ Never allow an archive entry to access files outside the permitted extraction bo
 
 ## 21. 3D Model Viewer
 
+> **Status (2026-12-10): done** for GLB, GLTF, OBJ and STL with all target features except per-material information (counts only). Draco/KTX2-compressed glTF is not supported (it needs WASM decoders); such files show the error page.
+
 Implement an optional 3D model renderer using Three.js, model-viewer or a suitable alternative.
 
 Prioritize:
@@ -1385,6 +1387,8 @@ Load 3D-specific assets only when required.
 ---
 
 ## 22. Additional Renderers
+
+> **Status (2026-12-10):** email (EML/MSG), EPUB and map (GeoJSON/GPX/KML) viewers are done. MSG is implemented but not tested with a real Outlook file. PSD and TIFF/HEIC go through the optional ImageMagick converter. AI, EPS, CAD and medical imaging are researched in `docs/research/tier-d.md` and not implemented.
 
 Evaluate optional support for the following modules.
 
@@ -2113,6 +2117,8 @@ Avoid hardcoded user-facing strings in JavaScript or Blade templates.
 
 ## 34. Optional AI Features and Future Roadmap
 
+> **Status (2026-12-10): documented as a future extension** (`docs/research/tier-d.md`), as this section allows: none of it can be properly tested without choosing a provider, and nothing is added to the core.
+
 Evaluate AI capabilities as a separate, optional extension.
 
 Potential features:
@@ -2473,6 +2479,8 @@ Commands must be useful and tested, not merely placeholders.
 ---
 
 ## 39. Documentation Website and Demo
+
+> **Status (2026-12-10): done without a separate site.** The README covers every listed topic, with framework examples in `docs/integrations.md`; the workbench demo (`composer serve`) covers every viewer, gallery, modal, dark theme, embedding and the unsupported-file fallback. A static site was judged unnecessary for now (see `docs/research/tier-d.md`). README screenshots should be taken from the demo before tagging.
 
 Improve the existing README substantially.
 

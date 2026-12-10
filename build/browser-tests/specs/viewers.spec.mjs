@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test';
 const FILES = [
     'outline-test.pdf', 'letter.docx', 'sales.xlsx', 'animated-deck.pptx', 'gradient.png', 'tone.wav',
     'sample.csv', 'rich-data.json', 'readme.md', 'catalog.xml', 'laravel.log', 'nested.zip',
+    'cube.glb', 'cube.gltf', 'pyramid.stl', 'tetra.obj', 'update.eml', 'tiny-book.epub', 'places.geojson', 'run.gpx', 'route.kml',
 ];
 
 async function waitForViewer(page) {
@@ -90,4 +91,38 @@ test('upload preview', async ({ page }) => {
 test('remote URL to localhost is refused', async ({ page }) => {
     const response = await page.goto('/remote?url=' + encodeURIComponent('http://127.0.0.1:8000/'));
     expect(response.status()).toBe(404);
+});
+
+// Fixtures refer to tracker.example.com (email pixel, EPUB image, glTF texture, OBJ mtllib): nothing may be requested.
+for (const file of ['update.eml', 'tiny-book.epub', 'cube.gltf', 'tetra.obj', 'places.geojson']) {
+    test(`${file} makes no remote requests and runs no scripts`, async ({ page }) => {
+        const remote = [];
+        let dialogs = 0;
+        page.on('request', (r) => { if (/tracker\.example|evil\.example/.test(r.url())) remote.push(r.url()); });
+        page.on('dialog', (d) => { dialogs++; d.dismiss(); });
+        await page.goto('/view?path=' + encodeURIComponent(file));
+        await waitForViewer(page);
+        if (file === 'tiny-book.epub') {
+            await page.getByText('Chapter 2: The map').click({ timeout: 10_000 }).catch(() => {});
+            await page.waitForTimeout(1000);
+        }
+        expect(remote).toEqual([]);
+        expect(dialogs).toBe(0);
+    });
+}
+
+test('email: header, blocked images notice, inline image, attachment', async ({ page }) => {
+    await page.goto('/view?path=update.eml');
+    await expect(page.locator('.fv-mail-subject')).toHaveText('Quarterly update with tracking');
+    await expect(page.locator('.fv-mail-notice')).toContainText('2');
+    const body = page.frameLocator('.fv-mail-body iframe');
+    await expect(body.locator('img[alt="logo"]')).toHaveAttribute('src', /^data:image\/png/);
+    await expect(body.locator('script, form')).toHaveCount(0);
+    await expect(page.locator('.fv-mail-att')).toContainText('figures.csv');
+});
+
+test('3D: model statistics and blocked external texture', async ({ page }) => {
+    await page.goto('/view?path=cube.gltf');
+    await expect(page.locator('#fv-3d-info')).toContainText('12');
+    await expect(page.locator('#fv-3d-info')).toContainText('1');
 });

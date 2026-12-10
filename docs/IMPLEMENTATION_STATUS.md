@@ -62,6 +62,11 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | C-01 | Conversion engine | `Contracts\Converter`, `ConversionManager`, LibreOffice/FFmpeg/ImageMagick converters, `ProcessRunner` (no shell, minimal env, timeout, prefix), cache keyed on version, `variant=converted` behind original's gate, queue job + preparing page, events, doctor, clear-cache; FFmpeg forced demuxer, LibreOffice hardened profile | Verified (stand-in programs) | `ConversionTest` (10); real LibreOffice/FFmpeg/ImageMagick not run |
 | C-02 | Thumbnails | `ThumbnailManager` (GD + pixel limit; pdftoppm / FFmpeg / LibreOffice when conversion is on), signed route behind the gate, private caching, ETag, gallery thumbnails | Verified | `ThumbnailTest` (7, real GD and pdftoppm) |
 | Q-02 | Browser tests in CI | `build/browser-tests` (Playwright 1.64): 12 fixtures (committed, generated), viewer smoke tests + PDF outline/find, table view, log filter, Markdown sanitizing, options/Hindi, upload, remote refusal; Chromium, Firefox, WebKit, iPhone profile; CI `browser` job | Verified | 56 passed locally (Chromium, WebKit, mobile); Firefox runs in CI only |
+| D-03 | 3D viewer | three.js bundle; GLB/GLTF/OBJ/STL; orbit/zoom/pan, reset, auto-rotate, wireframe, lighting, background, animations, stats, progress; external refs blocked; size/vertex limits | Verified | `RendererResolutionTest`; browser Chromium + WebKit (generated models, blocked texture counted) |
+| D-04 | Email viewer | EML (postal-mime) and MSG (msgreader); sanitized HTML in sandboxed frame + CSP; remote images on request; cid images; attachments | Verified (EML) | Browser: EML with pixel, script, form, js link, inline image, attachment. MSG not tested with a real file |
+| D-05 | EPUB reader | epub.js bundle; TOC, search, themes, font size, progress; chapter sanitizing + CSP via content hook | Verified | Browser: 3-chapter EPUB with script and remote image (no request, no dialog) |
+| D-06 | Map viewer | Leaflet + togeojson; GeoJSON/GPX/KML; no tiles by default (`maps.tiles` opt-in); feature list; text popups | Verified | Browser: GeoJSON with HTML property, GPX track, KML with script description |
+| D-07 | Research | `docs/research/tier-d.md`: specialized formats, AI extension, docs site | Done | Review |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 
@@ -105,4 +110,4 @@ All Tier A and Tier B features are implemented. Remaining before tagging 3.0.0:
 1. Firefox (could not launch locally) and a real phone (touch gestures).
 2. CI green on the full matrix after pushing (now including the `frontend` job); then the release checklist above.
 
-Then Tier C (planv3 §0.3): remote URL source with SSRF protection, caching, thumbnails, conversion adapters; Phase 6 quality: PHPStan/Larastan, browser tests in CI.
+Tiers B, C and D (as scoped in planv3) are done. Remaining: measured coverage, a real MSG file test, README screenshots, CI green, then the release checklist.

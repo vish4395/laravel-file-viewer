@@ -49,3 +49,16 @@ container). Converted files and thumbnails are cached per source version and ser
 file's path rules and gate pass, with `Cache-Control: private`. Image thumbnails refuse images that decode
 to more than `thumbnails.max_pixels` pixels.
 
+### 3D models, email, EPUB and maps
+
+- **3D models** load only data embedded in the file: every external reference (textures, `.bin` buffers,
+  `.mtl` libraries) is replaced before any request is made, and models above `model.max_size` or
+  `model.max_vertices` are not rendered.
+- **Email** HTML is sanitized with DOMPurify (no scripts, forms, frames, event handlers or
+  `javascript:` links) and shown in a sandboxed frame without `allow-scripts` and with a CSP that
+  allows no scripts and, until the user asks, no remote images (tracking pixels, CSS images).
+- **EPUB** chapters lose scripts, frames, forms, event handlers, `javascript:` links and every
+  remote reference before rendering, get a strict CSP, and render with scripts disabled.
+- **Maps** send no coordinates anywhere unless an operator sets `maps.tiles`; property values in
+  popups and lists are inserted as text.
+

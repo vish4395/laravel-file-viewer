@@ -174,6 +174,10 @@
                     ['fa-fingerprint', 'Identifier resolver', '/find/1', 'LaravelFileViewer::find($id) via resolveFilesUsing()'],
                     ['fa-display', 'Slideshow with animations', '/view?path=animated-deck.pptx', 'Press <kbd>P</kbd>; builds, transitions, notes (<kbd>N</kbd>)'],
                     ['fa-shield-halved', 'Attack files (inert)', '/view?path=attack-xss.pptx', 'Crafted PPTX/DOCX/XLSX: scripts never run'],
+                    ['fa-cube', '3D model viewer', '/view?path=cube.gltf', 'GLB/GLTF/OBJ/STL: orbit, wireframe, lighting; external textures blocked'],
+                    ['fa-envelope', 'Email viewer', '/view?path=update.eml', 'EML/MSG: sanitized HTML, tracking pixels blocked, attachments'],
+                    ['fa-book', 'EPUB reader', '/view?path=tiny-book.epub', 'Contents, search, themes, font size; scripts and remote assets stripped'],
+                    ['fa-map-location-dot', 'Map viewer', '/view?path=run.gpx', 'GeoJSON/GPX/KML on a plain grid: no coordinates sent to map services'],
                     ['fa-image', 'Thumbnails', '/gallery', 'thumbnailUrl(): GD for images, pdftoppm for PDFs; see the cards below'],
                     ['fa-arrows-rotate', 'Conversion fallback', '/view?path=sample.avi', 'Converter not installed → clear download page (doctor lists converters)'],
                 ];

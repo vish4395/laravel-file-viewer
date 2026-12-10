@@ -32,6 +32,16 @@ $friendlyTypes = [
     'audio/ogg'                                                                    => 'OGG audio',
     'audio/wav'                                                                    => 'WAV audio',
     'audio/x-wav'                                                                  => 'WAV audio',
+    'application/epub+zip'                                                         => 'EPUB eBook',
+    'message/rfc822'                                                               => 'Email message',
+    'application/vnd.ms-outlook'                                                   => 'Outlook message',
+    'model/gltf-binary'                                                            => '3D model',
+    'model/gltf+json'                                                              => '3D model',
+    'model/stl'                                                                    => '3D model',
+    'model/obj'                                                                    => '3D model',
+    'application/geo+json'                                                         => 'GeoJSON map data',
+    'application/gpx+xml'                                                          => 'GPS track',
+    'application/vnd.google-earth.kml+xml'                                         => 'KML map data',
 ];
 
 $cleanType   = strtolower(trim((string) strtok($type, ';')));

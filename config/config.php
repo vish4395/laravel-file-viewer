@@ -153,6 +153,25 @@ return [
         'max_pixels' => 50_000_000, // refuse images that decode to more pixels than this
     ],
 
+    // 3D models (GLB, GLTF, OBJ, STL): files above max_size bytes or max_vertices are not rendered.
+    // Files a model refers to (textures, .bin, .mtl) are never fetched; only embedded data is used.
+    'model' => [
+        'max_size' => (int) env('FILE_VIEWER_MODEL_MAX_SIZE', 100 * 1024 * 1024),
+        'max_vertices' => 5_000_000,
+    ],
+
+    /*
+     * Maps (GeoJSON, GPX, KML). With no tile URL, shapes are drawn on a plain grid and coordinates
+     * are never sent anywhere. Set tiles to an https template such as
+     * 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' (and its attribution) to show a background map:
+     * every viewer's browser then requests tiles for the areas in the file from that provider.
+     */
+    'maps' => [
+        'tiles' => env('FILE_VIEWER_MAP_TILES'),
+        'attribution' => env('FILE_VIEWER_MAP_ATTRIBUTION', ''),
+        'max_size' => 20 * 1024 * 1024,
+    ],
+
     'renderers' => [
         // Classes implementing Vish4395\LaravelFileViewer\Contracts\Renderer.
         'register' => [],
