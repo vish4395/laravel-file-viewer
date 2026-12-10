@@ -167,6 +167,17 @@ FILE_VIEWER_LIBREOFFICE=/usr/bin/soffice     # binaries are looked up on PATH wh
 FILE_VIEWER_CONVERSION_QUEUE=true            # optional: convert in a queue job, show "preparing…" meanwhile
 ```
 
+Install only the programs you need (the core viewer needs none of them):
+
+| Program | Used for | macOS | Ubuntu / Debian |
+|---|---|---|---|
+| LibreOffice | Office → PDF, document thumbnails | `brew install --cask libreoffice` | `apt install libreoffice` |
+| FFmpeg | video → MP4, audio → MP3, video posters | `brew install ffmpeg` | `apt install ffmpeg` |
+| ImageMagick | TIFF/HEIC/PSD → PNG | `brew install imagemagick` | `apt install imagemagick` |
+| poppler (`pdftoppm`) | PDF thumbnails | `brew install poppler` | `apt install poppler-utils` |
+
+Then list them in `conversion.converters` and run `php artisan file-viewer:doctor` to confirm they are found.
+
 - The converted copy is cached on `conversion.cache_disk` under a key of the file's disk, path, size, modification time and converter version, and is served only through the original file's signed URL, after its gate passes. Downloads still give the original.
 - Programs run without a shell, with fixed input names (your file names never reach a command line), in a private temporary directory removed afterwards, with a timeout (`conversion.timeout`), size limits (`conversion.max_size`) and a minimal environment. FFmpeg may read only the local input with the one demuxer its extension implies; LibreOffice gets a fresh profile per job with macros off and link updates disabled.
 - **Run converters isolated.** Add CPU, memory and network limits with `conversion.command_prefix`, e.g. `['prlimit', '--as=2147483648', '--cpu=120', '--']`, `['unshare', '-n', '--']` or `['firejail', '--quiet', '--net=none', '--']` on Linux, or run the queue worker in a locked-down container.
