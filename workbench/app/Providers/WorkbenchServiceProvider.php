@@ -15,6 +15,10 @@ class WorkbenchServiceProvider extends ServiceProvider
             'throw' => false,
         ]);
         config()->set('laravel-file-viewer.default_disk', 'samples');
+
+        // Demo only: conversion on, so PDF thumbnails work with poppler's pdftoppm when it is installed.
+        // Formats whose converter (LibreOffice, FFmpeg, ImageMagick) is missing get the download page.
+        config()->set('laravel-file-viewer.conversion.enabled', true);
     }
 
     public function boot(): void

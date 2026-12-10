@@ -59,6 +59,7 @@
         .demo-card { position: relative; display: flex; flex-direction: column; border-radius: 14px; background: var(--fv-surface); border: 1px solid var(--fv-border); text-decoration: none; color: inherit; overflow: hidden; transition: transform .18s var(--fv-ease), box-shadow .18s var(--fv-ease), border-color .18s var(--fv-ease); }
         .demo-card:hover { transform: translateY(-2px); box-shadow: var(--fv-shadow); border-color: var(--fv-surface-3); }
         .demo-card-art { --k: #64748b; height: 118px; display: grid; place-items: center; position: relative; background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--k) 22%, transparent), transparent 60%), color-mix(in srgb, var(--k) 8%, var(--fv-surface)); border-bottom: 1px solid var(--fv-border); }
+        .demo-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: var(--fv-surface); }
         .demo-card-art i { font-size: 38px; color: var(--k); filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--k) 35%, transparent)); }
         .demo-ext { position: absolute; top: 10px; right: 10px; font: 700 10px/1 var(--fv-font); letter-spacing: .06em; padding: 5px 7px; border-radius: 6px; background: var(--fv-surface); color: var(--fv-muted); border: 1px solid var(--fv-border); }
         .demo-card-body { padding: 14px 14px 12px; }
@@ -173,6 +174,8 @@
                     ['fa-fingerprint', 'Identifier resolver', '/find/1', 'LaravelFileViewer::find($id) via resolveFilesUsing()'],
                     ['fa-display', 'Slideshow with animations', '/view?path=animated-deck.pptx', 'Press <kbd>P</kbd>; builds, transitions, notes (<kbd>N</kbd>)'],
                     ['fa-shield-halved', 'Attack files (inert)', '/view?path=attack-xss.pptx', 'Crafted PPTX/DOCX/XLSX: scripts never run'],
+                    ['fa-image', 'Thumbnails', '/gallery', 'thumbnailUrl(): GD for images, pdftoppm for PDFs; see the cards below'],
+                    ['fa-arrows-rotate', 'Conversion fallback', '/view?path=sample.avi', 'Converter not installed → clear download page (doctor lists converters)'],
                 ];
             @endphp
             <div class="demo-features">
@@ -236,6 +239,10 @@
                         <article class="demo-card" data-kind="{{ $file['kind'] }}" data-name="{{ strtolower($file['name']) }}">
                             <div class="demo-card-art" data-kind="{{ $file['kind'] }}" data-ext="{{ $file['ext'] }}" aria-hidden="true">
                                 <i class="{{ $file['icon'] }}"></i>
+                                @if (in_array($file['ext'], ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'pdf', 'docx', 'pptx', 'xlsx', 'mp4', 'avi'], true))
+                                    {{-- Signed thumbnail; on 404 (nothing can be made) the icon stays. --}}
+                                    <img class="demo-thumb" src="{{ \Vish4395\LaravelFileViewer\LaravelFileViewer::thumbnailUrl('samples', $file['path'], 320) }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+                                @endif
                                 <span class="demo-ext">{{ strtoupper($file['ext']) }}</span>
                             </div>
                             <div class="demo-card-body">
