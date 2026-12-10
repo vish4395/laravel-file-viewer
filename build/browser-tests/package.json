@@ -1,0 +1,12 @@
+{
+  "name": "laravel-file-viewer-browser-tests",
+  "private": true,
+  "description": "Smoke tests of every viewer in Chromium, Firefox and WebKit against the workbench demo.",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}

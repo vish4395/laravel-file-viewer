@@ -182,7 +182,9 @@
                 for(var i=0;i<rslt_ary.length;i++){
                     switch(rslt_ary[i]["type"]){
                         case "slide":
-                            $result.append(rslt_ary[i]["data"]);
+                            // laravel-file-viewer patch 6: PPTXjs builds slide HTML by string concatenation from
+                            // values in the file; sanitize it before it reaches the DOM.
+                            $result.append(typeof window.FileViewerSanitizeSlide === "function" ? window.FileViewerSanitizeSlide(rslt_ary[i]["data"]) : "");
                             break;
                         case "pptx-thumb":
                             //$("#pptx-thumb").attr("src", "data:image/jpeg;base64," +rslt_ary[i]["data"]);
@@ -293,7 +295,7 @@
             var slideSize = getSlideSize(zip);
             themeContent = loadTheme(zip);
 
-            tableStyles = readXmlFile(zip, "ppt/tableStyles.xml");
+            tableStyles = readXmlFile(zip, "ppt/tableStyles.xml") || {}; // laravel-file-viewer patch 4
 
             post_ary.push({
                 "type": "slideSize",
@@ -328,7 +330,13 @@
         }
 
         function readXmlFile(zip, filename) {
-            var xmlData = tXml(zip.file(filename).asText(),{simplify:1});
+            // laravel-file-viewer patch 4: optional parts (tableStyles.xml, diagram parts, ...) may be
+            // missing, e.g. in Canva exports. Return null instead of throwing.
+            var zipEntry = zip.file(filename);
+            if (zipEntry === null) {
+                return null;
+            }
+            var xmlData = tXml(zipEntry.asText(),{simplify:1});
             if(xmlData["?xml"] !== undefined){
                 return xmlData["?xml"];
             }else{
@@ -353,10 +361,38 @@
                     default:
                 }
             }
+            // laravel-file-viewer patch 7: show slides in presentation order (p:sldIdLst), not in
+            // [Content_Types].xml order, which follows file names and ignores reordering.
+            try {
+                var presOrder = readXmlFile(zip, "ppt/presentation.xml");
+                var presRels = readXmlFile(zip, "ppt/_rels/presentation.xml.rels");
+                var sldIds = [].concat(getTextByPathList(presOrder, ["p:presentation", "p:sldIdLst", "p:sldId"]) || []);
+                var relTargets = {};
+                [].concat(getTextByPathList(presRels, ["Relationships", "Relationship"]) || []).forEach(function (rel) {
+                    relTargets[rel["attrs"]["Id"]] = rel["attrs"]["Target"];
+                });
+                var ordered = [];
+                sldIds.forEach(function (sld) {
+                    var target = relTargets[sld["attrs"]["r:id"]];
+                    if (!target) return;
+                    var part = target.charAt(0) === "/" ? target.substr(1) : "ppt/" + target.replace(/^\.\//, "");
+                    if (slidesLocArray.indexOf(part) !== -1 && ordered.indexOf(part) === -1) ordered.push(part);
+                });
+                if (ordered.length) {
+                    slidesLocArray = ordered.concat(slidesLocArray.filter(function (part) { return ordered.indexOf(part) === -1; }));
+                }
+            } catch (e) { /* keep content-types order */ }
             return {
                 "slides": slidesLocArray,
                 "slideLayouts": slideLayoutsLocArray
             };
+        }
+
+        // laravel-file-viewer patch 8: numeric shape id (p:cNvPr/@id) for pictures and groups, so the
+        // viewer can match slide animations to rendered elements.
+        function fvShapeId(nvNode) {
+            var shapeId = getTextByPathList(nvNode, ["p:cNvPr", "attrs", "id"]);
+            return /^[0-9]+$/.test(String(shapeId)) ? String(shapeId) : "";
         }
 
         function getSlideSize(zip) {
@@ -604,6 +640,16 @@
         }
 
         function processNodesInSlide(nodeKey, nodeValue, warpObj) {
+            // laravel-file-viewer patch 2: one unsupported shape must not abort the whole presentation.
+            try {
+                return processNodesInSlideUnsafe(nodeKey, nodeValue, warpObj);
+            } catch (e) {
+                if (window.console) console.warn("PPTXjs: skipped a " + nodeKey + " element it could not render", e);
+                return "";
+            }
+        }
+
+        function processNodesInSlideUnsafe(nodeKey, nodeValue, warpObj) {
             
             var result = "";
             
@@ -650,7 +696,7 @@
             
             var order = node["attrs"]["order"];
             
-            var result = "<div class='block group' style='z-index: " + order + "; top: " + (y - chy) + "px; left: " + (x - chx) + "px; width: " + (cx - chcx) + "px; height: " + (cy - chcy) + "px;'>";
+            var result = "<div class='block group' _id='" + fvShapeId(node["p:nvGrpSpPr"]) + "' style='z-index: " + order + "; top: " + (y - chy) + "px; left: " + (x - chx) + "px; width: " + (cx - chcx) + "px; height: " + (cy - chcy) + "px;'>";
             
             // Procsee all child nodes
             for (var nodeKey in node) {
@@ -6744,131 +6790,78 @@
             }else if(custShapType !== undefined){
                 //custGeom here - Amir ///////////////////////////////////////////////////////
                 //http://officeopenxml.com/drwSp-custGeom.php
+                // laravel-file-viewer patch 9: custom geometry. Handles several paths per shape, several
+                // moveTo commands per path (common in Canva vector art), quadratic curves and any number of
+                // arcs, in document order, scaled from each path's own coordinate space to the shape.
+                var fvEmu = 96 / 914400;
+                var fvNum = function (v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : n; };
+                var fvList = function (v) { return v === undefined || v === null ? [] : [].concat(v); };
                 var pathLstNode = getTextByPathList(custShapType, ["a:pathLst"]);
-                var pathNode = getTextByPathList(pathLstNode, ["a:path", "attrs"]);
-                var maxX = parseInt(pathNode["w"]) * 96 / 914400;
-                var maxY = parseInt(pathNode["h"]) * 96 / 914400;
-                //console.log("w = "+w+"\nh = "+h+"\nmaxX = "+maxX +"\nmaxY = " + maxY);
-                //cheke if it is close shape
-                var closeNode = getTextByPathList(pathLstNode, ["a:path","a:close"]);
-                var startPoint = getTextByPathList(pathLstNode, ["a:path","a:moveTo","a:pt","attrs"]);
-                var spX = parseInt(startPoint["x"]) * 96 / 914400;
-                var spY = parseInt(startPoint["y"]) * 96 / 914400;
-                var d = "M"+spX+","+spY;
-                var pathNodes =  getTextByPathList(pathLstNode, ["a:path"]);
-                var lnToNodes = pathNodes["a:lnTo"];
-                var cubicBezToNodes = pathNodes["a:cubicBezTo"];
-                var arcToNodes = pathNodes["a:arcTo"];
-                var sortblAry = [];
-                if(lnToNodes !== undefined){
-                    Object.keys(lnToNodes).forEach(function(key) {
-                        var lnToPtNode = lnToNodes[key]["a:pt"];
-                        if(lnToPtNode !== undefined){
-                            Object.keys(lnToPtNode).forEach(function(key2) {
-                                var ptObj = {};
-                                var lnToNoPt = lnToPtNode[key2];
-                                var ptX = lnToNoPt["attrs","x"];
-                                var ptY = lnToNoPt["attrs","y"];
-                                var ptOrdr = lnToNoPt["attrs","order"];
-                                ptObj.type = "lnto";
-                                ptObj.order = ptOrdr;
-                                ptObj.x = ptX;
-                                ptObj.y = ptY;
-                                sortblAry.push(ptObj);
-                                //console.log(key2, lnToNoPt);
-                            
-                            });
+                var closeNode = undefined;
+                var d = "";
+                fvList(getTextByPathList(pathLstNode, ["a:path"])).forEach(function (pathItem) {
+                    if (!pathItem || typeof pathItem !== "object") return;
+                    var pAttrs = pathItem["attrs"] || {};
+                    var pw = fvNum(pAttrs["w"]), ph = fvNum(pAttrs["h"]);
+                    var sx = (pw && w) ? w / (pw * fvEmu) : 1;
+                    var sy = (ph && h) ? h / (ph * fvEmu) : 1;
+                    var X = function (v) { return fvNum(v) * fvEmu * sx; };
+                    var Y = function (v) { return fvNum(v) * fvEmu * sy; };
+                    var cmds = [];
+                    ["a:moveTo", "a:lnTo", "a:cubicBezTo", "a:quadBezTo", "a:arcTo", "a:close"].forEach(function (tag) {
+                        fvList(pathItem[tag]).forEach(function (c) {
+                            cmds.push({ tag: tag, node: c || {}, order: fvNum(c && c["attrs"] && c["attrs"]["order"]) });
+                        });
+                    });
+                    cmds.sort(function (a, b) { return a.order - b.order; });
+                    var curX = 0, curY = 0;
+                    var f = function (n) { return n.toFixed(2); };
+                    cmds.forEach(function (c) {
+                        var pts = fvList(c.node["a:pt"]).map(function (pt) { return (pt && pt["attrs"]) || {}; });
+                        switch (c.tag) {
+                            case "a:moveTo":
+                            case "a:lnTo":
+                                if (!pts[0]) return;
+                                curX = X(pts[0]["x"]); curY = Y(pts[0]["y"]);
+                                d += (c.tag === "a:moveTo" ? "M" : "L") + f(curX) + "," + f(curY);
+                                return;
+                            case "a:cubicBezTo":
+                                if (pts.length < 3) return;
+                                d += "C" + f(X(pts[0]["x"])) + "," + f(Y(pts[0]["y"])) + " " + f(X(pts[1]["x"])) + "," + f(Y(pts[1]["y"])) + " " + f(X(pts[2]["x"])) + "," + f(Y(pts[2]["y"]));
+                                curX = X(pts[2]["x"]); curY = Y(pts[2]["y"]);
+                                return;
+                            case "a:quadBezTo":
+                                if (pts.length < 2) return;
+                                d += "Q" + f(X(pts[0]["x"])) + "," + f(Y(pts[0]["y"])) + " " + f(X(pts[1]["x"])) + "," + f(Y(pts[1]["y"]));
+                                curX = X(pts[1]["x"]); curY = Y(pts[1]["y"]);
+                                return;
+                            case "a:arcTo":
+                                var a = c.node["attrs"] || {};
+                                var rx = X(a["wR"]), ry = Y(a["hR"]);
+                                var st = fvNum(a["stAng"]) / 60000 * Math.PI / 180;
+                                var sw = fvNum(a["swAng"]) / 60000 * Math.PI / 180;
+                                // Anything beyond one full turn draws the same; clamping also bounds the loop below.
+                                if (!isFinite(sw) || !isFinite(st)) return;
+                                sw = Math.max(-2 * Math.PI, Math.min(2 * Math.PI, sw));
+                                if (!rx || !ry || !sw) return;
+                                var cx = curX - rx * Math.cos(st), cy = curY - ry * Math.sin(st);
+                                // Split sweeps of a full turn or more so SVG can draw them.
+                                var parts = Math.ceil(Math.abs(sw) / (Math.PI * 1.5));
+                                for (var pi = 1; pi <= parts; pi++) {
+                                    var ang = st + sw * pi / parts;
+                                    var ex = cx + rx * Math.cos(ang), ey = cy + ry * Math.sin(ang);
+                                    var large = Math.abs(sw / parts) > Math.PI ? 1 : 0;
+                                    d += "A" + f(rx) + "," + f(ry) + " 0 " + large + "," + (sw > 0 ? 1 : 0) + " " + f(ex) + "," + f(ey);
+                                    curX = ex; curY = ey;
+                                }
+                                return;
+                            case "a:close":
+                                d += "Z";
+                                closeNode = true;
+                                return;
                         }
                     });
-                    
-                }
-                if(cubicBezToNodes !== undefined){
-                    Object.keys(cubicBezToNodes).forEach(function(key) {
-                        //console.log("cubicBezTo["+key+"]:");
-                        var cubicBezToPtNodes = cubicBezToNodes[key]["a:pt"];
-                        if(cubicBezToPtNodes !== undefined){
-                            Object.keys(cubicBezToPtNodes).forEach(function(key2) {
-                                //console.log("cubicBezTo["+key+"]pt["+key2+"]:");
-                                var cubBzPts = cubicBezToPtNodes[key2];
-                                Object.keys(cubBzPts).forEach(function(key3) {
-                                    //console.log(key3, cubBzPts[key3]);
-                                    var ptObj = {};
-                                    var cubBzPt = cubBzPts[key3];
-                                    var ptX = cubBzPt["attrs","x"];
-                                    var ptY = cubBzPt["attrs","y"];
-                                    var ptOrdr = cubBzPt["attrs","order"];
-                                    ptObj.type = "cubicBezTo";
-                                    ptObj.order = ptOrdr;
-                                    ptObj.x = ptX;
-                                    ptObj.y = ptY;
-                                    sortblAry.push(ptObj);
-                                });
-                            });
-                        }
-                    });
-                }
-                if(arcToNodes !== undefined){
-                    var arcToNodesAttrs = arcToNodes["attrs"];
-                    var arcOrder = arcToNodesAttrs["order"];
-                    var hR = arcToNodesAttrs["hR"];
-                    var wR = arcToNodesAttrs["wR"];
-                    var stAng = arcToNodesAttrs["stAng"];
-                    var swAng = arcToNodesAttrs["swAng"];
-                    var shftX = 0;
-                    var shftY = 0;
-                    var arcToPtNode = getTextByPathList(arcToNodes, ["a:pt","attrs"]);
-                    if(arcToPtNode !== undefined){
-                        shftX = arcToPtNode["x"];
-                        shftY = arcToPtNode["y"];
-                        //console.log("shftX: ",shftX," shftY: ",shftY)
-                    }
-                    var ptObj = {};
-                    ptObj.type = "arcTo";
-                    ptObj.order = arcOrder;
-                    ptObj.hR = hR;
-                    ptObj.wR = wR;
-                    ptObj.stAng = stAng;
-                    ptObj.swAng = swAng;
-                    ptObj.shftX = shftX;
-                    ptObj.shftY = shftY;
-                    sortblAry.push(ptObj);                    
-                   
-                }
-                var sortByOrder = sortblAry.slice(0);
-                sortByOrder.sort(function(a,b) {
-                    return a.order - b.order;
                 });
-                //console.log(sortByOrder);
-                var k = 0;
-                while(k<sortByOrder.length){
-                    if(sortByOrder[k].type=="lnto"){
-                        var Lx = parseInt(sortByOrder[k].x) * 96 / 914400;
-                        var Ly = parseInt(sortByOrder[k].y) * 96 / 914400;
-                        d += "L" + Lx + "," + Ly;
-                        k++;
-                    }else if(sortByOrder[k].type=="cubicBezTo"){ 
-                        var Cx1 = parseInt(sortByOrder[k].x) * 96 / 914400;
-                        var Cy1 = parseInt(sortByOrder[k].y) * 96 / 914400;
-                        var Cx2 = parseInt(sortByOrder[k+1].x) * 96 / 914400;
-                        var Cy2 = parseInt(sortByOrder[k+1].y) * 96 / 914400;
-                        var Cx3 = parseInt(sortByOrder[k+2].x) * 96 / 914400;
-                        var Cy3 = parseInt(sortByOrder[k+2].y) * 96 / 914400; 
-
-                        d += "C" + Cx1 + "," + Cy1 +" "+ Cx2 + "," + Cy2 + " " + Cx3 + "," + Cy3;
-                        k += 3 ;
-                    }else if(sortByOrder[k].type=="arcTo"){
-                        var hR = parseInt(sortByOrder[k].hR) * 96 / 914400;
-                        var wR = parseInt(sortByOrder[k].wR) * 96 / 914400;
-                        var stAng = parseInt(sortByOrder[k].stAng) / 60000;
-                        var swAng = parseInt(sortByOrder[k].swAng) / 60000;
-                        //var shftX = parseInt(sortByOrder[k].shftX) * 96 / 914400;
-                        //var shftY = parseInt(sortByOrder[k].shftY) * 96 / 914400;
-                        var endAng = stAng + swAng;
-                        
-                        d += shapeArc(wR,hR,wR,hR,stAng,endAng,false);
-                        k++;
-                    }
-                }
                 result += "<path d='" + d + "' fill='" + (!imgFillFlg?(grndFillFlg?"url(#linGrd_"+shpId+")":fillColor):"url(#imgPtrn_"+shpId+")") + 
                         "' stroke='" + border.color + "' stroke-width='" + border.width + "' stroke-dasharray='" + border.strokeDasharray + "' ";
                 if(closeNode !== undefined){
@@ -7179,7 +7172,7 @@
             //console.log(node)
             //////////////////////////////////////////////////////////////////////////
             mimeType = getMimeType(imgFileExt);
-            rtrnData =  "<div class='block content' style='" + 
+            rtrnData =  "<div class='block content' _id='" + fvShapeId(node["p:nvPicPr"]) + "' style='" + 
                      ((mediaProcess && audioPlayerFlag)?getPosition(audioObjc, undefined, undefined):getPosition(xfrmNode, undefined, undefined)) + 
                     ((mediaProcess && audioPlayerFlag)?getSize(audioObjc, undefined, undefined) :getSize(xfrmNode, undefined, undefined)) +
                     " z-index: " + order + ";" +
@@ -7571,9 +7564,13 @@
             
             var linkID = getTextByPathList(node, ["a:rPr", "a:hlinkClick", "attrs", "r:id"]);
             //get link colors : TODO
-            if (linkID !== undefined) {
-                var linkURL = warpObj["slideResObj"][linkID]["target"];
-                return "<span class='text-block " + cssName + "'><a href='" + linkURL + "' target='_blank'>" + text.replace(/\s/i, "&nbsp;") + "</a></span>";
+            // laravel-file-viewer patch 5: link targets come from the file. Only http(s)/mailto links are
+            // kept, and the URL is escaped (it was concatenated raw into a quoted attribute).
+            var linkRes = linkID !== undefined ? warpObj["slideResObj"][linkID] : undefined;
+            var linkURL = linkRes ? String(linkRes["target"] || "").trim() : "";
+            if (linkURL !== "" && /^(https?:|mailto:)/i.test(linkURL)) {
+                linkURL = linkURL.replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                return "<span class='text-block " + cssName + "'><a href='" + linkURL + "' target='_blank' rel='noopener noreferrer nofollow'>" + text.replace(/\s/i, "&nbsp;") + "</a></span>";
             } else {
                 return "<span class='text-block " + cssName + "'>" + text.replace(/\s/i, "&nbsp;") + "</span>";
             }
@@ -7631,8 +7628,10 @@
                     if(tbleStyleId !== undefined){
                         //get Style from tableStyles.xml by {var tbleStyleId}
                         //table style object : tableStyles
-                        var tbleStylList = tableStyles["a:tblStyleLst"]["a:tblStyle"];
-                        if(tbleStylList.constructor === Array){
+                        var tbleStylList = getTextByPathList(tableStyles, ["a:tblStyleLst", "a:tblStyle"]); // laravel-file-viewer patch 1: empty style list
+                        if(tbleStylList === undefined){
+                            // no table styles defined: use defaults
+                        }else if(tbleStylList.constructor === Array){
                             for(var k=0;k<tbleStylList.length;k++){
                                 if(tbleStylList[k]["attrs"]["styleId"] == tbleStyleId){
                                     thisTblStyle = tbleStylList[k];
@@ -7644,6 +7643,7 @@
                             }
                         }
                     }
+                    if(thisTblStyle === undefined) thisTblStyle = {}; // laravel-file-viewer patch 1: no matching table style
                         //console.log(thisTblStyle);
                     if(i==0 && firstRowAttr !== undefined){
                         var fillColor="fff";
@@ -7795,7 +7795,7 @@
                                 if(tbleStyleId !== undefined){
                                     //get Style from tableStyles.xml by {var tbleStyleId}
                                     //table style object : tableStyles
-                                    var tbleStylList = tableStyles["a:tblStyleLst"]["a:tblStyle"];
+                                    var tbleStylList = [].concat(getTextByPathList(tableStyles, ["a:tblStyleLst", "a:tblStyle"]) || []); // laravel-file-viewer patch 1
                                     
                                     for(var k=0;k<tbleStylList.length;k++){
                                         if(tbleStylList[k]["attrs"]["styleId"] == tbleStyleId){
@@ -8485,6 +8485,12 @@
                 
             }
             
+            // laravel-file-viewer patch 3: a shape with no outline (no a:ln colour, a:ln/a:noFill, no style
+            // line reference) has no border in PowerPoint. Upstream drew a black 1pt box around every such
+            // text placeholder.
+            if (bType == "shape" && !isSvgMode && (borderColor === undefined || getTextByPathList(lineNode, ["a:noFill"]) !== undefined)) {
+                return "";
+            }
             if (borderColor === undefined) {
                 if (isSvgMode) {
                     borderColor = "none";

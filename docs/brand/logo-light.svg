@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 144" width="420" height="144" role="img" aria-label="Laravel File Viewer">
+  <svg x="0" y="8" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF5A36"/>
+      <stop offset="0.55" stop-color="#F0263F"/>
+      <stop offset="1" stop-color="#B3124F"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="iris" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF5A36"/>
+      <stop offset="1" stop-color="#B3124F"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#sheen)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="29.25" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+  <!-- back sheet -->
+  <path d="M40 30h34l18 18v46a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z" fill="#fff" opacity=".28" transform="translate(6 -6)"/>
+  <!-- front sheet -->
+  <path d="M38 32h34l20 20v44a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8z" fill="#fff"/>
+  <path d="M72 32v13a7 7 0 0 0 7 7h13z" fill="#FFD3CF"/>
+  <!-- eye -->
+  <path d="M41 78c6-10 12.5-15 20-15s14 5 20 15c-6 10-12.5 15-20 15s-14-5-20-15z" fill="none" stroke="url(#iris)" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="61" cy="78" r="7.5" fill="url(#iris)"/>
+  <circle cx="63.5" cy="75.5" r="2.4" fill="#fff"/>
+  </svg>
+  <text x="156" y="72" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="4" fill="#F0263F">LARAVEL</text>
+  <text x="154" y="118" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="50" font-weight="800" letter-spacing="-1.5" fill="#0F172A">File Viewer</text>
+</svg>

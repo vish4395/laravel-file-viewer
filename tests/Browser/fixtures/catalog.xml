@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample book catalog -->
+<catalog xmlns:dc="http://purl.org/dc/elements/1.1/" updated="2026-12-10">
+  <book id="bk101" lang="en">
+    <dc:title>XML Developer's Guide</dc:title>
+    <author>Gambardella, Matthew</author>
+    <price currency="USD">44.95</price>
+    <tags><tag>xml</tag><tag>reference</tag></tags>
+    <description><![CDATA[An in-depth look at creating applications with <XML>.]]></description>
+  </book>
+  <book id="bk102" lang="en">
+    <dc:title>Midnight Rain</dc:title>
+    <author>Ralls, Kim</author>
+    <price currency="USD">5.95</price>
+    <description>&lt;script&gt;alert(1)&lt;/script&gt; should stay text.</description>
+  </book>
+  <magazine id="mg1">Monthly <b>bold</b> issue</magazine>
+</catalog>

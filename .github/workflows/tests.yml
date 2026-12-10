@@ -1,0 +1,152 @@
+name: tests
+
+on:
+  push:
+    branches: [master, 'develop/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} · ${{ matrix.stability }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['11', '12', '13']
+        stability: [prefer-stable]
+        include:
+          - { laravel: '11', testbench: '^9.2' }
+          - { laravel: '12', testbench: '^10.0' }
+          - { laravel: '13', testbench: '^11.0' }
+          - { php: '8.2', laravel: '11', testbench: '^9.2', stability: prefer-lowest }
+          - { php: '8.4', laravel: '12', testbench: '^10.0', stability: prefer-lowest }
+          - { php: '8.4', laravel: '13', testbench: '^11.0', stability: prefer-lowest }
+        exclude:
+          # Laravel 13 requires PHP 8.3+. Laravel 11 does not support PHP 8.5.
+          - { php: '8.2', laravel: '13' }
+          - { php: '8.5', laravel: '11' }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: fileinfo, zip, mbstring
+          coverage: none
+
+      - name: Install dependencies
+        run: |
+          # Laravel 11 is past end of life, and Composer 2.9+ refuses every 11.x release because of
+          # open security advisories. Allow it only in these jobs, to keep testing compatibility.
+          if [ "${{ matrix.laravel }}" = "11" ]; then composer config audit.block-insecure false; fi
+          composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
+          composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
+
+      - name: Run tests
+        run: vendor/bin/phpunit
+
+  quality:
+    name: Code style and Composer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - run: composer validate --strict
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - run: composer audit
+
+  frontend:
+    name: Viewer scripts (TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: build/file-viewer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: build/file-viewer/package-lock.json
+
+      - run: npm ci
+      # Type-checks the sources and fails if the committed viewer.js / embed.js / types are stale.
+      - run: npm run check
+
+  browser:
+    name: Browser tests (Chromium, Firefox, WebKit, mobile)
+    # Pinned: Playwright's --with-deps cannot install its system packages on Ubuntu 26.04 yet.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd
+          coverage: none
+
+      - run: composer update --prefer-dist --no-interaction --no-progress
+
+      # The demo lists workbench/samples (git-ignored); use the committed fixtures.
+      - run: mkdir -p workbench/samples && cp tests/Browser/fixtures/* workbench/samples/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: build/browser-tests/package-lock.json
+
+      - run: npm ci
+        working-directory: build/browser-tests
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: build/browser-tests
+      - run: npx playwright test
+        working-directory: build/browser-tests
+        env:
+          CI: 'true'
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: build/browser-tests/test-results
+          retention-days: 7
+
+  coverage:
+    name: Code coverage (PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd
+          coverage: pcov
+
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      # Line coverage of src/ (summary in the job log; the Clover file is kept as an artifact).
+      - run: vendor/bin/phpunit --coverage-text --coverage-clover=coverage.xml --only-summary-for-coverage-text
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 14

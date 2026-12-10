@@ -1,0 +1,23 @@
+# Laravel File Viewer
+
+> Laravel package (vish4395/laravel-file-viewer) that shows a browser preview of any file on a Laravel storage disk: PDF, Word (DOCX), Excel (XLSX), PowerPoint (PPTX), OpenDocument, CSV, images, video, audio, code, Markdown, JSON, XML, logs, ZIP archives, 3D models (GLB/GLTF/OBJ/STL), email (EML/MSG), EPUB eBooks and maps (GeoJSON/GPX/KML). Supports PHP 8.2+ and Laravel 11, 12 and 13. MIT licensed. Self-hosted: no CDN or third-party viewer.
+
+Install: `composer require vish4395/laravel-file-viewer` then `php artisan file-viewer:install`.
+
+Key facts:
+- Private files work without public URLs: files are streamed through signed, expiring URLs (local, S3, R2, MinIO, SFTP and other Laravel disks).
+- An optional authorization gate `fn (?User $user, string $disk, string $path)` is re-checked on every file request.
+- APIs: fluent `LaravelFileViewer::disk('s3')->file($path)->render()`, a Blade component `<x-laravel-file-viewer::viewer path="..." />`, a JavaScript modal (`window.FileViewer`), galleries, thumbnails, watermarks, light/dark themes, interface in 10 languages (English, Chinese, Hindi, Spanish, Arabic with RTL, French, Bengali, Portuguese, Russian, Indonesian).
+- Optional server-side conversion of legacy Office, video and image formats with LibreOffice, FFmpeg and ImageMagick (off by default).
+- Ships Laravel Boost guidelines (resources/boost/guidelines/core.blade.php) for AI coding agents.
+
+## Docs
+- [Documentation index](https://github.com/vish4395/laravel-file-viewer/blob/master/docs/README.md): guides for usage, security, formats, configuration, JavaScript API, events, troubleshooting
+- [README](https://github.com/vish4395/laravel-file-viewer/blob/master/README.md): features, installation, API, configuration, supported formats, FAQ
+- [Upgrading](https://github.com/vish4395/laravel-file-viewer/blob/master/UPGRADING.md): from v2 to v3
+- [Changelog](https://github.com/vish4395/laravel-file-viewer/blob/master/CHANGELOG.md)
+- [Framework integrations](https://github.com/vish4395/laravel-file-viewer/blob/master/docs/integrations.md): Livewire, Inertia (Vue/React), Filament, Nova
+- [Security policy](https://github.com/vish4395/laravel-file-viewer/blob/master/SECURITY.md)
+
+## Optional
+- [Packagist](https://packagist.org/packages/vish4395/laravel-file-viewer)

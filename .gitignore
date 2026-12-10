@@ -1,0 +1,12 @@
+/vendor/
+/composer.lock
+/.phpunit.cache/
+/coverage/
+/build/*/node_modules/
+/.playwright-mcp/
+/workbench/samples/*
+!/workbench/samples/.gitkeep
+.DS_Store
+/build/phpstan
+/build/browser-tests/test-results
+/build/browser-tests/playwright-report

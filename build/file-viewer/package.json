@@ -1,0 +1,16 @@
+{
+  "name": "laravel-file-viewer-ui-build",
+  "private": true,
+  "description": "Builds resources/assets/file-viewer/viewer.js, embed.js and file-viewer.d.ts from TypeScript.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "check": "tsc --noEmit && node build.mjs --check",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.2.4"
+  }
+}

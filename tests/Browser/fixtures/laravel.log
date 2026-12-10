@@ -1,0 +1,608 @@
+[2026-12-10 08:00:00] production.CRITICAL: Database connection lost: SQLSTATE[HY000] [2002] Connection refused
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:01:07] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:02:14] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:03:21] production.NOTICE: Queue worker restarted
+[2026-12-10 08:04:28] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:05:35] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:06:42] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:07:49] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:08:56] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:09:03] production.NOTICE: Queue worker restarted
+[2026-12-10 08:10:10] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:11:17] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:12:24] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:13:31] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:14:38] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:15:45] production.NOTICE: Queue worker restarted
+[2026-12-10 08:16:52] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:17:59] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:18:06] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:19:13] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:20:20] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:21:27] production.NOTICE: Queue worker restarted
+[2026-12-10 08:22:34] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:23:41] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:24:48] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:25:55] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:26:02] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:27:09] production.NOTICE: Queue worker restarted
+[2026-12-10 08:28:16] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:29:23] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:30:30] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:31:37] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:32:44] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:33:51] production.NOTICE: Queue worker restarted
+[2026-12-10 08:34:58] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:35:05] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:36:12] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:37:19] production.CRITICAL: Database connection lost: SQLSTATE[HY000] [2002] Connection refused
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:38:26] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:39:33] production.NOTICE: Queue worker restarted
+[2026-12-10 08:40:40] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:41:47] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:42:54] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:43:01] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:44:08] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:45:15] production.NOTICE: Queue worker restarted
+[2026-12-10 08:46:22] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:47:29] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:48:36] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:49:43] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:50:50] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:51:57] production.NOTICE: Queue worker restarted
+[2026-12-10 08:52:04] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:53:11] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 08:54:18] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 08:55:25] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 08:56:32] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 08:57:39] production.NOTICE: Queue worker restarted
+[2026-12-10 08:58:46] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 08:59:53] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:00:00] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:01:07] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:02:14] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:03:21] production.NOTICE: Queue worker restarted
+[2026-12-10 09:04:28] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:05:35] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:06:42] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:07:49] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:08:56] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:09:03] production.NOTICE: Queue worker restarted
+[2026-12-10 09:10:10] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:11:17] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:12:24] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:13:31] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:14:38] production.CRITICAL: Database connection lost: SQLSTATE[HY000] [2002] Connection refused
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:15:45] production.NOTICE: Queue worker restarted
+[2026-12-10 09:16:52] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:17:59] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:18:06] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:19:13] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:20:20] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:21:27] production.NOTICE: Queue worker restarted
+[2026-12-10 09:22:34] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:23:41] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:24:48] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:25:55] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:26:02] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:27:09] production.NOTICE: Queue worker restarted
+[2026-12-10 09:28:16] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:29:23] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:30:30] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:31:37] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:32:44] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:33:51] production.NOTICE: Queue worker restarted
+[2026-12-10 09:34:58] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:35:05] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:36:12] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:37:19] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:38:26] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:39:33] production.NOTICE: Queue worker restarted
+[2026-12-10 09:40:40] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:41:47] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:42:54] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:43:01] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:44:08] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:45:15] production.NOTICE: Queue worker restarted
+[2026-12-10 09:46:22] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:47:29] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:48:36] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:49:43] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:50:50] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:51:57] production.CRITICAL: Database connection lost: SQLSTATE[HY000] [2002] Connection refused
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:52:04] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:53:11] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 09:54:18] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 09:55:25] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 09:56:32] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 09:57:39] production.NOTICE: Queue worker restarted
+[2026-12-10 09:58:46] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 09:59:53] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:00:00] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:01:07] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:02:14] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:03:21] production.NOTICE: Queue worker restarted
+[2026-12-10 10:04:28] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:05:35] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:06:42] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:07:49] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:08:56] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:09:03] production.NOTICE: Queue worker restarted
+[2026-12-10 10:10:10] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:11:17] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:12:24] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:13:31] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:14:38] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:15:45] production.NOTICE: Queue worker restarted
+[2026-12-10 10:16:52] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:17:59] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:18:06] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:19:13] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:20:20] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:21:27] production.NOTICE: Queue worker restarted
+[2026-12-10 10:22:34] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:23:41] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:24:48] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:25:55] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:26:02] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:27:09] production.NOTICE: Queue worker restarted
+[2026-12-10 10:28:16] production.CRITICAL: Database connection lost: SQLSTATE[HY000] [2002] Connection refused
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:29:23] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:30:30] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:31:37] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:32:44] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:33:51] production.NOTICE: Queue worker restarted
+[2026-12-10 10:34:58] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:35:05] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:36:12] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:37:19] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:38:26] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:39:33] production.NOTICE: Queue worker restarted
+[2026-12-10 10:40:40] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:41:47] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:42:54] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:43:01] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:44:08] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:45:15] production.NOTICE: Queue worker restarted
+[2026-12-10 10:46:22] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:47:29] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:48:36] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:49:43] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:50:50] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:51:57] production.NOTICE: Queue worker restarted
+[2026-12-10 10:52:04] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:53:11] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 10:54:18] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 10:55:25] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 10:56:32] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 10:57:39] production.NOTICE: Queue worker restarted
+[2026-12-10 10:58:46] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 10:59:53] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:00:00] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:01:07] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:02:14] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:03:21] production.NOTICE: Queue worker restarted
+[2026-12-10 11:04:28] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:05:35] production.CRITICAL: Database connection lost: SQLSTATE[HY000] [2002] Connection refused
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:06:42] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:07:49] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:08:56] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:09:03] production.NOTICE: Queue worker restarted
+[2026-12-10 11:10:10] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:11:17] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:12:24] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:13:31] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:14:38] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:15:45] production.NOTICE: Queue worker restarted
+[2026-12-10 11:16:52] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:17:59] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:18:06] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:19:13] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:20:20] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:21:27] production.NOTICE: Queue worker restarted
+[2026-12-10 11:22:34] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:23:41] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:24:48] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:25:55] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:26:02] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:27:09] production.NOTICE: Queue worker restarted
+[2026-12-10 11:28:16] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:29:23] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:30:30] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:31:37] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:32:44] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:33:51] production.NOTICE: Queue worker restarted
+[2026-12-10 11:34:58] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:35:05] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:36:12] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:37:19] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:38:26] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:39:33] production.NOTICE: Queue worker restarted
+[2026-12-10 11:40:40] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:41:47] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:42:54] production.CRITICAL: Database connection lost: SQLSTATE[HY000] [2002] Connection refused
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:43:01] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:44:08] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:45:15] production.NOTICE: Queue worker restarted
+[2026-12-10 11:46:22] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:47:29] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:48:36] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:49:43] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:50:50] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:51:57] production.NOTICE: Queue worker restarted
+[2026-12-10 11:52:04] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:53:11] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
+[2026-12-10 11:54:18] production.INFO: User 42 logged in {"ip":"10.0.0.7"}
+[2026-12-10 11:55:25] production.DEBUG: Cache miss for key orders:recent
+[2026-12-10 11:56:32] production.WARNING: Slow query (1.82s): select * from orders where status = ?
+[2026-12-10 11:57:39] production.NOTICE: Queue worker restarted
+[2026-12-10 11:58:46] production.INFO: Payment authorised for order #A-1009
+[2026-12-10 11:59:53] production.ERROR: Invoice PDF failed for order #A-1012 <script>alert(1)</script>
+[stacktrace]
+#0 /var/www/app/Services/Billing.php(100): App\Services\Billing->render()
+#1 /var/www/app/Services/Billing.php(101): App\Services\Billing->render()
+#2 /var/www/app/Services/Billing.php(102): App\Services\Billing->render()
+#3 /var/www/app/Services/Billing.php(103): App\Services\Billing->render()
+#4 /var/www/app/Services/Billing.php(104): App\Services\Billing->render()
+#5 /var/www/app/Services/Billing.php(105): App\Services\Billing->render()
+"}
