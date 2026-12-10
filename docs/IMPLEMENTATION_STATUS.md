@@ -106,11 +106,10 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 4. Smoke-test in a fresh app: `composer require vish4395/laravel-file-viewer:^3.0 && php artisan file-viewer:install`, then preview a PDF from a private disk.
 5. Take README screenshots from the workbench demo (`composer serve`).
 
-## Next (first incomplete Tier A tasks)
+## Next
 
-All Tier A and Tier B features are implemented. Remaining before tagging 3.0.0:
+All tiers (as scoped in planv3) are implemented. The final report is [FINAL_REPORT.md](FINAL_REPORT.md) and the release draft is [release/RELEASE_NOTES_3.0.0.md](release/RELEASE_NOTES_3.0.0.md). Remaining:
 
-1. Firefox (could not launch locally) and a real phone (touch gestures).
-2. CI green on the full matrix after pushing (now including the `frontend` job); then the release checklist above.
-
-Tiers B, C and D (as scoped in planv3) are done. Remaining: read the first coverage number from CI (no local driver), a real MSG file test, CI green, then the release checklist.
+1. CI green on every job (tests matrix, quality, frontend, browser incl. Firefox, coverage); record the coverage number and set a threshold.
+2. Manual checks: a real phone, a real `.msg`, real LibreOffice/FFmpeg/ImageMagick, a real S3 bucket, native-speaker review of the translations.
+3. Maintainer: merge `develop/v3` → `master`, date the changelog, tag `3.0.0`, publish the release.
