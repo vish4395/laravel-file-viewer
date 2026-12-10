@@ -110,4 +110,4 @@ All Tier A and Tier B features are implemented. Remaining before tagging 3.0.0:
 1. Firefox (could not launch locally) and a real phone (touch gestures).
 2. CI green on the full matrix after pushing (now including the `frontend` job); then the release checklist above.
 
-Tiers B, C and D (as scoped in planv3) are done. Remaining: measured coverage, a real MSG file test, README screenshots, CI green, then the release checklist.
+Tiers B, C and D (as scoped in planv3) are done. Remaining: read the first coverage number from CI (no local driver), a real MSG file test, CI green, then the release checklist.

@@ -125,3 +125,24 @@ jobs:
           name: playwright-traces
           path: build/browser-tests/test-results
           retention-days: 7
+
+  coverage:
+    name: Code coverage (PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd
+          coverage: pcov
+
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      # Line coverage of src/ (summary in the job log; the Clover file is kept as an artifact).
+      - run: vendor/bin/phpunit --coverage-text --coverage-clover=coverage.xml --only-summary-for-coverage-text
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 14

@@ -2480,7 +2480,7 @@ Commands must be useful and tested, not merely placeholders.
 
 ## 39. Documentation Website and Demo
 
-> **Status (2026-12-10): done without a separate site.** The README covers every listed topic, with framework examples in `docs/integrations.md`; the workbench demo (`composer serve`) covers every viewer, gallery, modal, dark theme, embedding and the unsupported-file fallback. A static site was judged unnecessary for now (see `docs/research/tier-d.md`). README screenshots should be taken from the demo before tagging.
+> **Status (2026-12-10): done without a separate site.** The README covers every listed topic, with framework examples in `docs/integrations.md`; the workbench demo (`composer serve`) covers every viewer, gallery, modal, dark theme, embedding and the unsupported-file fallback. A static site was judged unnecessary for now (see `docs/research/tier-d.md`). README screenshots (`docs/screenshots/`) are captured from the demo.
 
 Improve the existing README substantially.
 
@@ -2679,7 +2679,7 @@ Ensure previously supported file types retain working functionality or have a cl
 
 ### Phase 6 — Testing and stabilization
 
-**Status: partly done.** PHPUnit suite, CI matrix, PHPStan level 6 (Larastan) and the TypeScript check run in CI; WebKit was verified locally. Browser tests (Playwright: Chromium, Firefox, WebKit, iPhone profile) run in CI. Missing: measured coverage.
+**Status: partly done.** PHPUnit suite, CI matrix, PHPStan level 6 (Larastan) and the TypeScript check run in CI; WebKit was verified locally. Browser tests (Playwright: Chromium, Firefox, WebKit, iPhone profile) and PHP line coverage (PCOV, `coverage` job) run in CI. No coverage threshold is enforced yet: set one after the first measured run.
 
 - Complete automated tests.
 - Run compatibility matrix.

@@ -32,6 +32,21 @@
 
 ---
 
+## 📸 Screenshots
+
+Captured from the workbench demo (`composer serve`) at 1440 × 900.
+
+| | |
+|---|---|
+| ![PDF viewer with page thumbnails](docs/screenshots/pdf.png) PDF: thumbnails, outline, search, print | ![PowerPoint presenter](docs/screenshots/pptx.png) PowerPoint: thumbnails, notes, slideshow with animations |
+| ![Spreadsheet table view](docs/screenshots/xlsx-table.png) Spreadsheet table view: sort and filter | ![Word document in dark theme](docs/screenshots/docx-dark.png) Word, dark theme |
+| ![Markdown split view](docs/screenshots/markdown-split.png) Markdown split view | ![Log viewer](docs/screenshots/log.png) Log viewer with level filters |
+| ![Email viewer](docs/screenshots/email.png) Email: tracking pixels blocked | ![3D model viewer](docs/screenshots/3d.png) 3D model viewer |
+| ![Gallery](docs/screenshots/gallery.png) Gallery with thumbnails | ![Embedded in a host app](docs/screenshots/embed.png) Embedded in a host app |
+| ![Hindi interface with watermark](docs/screenshots/hindi-watermark.jpg) Hindi interface with a watermark | ![Demo home page](docs/screenshots/home.png) Demo home page |
+
+---
+
 ## 📋 Requirements
 
 - PHP 8.2+ (Laravel 13 needs PHP 8.3+)

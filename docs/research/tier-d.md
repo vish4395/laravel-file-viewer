@@ -37,5 +37,4 @@ and troubleshooting (`file-viewer:doctor`); `docs/integrations.md` covers framew
 covers migration. The workbench demo is the runnable example. A VitePress site can be generated from these
 Markdown files later without rewriting them, if the README becomes too long to navigate.
 
-Still to do before tagging: replace README screenshots with captures of the current interface from the
-demo (never mock-ups).
+README screenshots in `docs/screenshots/` are captures of the current interface from the demo (no mock-ups).
