@@ -29,6 +29,7 @@ class Viewer extends Component
         public ?bool $downloadable = null,
         public ?bool $printable = null,
         public ?string $watermark = null,
+        public ?string $locale = null,
     ) {
         $disk ??= (string) config('laravel-file-viewer.default_disk', 'public');
         $this->src = LaravelFileViewer::previewUrl($disk, $path, $name, $metadata, $expiresIn, [
@@ -36,6 +37,7 @@ class Viewer extends Component
             'download' => $downloadable,
             'print' => $printable,
             'watermark' => $watermark,
+            'locale' => $locale,
         ]);
     }
 

@@ -20,7 +20,7 @@ final class ViewerOptions
      * and to read back from one.
      *
      * @param  array<string, mixed>  $options
-     * @return array{theme?: string, download?: bool, print?: bool, fullscreen?: bool, watermark?: string}
+     * @return array{theme?: string, download?: bool, print?: bool, fullscreen?: bool, watermark?: string, locale?: string}
      */
     public static function normalize(array $options): array
     {
@@ -36,6 +36,10 @@ final class ViewerOptions
             }
         }
 
+        if (isset($options['locale']) && is_string($options['locale']) && preg_match('/^[a-z]{2,3}(?:[_-][A-Za-z0-9]{2,8})?$/', $options['locale'])) {
+            $clean['locale'] = $options['locale'];
+        }
+
         if (isset($options['watermark']) && is_string($options['watermark'])) {
             $text = trim(mb_substr($options['watermark'], 0, 200));
             $clean['watermark'] = $text;
@@ -48,7 +52,7 @@ final class ViewerOptions
      * The options the views use: overrides merged over the config, watermark placeholders filled in.
      *
      * @param  array<string, mixed>  $overrides
-     * @return array{theme: string, theme_forced: bool, download: bool, print: bool, fullscreen: bool, watermark: ?string}
+     * @return array{theme: string, theme_forced: bool, download: bool, print: bool, fullscreen: bool, watermark: ?string, locale: ?string}
      */
     public static function resolve(array $overrides = []): array
     {
@@ -61,6 +65,7 @@ final class ViewerOptions
             'print' => (bool) config('laravel-file-viewer.toolbar.print', true),
             'fullscreen' => (bool) config('laravel-file-viewer.toolbar.fullscreen', true),
             'watermark' => config('laravel-file-viewer.watermark.text'),
+            'locale' => null,
         ];
 
         $resolved = array_merge($resolved, $overrides);
@@ -94,5 +99,20 @@ final class ViewerOptions
         $text = preg_replace('/(\s*[·|,\-–—]\s*){2,}/u', ' · ', $text) ?? $text;
 
         return trim($text, " \t\n\r\0\x0B·|,-–—");
+    }
+
+    /**
+     * Switches the app locale for the rest of this request when the preview asks for one.
+     * Called before anything is formatted, so sizes and labels all use the same language.
+     *
+     * @param  array<string, mixed>  $viewer
+     */
+    public static function applyLocale(array $viewer): void
+    {
+        $locale = $viewer['locale'] ?? null;
+
+        if (is_string($locale) && $locale !== '' && $locale !== app()->getLocale()) {
+            app()->setLocale($locale);
+        }
     }
 }

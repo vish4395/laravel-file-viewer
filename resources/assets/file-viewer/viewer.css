@@ -715,3 +715,17 @@
 }
 :fullscreen > .fv-watermark { position: absolute; }
 @media print { .fv-watermark { position: fixed; opacity: .12; background-color: #000; } }
+
+/* ---------- Right-to-left ----------
+ * The layout mirrors through flexbox. Numbers, file names, sizes and page counters keep their
+ * own direction so "3.23 KB" and "1 / 5" never come out reversed.
+ */
+[dir="rtl"] .fv-meta > span,
+[dir="rtl"] .fv-ol-link,
+[dir="rtl"] .fv-gallery-item span,
+[dir="rtl"] .fv-thumb-num { unicode-bidi: plaintext; }
+[dir="rtl"] .fv-tb-field { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .fv-title { unicode-bidi: isolate; text-align: start; }
+[dir="rtl"] .fv-pdf-outline ul ul { padding-left: 0; padding-right: 14px; }
+[dir="rtl"] .fv-pdf-outline li.is-collapsed > div .fv-ol-toggle i { transform: rotate(90deg); }
+[dir="rtl"] .fv-sidebar { border-right: 0; border-left: 1px solid var(--fv-border); }

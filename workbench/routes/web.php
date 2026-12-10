@@ -58,6 +58,9 @@ Route::get('/view', function () {
     if (request()->has('print')) {
         $preview->printable(request()->boolean('print'));
     }
+    if (request()->filled('locale')) {
+        $preview->locale((string) request('locale'));
+    }
     if (in_array(request('theme'), ['light', 'dark', 'system'], true)) {
         $preview->theme((string) request('theme'));
     }

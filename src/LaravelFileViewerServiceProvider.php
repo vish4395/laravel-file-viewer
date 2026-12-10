@@ -43,6 +43,8 @@ class LaravelFileViewerServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'laravel-file-viewer');
+        $this->loadJsonTranslationsFrom(__DIR__.'/../resources/lang');
+
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         // <script> for the in-page JavaScript API (window.FileViewer): modal, embeds, gallery, events.
@@ -64,6 +66,10 @@ class LaravelFileViewerServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../resources/views' => resource_path('views/vendor/laravel-file-viewer'),
             ], 'views');
+
+            $this->publishes([
+                __DIR__.'/../resources/lang' => $this->app->langPath('vendor/laravel-file-viewer'),
+            ], 'lang');
 
             $this->publishes([
                 __DIR__.'/../resources/assets' => public_path('vendor/laravel-file-viewer'),

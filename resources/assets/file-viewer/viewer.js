@@ -8,7 +8,10 @@
     var THEME_KEY = 'laravel-file-viewer:theme';
     var THEMES = ['system', 'light', 'dark'];
     var THEME_ICONS = { system: 'fa-circle-half-stroke', light: 'fa-sun', dark: 'fa-moon' };
-    var THEME_LABELS = { system: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark' };
+    // Translations come from the layout (window.FileViewerI18n, built with Laravel's __()); English is the fallback.
+    var I18N = window.FileViewerI18n || {};
+    function t(text) { return Object.prototype.hasOwnProperty.call(I18N, text) ? I18N[text] : text; }
+    var THEME_LABELS = { system: t('Theme: system'), light: t('Theme: light'), dark: t('Theme: dark') };
     var root = document.documentElement;
 
     function storage(action, value) {
@@ -60,8 +63,8 @@
     }
 
     function copy(text) {
-        var done = function () { toast('Link copied'); };
-        var fail = function () { toast('Could not copy the link'); };
+        var done = function () { toast(t('Link copied')); };
+        var fail = function () { toast(t('Could not copy the link')); };
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(done, fallback);
         } else {
@@ -93,7 +96,7 @@
         var request = el.requestFullscreen || el.webkitRequestFullscreen;
         if (request) {
             var result = request.call(el);
-            if (result && result.catch) result.catch(function () { toast('Fullscreen is not available here'); });
+            if (result && result.catch) result.catch(function () { toast(t('Fullscreen is not available here')); });
         }
     }
 
@@ -102,7 +105,7 @@
         document.querySelectorAll('[data-fv-action="fullscreen"]').forEach(function (btn) {
             var icon = btn.querySelector('i');
             if (icon) icon.className = 'fa-solid ' + (on ? 'fa-compress' : 'fa-expand');
-            var label = on ? 'Exit fullscreen (F)' : 'Fullscreen (F)';
+            var label = on ? t('Exit fullscreen (F)') : t('Fullscreen (F)');
             btn.setAttribute('aria-label', label);
             btn.setAttribute('data-tip', label);
         });
@@ -196,7 +199,7 @@
             return null;
         }
         if (kind === 'loading') emit('loading');
-        if (kind === 'error') emit('error', { message: options.title || 'Preview failed' });
+        if (kind === 'error') emit('error', { message: options.title || t('Preview failed') });
         if (!box) {
             box = el('div', { className: 'fv-state' });
             container.appendChild(box);
@@ -209,7 +212,7 @@
 
         if (kind === 'loading') {
             box.appendChild(el('div', { className: 'fv-spinner', 'aria-hidden': 'true' }));
-            box.appendChild(el('p', { className: 'fv-state-text', text: options.title || 'Loading…' }));
+            box.appendChild(el('p', { className: 'fv-state-text', text: options.title || t('Loading…') }));
             if (options.progress) {
                 var bar = el('div', { className: 'fv-progress', 'aria-hidden': 'true' }, [el('span')]);
                 box.appendChild(bar);
@@ -221,20 +224,20 @@
             el('i', { className: 'fa-solid ' + (options.icon || (kind === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info')) })
         ]);
         box.appendChild(icon);
-        box.appendChild(el('p', { className: 'fv-state-title', text: options.title || (kind === 'error' ? 'Preview failed' : '') }));
+        box.appendChild(el('p', { className: 'fv-state-title', text: options.title || (kind === 'error' ? t('Preview failed') : '') }));
         if (options.text) box.appendChild(el('p', { className: 'fv-state-text', text: options.text }));
 
         var actions = el('div', { className: 'fv-state-actions' });
         if (options.retry) {
             var retry = el('button', { type: 'button', className: 'fv-btn fv-btn--outline' }, [
-                el('i', { className: 'fa-solid fa-rotate-right', 'aria-hidden': 'true' }), el('span', { text: 'Try again' })
+                el('i', { className: 'fa-solid fa-rotate-right', 'aria-hidden': 'true' }), el('span', { text: t('Try again') })
             ]);
             retry.addEventListener('click', options.retry);
             actions.appendChild(retry);
         }
         if (options.download) {
             actions.appendChild(el('a', { className: 'fv-btn fv-btn--primary', href: options.download, download: '' }, [
-                el('i', { className: 'fa-solid fa-download', 'aria-hidden': 'true' }), el('span', { text: 'Download file' })
+                el('i', { className: 'fa-solid fa-download', 'aria-hidden': 'true' }), el('span', { text: t('Download file') })
             ]));
         }
         if (actions.childNodes.length) box.appendChild(actions);
@@ -323,7 +326,8 @@
         isFullscreen: function () { return !!fullscreenElement(); },
         fullscreenSupported: fullscreenSupported,
         scrollWithin: scrollWithin,
-        emit: emit
+        emit: emit,
+        t: t
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -8,7 +8,7 @@
     <main class="fv-main"><div class="fv-stage">
         <iframe id="docx-frame"
                 class="w-full h-full border-0 block"
-                src="{{ URL::temporarySignedRoute('laravel-file-viewer.docx-frame', now()->addHour(), ['url' => $fileUrl]) }}"
+                src="{{ URL::temporarySignedRoute('laravel-file-viewer.docx-frame', now()->addHour(), ['url' => $fileUrl, 'locale' => app()->getLocale()]) }}"
                 title="{{ $fileName }}">
         </iframe>
     </div></main>

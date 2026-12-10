@@ -101,6 +101,10 @@ return LaravelFileViewer::disk('s3')
 
 Watermark placeholders: `:name` and `:email` (the logged-in user), `:date`, `:time`, `:datetime` and `:app`. Set a default for every preview with `watermark.text` (env `FILE_VIEWER_WATERMARK`) and turn it off for one with `->watermark('')`. Defaults for the buttons live under `toolbar` in the config.
 
+### Language
+
+The interface follows your app's locale (`App::setLocale()`), using Laravel's JSON translations. English and Hindi (`hi`) ship with the package; use `->locale('hi')` (or `locale="hi"` on the component) to pick a language for one preview. To translate into another language or change wording, run `php artisan vendor:publish --tag=lang --provider="Vish4395\LaravelFileViewer\LaravelFileViewerServiceProvider"` and add `lang/vendor/laravel-file-viewer/{locale}.json` (copy `hi.json` for the full list of strings), or put the keys in your app's own `lang/{locale}.json`. Right-to-left locales (Arabic, Hebrew, Persian, Urdu, …) get `dir="rtl"`; the layout mirrors and numbers keep their direction. Document content is never translated.
+
 > **These are deterrents, not access control.** A watermark, a hidden download button or disabled printing cannot stop screenshots, the browser's developer tools or a determined user: anyone who can view a file can copy it. Use the [authorization gate](#-private-files-and-authorization) to decide who can open it.
 
 ### Classic `show()` (v1/v2 compatible)

@@ -62,7 +62,7 @@
     .fv-pdf-outline li.is-collapsed > div .fv-ol-toggle i { transform: rotate(-90deg); }
     .fv-pdf-outline li.is-collapsed > ul { display: none; }
     .fv-pdf-outline .fv-ol-spacer { flex: 0 0 22px; }
-    .fv-pdf-outline .fv-ol-link { flex: 1; min-width: 0; padding: 6px 8px; border: 0; background: none; color: var(--fv-text); font: 13px/1.35 var(--fv-font); text-align: left; cursor: pointer; border-radius: 6px; text-decoration: none; overflow-wrap: anywhere; }
+    .fv-pdf-outline .fv-ol-link { flex: 1; min-width: 0; padding: 6px 8px; border: 0; background: none; color: var(--fv-text); font: 13px/1.35 var(--fv-font); text-align: start; cursor: pointer; border-radius: 6px; text-decoration: none; overflow-wrap: anywhere; }
     .fv-pdf-outline .fv-ol-link:hover, .fv-pdf-outline .fv-ol-toggle:hover { background: var(--fv-hover, rgba(127,127,127,.12)); }
     .fv-pdf-outline .fv-ol-link:focus-visible, .fv-pdf-outline .fv-ol-toggle:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: -2px; }
     .fv-pdf-outline .fv-ol-link b { font-weight: 600; }
@@ -200,6 +200,7 @@
         pages: @json(__('pages')),
         page: @json(__('page')),
         noMatches: @json(__('No matches')),
+        toggleSection: @json(__('Show or hide section')),
         preparingPrint: @json(__('Preparing pages for printing…')),
         printFailed: @json(__('Printing failed. Download the file and print it instead.'))
     };
@@ -430,7 +431,7 @@
                 var tg = document.createElement('button');
                 tg.type = 'button';
                 tg.className = 'fv-ol-toggle';
-                tg.setAttribute('aria-label', 'Toggle');
+                tg.setAttribute('aria-label', t.toggleSection);
                 tg.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
                 var collapsed = depth > 0 || item.count < 0;
                 if (collapsed) li.classList.add('is-collapsed');

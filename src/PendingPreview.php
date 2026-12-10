@@ -142,6 +142,16 @@ class PendingPreview implements Responsable
     }
 
     /**
+     * Language of the viewer's interface for this preview (e.g. 'hi'), instead of the app locale.
+     */
+    public function locale(string $locale): static
+    {
+        $this->options['locale'] = $locale;
+
+        return $this;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function options(): array
@@ -195,6 +205,7 @@ class PendingPreview implements Responsable
     {
         $disk = $this->resolvedDisk();
         $items = [];
+        ViewerOptions::applyLocale(ViewerOptions::resolve($this->options));
 
         foreach ($this->gallery as $entry) {
             try {

@@ -32,6 +32,12 @@ $videoType = $videoType === 'video/quicktime' ? 'video/mp4' : $videoType;
 @endsection
 
 @push('scripts')
+@php
+    $fvVideoStrings = [];
+    foreach (['Play', 'Pause', 'Replay', 'Current Time', 'Duration', 'Remaining Time', 'LIVE', 'Loaded', 'Progress', 'Progress Bar', 'Fullscreen', 'Exit Fullscreen', 'Mute', 'Unmute', 'Playback Rate', 'Subtitles', 'subtitles off', 'Captions', 'captions off', 'Chapters', 'Descriptions', 'descriptions off', 'Audio Track', 'Volume Level', 'Play Video', 'Close', 'Close Modal Dialog', 'Modal Window', 'Picture-in-Picture', 'Exit Picture-in-Picture', 'Video Player', 'Seek to live, currently behind live', 'Caption Settings Dialog', 'restore all settings to the default values', 'No compatible source was found for this media.', 'Stream Type', ', selected', ', opens subtitles settings dialog', ', opens captions settings dialog', 'This is a modal window.', 'Beginning of dialog window. Escape will cancel and close the window.', 'End of dialog window.'] as $fvKey) {
+        $fvVideoStrings[$fvKey] = __($fvKey);
+    }
+@endphp
 <script src="{{ asset('vendor/laravel-file-viewer/videojs/video.min.js') }}"></script>
 <script>
 (function () {
@@ -52,7 +58,11 @@ $videoType = $videoType === 'video/quicktime' ? 'video/mp4' : $videoType;
     var probe = document.createElement('video');
     if (type && probe.canPlayType && probe.canPlayType(type) === '') { unsupported(); return; }
 
+    // Video.js control labels, translated with Laravel's __().
+    var vjsLang = document.documentElement.lang || 'en';
+    videojs.addLanguage(vjsLang, @json($fvVideoStrings));
     var player = videojs('my-video', {
+        language: vjsLang,
         fluid: true,
         responsive: true,
         playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],

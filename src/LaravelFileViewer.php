@@ -96,6 +96,7 @@ class LaravelFileViewer
     {
         $type = $file->mimeType;
         $viewer = ViewerOptions::resolve($options);
+        ViewerOptions::applyLocale($viewer);
         $viewData = [
             'viewer' => $viewer,
             'file' => $file,
@@ -295,11 +296,11 @@ class LaravelFileViewer
     public static function formatBytes(int|float $size, int $precision = 2): string
     {
         if ($size <= 0) {
-            return '0 bytes';
+            return '0 '.__('bytes');
         }
         $base = log((float) $size) / log(1024);
         $index = (int) min(floor($base), 4); // cap at TB
-        $suffixes = [' bytes', ' KB', ' MB', ' GB', ' TB'];
+        $suffixes = [' '.__('bytes'), ' KB', ' MB', ' GB', ' TB'];
 
         return round(pow(1024, $base - $index), $precision).$suffixes[$index];
     }

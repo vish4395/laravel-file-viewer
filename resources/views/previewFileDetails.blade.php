@@ -35,7 +35,9 @@ $friendlyTypes = [
 ];
 
 $cleanType   = strtolower(trim((string) strtok($type, ';')));
-$displayType = $friendlyTypes[$cleanType] ?? (isset($extension) && $extension !== '' ? strtoupper($extension).' file' : ucfirst(explode('/', $cleanType)[0]).' file');
+$displayType = isset($friendlyTypes[$cleanType])
+    ? __($friendlyTypes[$cleanType])
+    : __(':ext file', ['ext' => isset($extension) && $extension !== '' ? strtoupper($extension) : ucfirst(explode('/', $cleanType)[0])]);
 
 $kinds = [
     'fa-file-pdf' => 'pdf', 'fa-file-word' => 'word', 'fa-file-excel' => 'excel',

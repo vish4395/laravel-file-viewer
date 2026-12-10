@@ -3,7 +3,7 @@
 @push('styles')
 <style>
     .fv-gallery-list { width: 260px; gap: 2px; padding: 8px 8px 24px; }
-    .fv-gallery-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--fv-text); font: 13px/1.35 var(--fv-font); text-align: left; cursor: pointer; }
+    .fv-gallery-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--fv-text); font: 13px/1.35 var(--fv-font); text-align: start; cursor: pointer; }
     .fv-gallery-item:hover { background: var(--fv-hover, rgba(127,127,127,.12)); }
     .fv-gallery-item:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: -2px; }
     .fv-gallery-item[aria-current="true"] { background: color-mix(in srgb, var(--fv-accent) 16%, transparent); font-weight: 600; }
