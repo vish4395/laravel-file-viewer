@@ -66,3 +66,22 @@ jobs:
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: vendor/bin/pint --test
       - run: composer audit
+
+  frontend:
+    name: Viewer scripts (TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: build/file-viewer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: build/file-viewer/package-lock.json
+
+      - run: npm ci
+      # Type-checks the sources and fails if the committed viewer.js / embed.js / types are stale.
+      - run: npm run check

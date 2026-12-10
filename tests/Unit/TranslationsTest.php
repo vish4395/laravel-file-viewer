@@ -56,7 +56,7 @@ class TranslationsTest extends TestCase
         $js = file_get_contents(dirname(__DIR__, 2).'/resources/assets/file-viewer/viewer.js');
 
         foreach (['Link copied', 'Try again', 'Download file', 'Preview failed', 'Loading…'] as $text) {
-            $this->assertStringContainsString("t('{$text}')", $js);
+            $this->assertMatchesRegularExpression('/\bt\(["\']'.preg_quote($text, '/').'["\']\)/u', $js);
         }
     }
 }

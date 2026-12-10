@@ -180,7 +180,7 @@ class ViewerUiTest extends TestCase
     {
         $js = file_get_contents(dirname(__DIR__, 2).'/resources/assets/file-viewer/viewer.js');
 
-        $this->assertStringContainsString('postMessage({ type: MESSAGE_TYPE, event: name, detail: detail }, window.location.origin)', $js);
+        $this->assertMatchesRegularExpression('/postMessage\(\{ type: MESSAGE_TYPE, event: name, detail[^}]*\}, window\.location\.origin\)/', $js);
         $this->assertStringContainsString('event.origin !== window.location.origin', $js);
         $this->assertStringContainsString("UI.emit('page-change'", $this->render());
     }
@@ -191,11 +191,13 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString('vendor/laravel-file-viewer/file-viewer/embed.js', $html);
 
         $js = file_get_contents(dirname(__DIR__, 2).'/resources/assets/file-viewer/embed.js');
-        foreach (['create:', 'open:', 'Viewer.prototype.close', 'Viewer.prototype.destroy', 'showModal()', "frame.src = 'about:blank'"] as $needle) {
+        foreach (['create(options)', 'open(source, options = {})', 'close() {', 'destroy() {', 'showModal()', 'this.frame.src = "about:blank"'] as $needle) {
             $this->assertStringContainsString($needle, $js);
         }
         // Only http(s) sources are loaded into the iframe.
-        $this->assertStringContainsString("u.protocol === 'https:' || u.protocol === 'http:'", $js);
+        $this->assertStringContainsString('u.protocol === "https:" || u.protocol === "http:"', $js);
+        // The build exposes window.FileViewer and nothing else.
+        $this->assertDoesNotMatchRegularExpression('/^var /m', $js);
     }
 
     public function test_log_files_get_the_log_viewer_and_stay_plain_text(): void

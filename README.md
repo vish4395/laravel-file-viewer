@@ -244,6 +244,8 @@ FileViewer.open(previewUrl);
 
 The modal uses a native `<dialog>`: focus stays inside it, `Esc` or a click on the backdrop closes it, `←`/`→` move through a gallery, and focus returns to the link that opened it. Closing unloads the viewer, so media stops playing.
 
+TypeScript users can reference the typings: `/// <reference path="../../public/vendor/laravel-file-viewer/file-viewer/types/embed.d.ts" />`.
+
 **Frontend events.** Every viewer page dispatches `viewer:<name>` events on its `document`. Embedded viewers also post them to the parent page, where `FileViewer` re-dispatches them on the container (they bubble) and passes them to `viewer.on()` listeners. Only same-origin parents receive them.
 
 | Event | Detail |
