@@ -37,6 +37,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - **JSON tree view**: Tree / Code modes (`T`), collapsible nodes rendered on demand, expand/collapse all, search across keys and values with highlighted matches, and a clear message for invalid JSON.
 - **Video and audio**: playback speed (0.5×–2×), picture-in-picture for video, `K` to play/pause, and a clear "your browser cannot play this file" page with a download button for formats or codecs the browser does not support (e.g. AVI, MKV), instead of a broken player.
 - **Spreadsheets**: find across all sheets (`Ctrl`/`Cmd`+`F`); next/previous switch to the right sheet and select the cell.
+- **PDF outline and printing**: a collapsible bookmarks panel (when the PDF has one) that jumps to the exact position of each entry, and a Print button (`Ctrl`/`Cmd`+`P`) that prints every page, not only the ones rendered on screen. Outline links to other sites open in a new tab; `javascript:` and other schemes are ignored.
 - **Word documents**: zoom (`+`/`-`, fit width with `0`) and find in document with highlighted matches (`Ctrl`/`Cmd`+`F`, also from the viewer page).
 - **Archive viewer**: collapsible folders, file-type icons and correct folder counts for ZIP files that store no folder entries.
 - Office font fallbacks: documents that use Calibri, Aptos, Cambria, Segoe UI and similar fonts render with a metric-compatible local font instead of the browser's serif default.

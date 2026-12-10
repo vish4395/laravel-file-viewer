@@ -85,6 +85,17 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString('isEvalSupported: false', $html);
     }
 
+    public function test_pdf_viewer_has_outline_and_print(): void
+    {
+        $html = $this->render();
+
+        $this->assertStringContainsString('id="fv-pdf-outline"', $html);
+        $this->assertStringContainsString('data-pdf="print"', $html);
+        // Outline titles are text, and only http(s)/mailto links are followed.
+        $this->assertStringContainsString('label.textContent =', $html);
+        $this->assertStringContainsString('/^(https?|mailto):$/', $html);
+    }
+
     public function test_markdown_gets_the_split_preview_with_a_sanitizer(): void
     {
         $html = $this->render('readme.md', "# Title\n\n<script>alert(1)</script>\n");

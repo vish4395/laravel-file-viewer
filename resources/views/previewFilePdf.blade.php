@@ -53,6 +53,30 @@
 
     .fv-pdf-thumb canvas { display: block; width: 100%; height: auto; }
 
+    .fv-pdf-outline { width: 260px; gap: 0; padding: 8px 6px 88px; }
+    .fv-pdf-outline ul { list-style: none; margin: 0; padding: 0; }
+    .fv-pdf-outline ul ul { padding-left: 14px; }
+    .fv-pdf-outline li > div { display: flex; align-items: flex-start; }
+    .fv-pdf-outline .fv-ol-toggle { flex: 0 0 22px; height: 28px; border: 0; background: none; color: var(--fv-muted); cursor: pointer; border-radius: 6px; }
+    .fv-pdf-outline .fv-ol-toggle i { transition: transform .15s; }
+    .fv-pdf-outline li.is-collapsed > div .fv-ol-toggle i { transform: rotate(-90deg); }
+    .fv-pdf-outline li.is-collapsed > ul { display: none; }
+    .fv-pdf-outline .fv-ol-spacer { flex: 0 0 22px; }
+    .fv-pdf-outline .fv-ol-link { flex: 1; min-width: 0; padding: 6px 8px; border: 0; background: none; color: var(--fv-text); font: 13px/1.35 var(--fv-font); text-align: left; cursor: pointer; border-radius: 6px; text-decoration: none; overflow-wrap: anywhere; }
+    .fv-pdf-outline .fv-ol-link:hover, .fv-pdf-outline .fv-ol-toggle:hover { background: var(--fv-hover, rgba(127,127,127,.12)); }
+    .fv-pdf-outline .fv-ol-link:focus-visible, .fv-pdf-outline .fv-ol-toggle:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: -2px; }
+    .fv-pdf-outline .fv-ol-link b { font-weight: 600; }
+
+    #fv-pdf-print { display: none; }
+    @media print {
+        @page { margin: 0; }
+        html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+        body > *:not(#fv-pdf-print) { display: none !important; }
+        #fv-pdf-print { display: block !important; }
+        #fv-pdf-print img { display: block; width: 100%; height: auto; page-break-after: always; break-after: page; }
+        #fv-pdf-print img:last-child { page-break-after: auto; break-after: auto; }
+    }
+
     .fv-pdf-search {
         position: absolute;
         top: 12px;
@@ -89,6 +113,7 @@
 
     <main class="fv-main">
         <aside class="fv-sidebar" id="fv-pdf-thumbs" aria-label="{{ __('Pages') }}" hidden></aside>
+        <nav class="fv-sidebar fv-pdf-outline" id="fv-pdf-outline" aria-label="{{ __('Document outline') }}" hidden></nav>
 
         <div class="fv-stage" id="fv-pdf-wrap">
             <div class="fv-stage fv-stage--scroll" id="fv-pdf-stage" style="position:absolute;inset:0" tabindex="0" aria-label="{{ __('Document pages') }}">
@@ -106,6 +131,7 @@
 
             <div class="fv-toolbar" role="toolbar" aria-label="{{ __('Document controls') }}" hidden>
                 <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="thumbs" aria-label="{{ __('Page thumbnails') }}" data-tip="{{ __('Page thumbnails') }}" aria-pressed="false" aria-controls="fv-pdf-thumbs"><i class="fa-solid fa-table-columns" aria-hidden="true"></i></button>
+                <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="outline" aria-label="{{ __('Outline') }}" data-tip="{{ __('Outline') }}" aria-pressed="false" aria-controls="fv-pdf-outline" hidden><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
                 <button type="button" class="fv-tb-btn" data-pdf="find" aria-label="{{ __('Find (Ctrl+F)') }}" data-tip="{{ __('Find (Ctrl+F)') }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
                 <span class="fv-tb-sep" aria-hidden="true"></span>
                 <button type="button" class="fv-tb-btn" data-pdf="prev" aria-label="{{ __('Previous page') }}" data-tip="{{ __('Previous page') }}"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
@@ -133,6 +159,7 @@
                 <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="zoom-in" aria-label="{{ __('Zoom in (+)') }}" data-tip="{{ __('Zoom in (+)') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
                 <span class="fv-tb-sep fv-hide-sm" aria-hidden="true"></span>
                 <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="rotate" aria-label="{{ __('Rotate (R)') }}" data-tip="{{ __('Rotate (R)') }}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+                <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="print" aria-label="{{ __('Print (Ctrl+P)') }}" data-tip="{{ __('Print (Ctrl+P)') }}"><i class="fa-solid fa-print" aria-hidden="true"></i></button>
             </div>
         </div>
     </main>
@@ -149,6 +176,7 @@
     var stage = document.getElementById('fv-pdf-stage');
     var pagesEl = document.getElementById('fv-pdf-pages');
     var thumbs = document.getElementById('fv-pdf-thumbs');
+    var outline = document.getElementById('fv-pdf-outline');
     var toolbar = wrap.querySelector('.fv-toolbar');
     var gotoInput = toolbar.querySelector('[data-pdf="goto"]');
     var totalLabel = toolbar.querySelector('[data-pdf-total]');
@@ -169,7 +197,9 @@
         pageOf: @json(__('Page :n')),
         pages: @json(__('pages')),
         page: @json(__('page')),
-        noMatches: @json(__('No matches'))
+        noMatches: @json(__('No matches')),
+        preparingPrint: @json(__('Preparing pages for printing…')),
+        printFailed: @json(__('Printing failed. Download the file and print it instead.'))
     };
 
     lib.GlobalWorkerOptions.workerSrc = @json(asset('vendor/laravel-file-viewer/pdfjs/pdf.worker.min.js'));
@@ -339,10 +369,161 @@
         thumbs.querySelectorAll('.fv-thumb').forEach(function (b) { io.observe(b); });
     }
 
-    function setThumbs(open) {
-        thumbs.hidden = !open;
-        toolbar.querySelector('[data-pdf="thumbs"]').setAttribute('aria-pressed', open ? 'true' : 'false');
+    function setSidebar(which) {
+        thumbs.hidden = which !== 'thumbs';
+        outline.hidden = which !== 'outline';
+        toolbar.querySelector('[data-pdf="thumbs"]').setAttribute('aria-pressed', which === 'thumbs' ? 'true' : 'false');
+        toolbar.querySelector('[data-pdf="outline"]').setAttribute('aria-pressed', which === 'outline' ? 'true' : 'false');
+        if (which === 'thumbs') { var a = thumbs.children[current - 1]; if (a) UI.scrollWithin(thumbs, a); }
         if (mode === 'width' || mode === 'page') layoutPages(true);
+    }
+    function setThumbs(open) { setSidebar(open ? 'thumbs' : null); }
+
+    /* ---------- Outline (bookmarks) ---------- */
+    function resolveDest(dest) {
+        var named = typeof dest === 'string' ? pdf.getDestination(dest) : Promise.resolve(dest);
+        return named.then(function (explicit) {
+            if (!Array.isArray(explicit) || !explicit.length) return null;
+            var ref = explicit[0];
+            var index = (ref && typeof ref === 'object') ? pdf.getPageIndex(ref) : Promise.resolve(Number(ref));
+            return index.then(function (i) {
+                // XYZ / FitH / FitBH carry a top coordinate in PDF space (origin bottom-left).
+                var kind = explicit[1] && explicit[1].name, top = null;
+                if (kind === 'XYZ') top = explicit[3];
+                else if (kind === 'FitH' || kind === 'FitBH') top = explicit[2];
+                return { page: i + 1, top: typeof top === 'number' ? top : null };
+            });
+        }).catch(function () { return null; });
+    }
+
+    function goToDest(dest) {
+        resolveDest(dest).then(function (target) {
+            if (!target || !pages[target.page - 1]) return;
+            scrollToPage(target.page, true);
+            if (target.top !== null && rotation === 0) {
+                var h = baseSizes[target.page - 1].h;
+                var offset = Math.max(0, (h - target.top) * scale - 8);
+                stage.scrollTo({ top: pages[target.page - 1].el.offsetTop + offset, behavior: 'auto' });
+            }
+            if (window.innerWidth < 900) setSidebar(null);
+        });
+    }
+
+    function safeUrl(url) {
+        try { var u = new URL(url, window.location.href); return /^(https?|mailto):$/.test(u.protocol) ? u.href : null; } catch (e) { return null; }
+    }
+
+    function buildOutline(items, depth) {
+        var ul = document.createElement('ul');
+        if (depth === 0) ul.setAttribute('role', 'tree');
+        else ul.setAttribute('role', 'group');
+        items.forEach(function (item) {
+            var li = document.createElement('li');
+            li.setAttribute('role', 'treeitem');
+            var row = document.createElement('div');
+            var kids = item.items && item.items.length;
+            if (kids) {
+                var tg = document.createElement('button');
+                tg.type = 'button';
+                tg.className = 'fv-ol-toggle';
+                tg.setAttribute('aria-label', 'Toggle');
+                tg.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+                var collapsed = depth > 0 || item.count < 0;
+                if (collapsed) li.classList.add('is-collapsed');
+                li.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                tg.addEventListener('click', function () {
+                    var c = li.classList.toggle('is-collapsed');
+                    li.setAttribute('aria-expanded', c ? 'false' : 'true');
+                });
+                row.appendChild(tg);
+            } else {
+                var sp = document.createElement('span');
+                sp.className = 'fv-ol-spacer';
+                row.appendChild(sp);
+            }
+            var external = !item.dest && item.url ? safeUrl(item.url) : null;
+            var link = document.createElement(external ? 'a' : 'button');
+            link.className = 'fv-ol-link';
+            if (external) { link.href = external; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+            else {
+                link.type = 'button';
+                link.addEventListener('click', function () { if (item.dest) goToDest(item.dest); });
+            }
+            var label = document.createElement(item.bold ? 'b' : 'span');
+            label.textContent = (item.title || '').trim() || '—';
+            if (item.italic) label.style.fontStyle = 'italic';
+            link.appendChild(label);
+            row.appendChild(link);
+            li.appendChild(row);
+            if (kids) li.appendChild(buildOutline(item.items, depth + 1));
+            ul.appendChild(li);
+        });
+        return ul;
+    }
+
+    function loadOutline() {
+        pdf.getOutline().then(function (items) {
+            if (!items || !items.length) return;
+            outline.appendChild(buildOutline(items, 0));
+            toolbar.querySelector('[data-pdf="outline"]').hidden = false;
+        }).catch(function () {});
+    }
+
+    /* ---------- Print ---------- */
+    var printing = false;
+    function printDocument() {
+        if (printing || !pdf) return;
+        printing = true;
+        var host = document.getElementById('fv-pdf-print');
+        if (host) host.remove();
+        host = document.createElement('div');
+        host.id = 'fv-pdf-print';
+        host.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(host);
+        UI.toast(t.preparingPrint);
+        var urls = [];
+        // About 150 dpi: sharp on paper without exhausting memory on long documents.
+        var PRINT_SCALE = 150 / 72;
+        var chain = Promise.resolve();
+        pages.forEach(function (p) {
+            chain = chain.then(function () { return pdf.getPage(p.num); }).then(function (page) {
+                var vp = page.getViewport({ scale: PRINT_SCALE });
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.floor(vp.width);
+                canvas.height = Math.floor(vp.height);
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                return page.render({ canvasContext: ctx, viewport: vp, intent: 'print' }).promise.then(function () {
+                    return new Promise(function (resolve) { canvas.toBlob(resolve); });
+                }).then(function (blob) {
+                    var img = document.createElement('img');
+                    var url = URL.createObjectURL(blob);
+                    urls.push(url);
+                    img.src = url;
+                    host.appendChild(img);
+                    canvas.width = canvas.height = 0;
+                    return img.decode ? img.decode().catch(function () {}) : null;
+                });
+            });
+        });
+        chain.then(function () {
+            var cleanup = function () {
+                window.removeEventListener('afterprint', cleanup);
+                urls.forEach(URL.revokeObjectURL);
+                host.remove();
+                printing = false;
+            };
+            window.addEventListener('afterprint', cleanup);
+            window.print();
+            // Some browsers never fire afterprint; free memory after a while anyway.
+            setTimeout(function () { if (printing) cleanup(); }, 60000);
+        }).catch(function () {
+            urls.forEach(URL.revokeObjectURL);
+            host.remove();
+            printing = false;
+            UI.toast(t.printFailed);
+        });
     }
 
     /* ---------- Search ---------- */
@@ -503,6 +684,7 @@
         UI.state(wrap, false);
         toolbar.hidden = false;
         buildThumbs();
+        loadOutline();
         setThumbs(window.innerWidth >= 1100 && pages.length > 1);
         layoutPages(false);
         setCurrent(1);
@@ -530,7 +712,9 @@
             case 'zoom-in': zoomBy(1); break;
             case 'zoom-out': zoomBy(-1); break;
             case 'rotate': rotation = (rotation + 90) % 360; layoutPages(true); break;
-            case 'thumbs': setThumbs(thumbs.hidden); break;
+            case 'thumbs': setSidebar(thumbs.hidden ? 'thumbs' : null); break;
+            case 'outline': setSidebar(outline.hidden ? 'outline' : null); break;
+            case 'print': printDocument(); break;
             case 'find': searchForm.hidden ? openSearch() : closeSearch(); break;
         }
     });
@@ -557,6 +741,7 @@
     // Ctrl/Cmd+F opens the document search instead of the browser's (which cannot see canvas text).
     document.addEventListener('keydown', function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && pdf) { e.preventDefault(); openSearch(); }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && pdf) { e.preventDefault(); printDocument(); }
     });
 
     // Ctrl/Cmd + wheel zooms the document rather than the page.
