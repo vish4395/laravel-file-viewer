@@ -57,6 +57,12 @@ final class RemoteUrlGuard
         if (! $isV6 && ! preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/', $host)) {
             return null;
         }
+        // Numeric host forms that some clients read as IP addresses (2130706433, 127.1, 0x7f.1, 0177.0.0.1):
+        // a host that is not a plain IPv4 literal must end in a label with a letter, as real TLDs do.
+        $isV4 = (bool) filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4);
+        if (! $isV6 && ! $isV4 && (! preg_match('/[a-z]/', (string) substr(strrchr('.'.$host, '.'), 1)) || preg_match('/(^|\.)0x/', $host))) {
+            return null;
+        }
         $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
         $ports = array_map('intval', (array) config('laravel-file-viewer.remote.allowed_ports', [80, 443]));
         if (! in_array($port, $ports, true) || ! $this->hostAllowed($host)) {

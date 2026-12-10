@@ -110,6 +110,12 @@ class RemoteSource
                 return null;
             }
 
+            // The caller authorized the first URL; every redirect target is authorized too, on the
+            // canonical form that is about to be fetched.
+            if ($i > 0) {
+                LaravelFileViewer::authorize(LaravelFileViewer::REMOTE, $target['url'], 'redirect');
+            }
+
             try {
                 $response = $this->transport->send($method, $target['url'], $headers + ['User-Agent' => 'laravel-file-viewer'], $target, $timeout);
             } catch (\Throwable) {
@@ -131,9 +137,6 @@ class RemoteSource
                 return null;
             }
             $url = $this->absolute($location, $target['url']);
-
-            // The gate approved the first URL; a redirect may point somewhere it would refuse.
-            LaravelFileViewer::authorize(LaravelFileViewer::REMOTE, $url, 'redirect');
         }
 
         return null; // too many redirects

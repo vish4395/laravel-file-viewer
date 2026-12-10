@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
@@ -93,3 +94,18 @@ config(['laravel-file-viewer.remote.enabled' => true]);
 Route::get('/remote', function () {
     return LaravelFileViewer::remote((string) request('url'))->metadata(['Source' => 'remote URL']);
 });
+
+// fromFile(): preview an uploaded file.
+Route::post('/upload', function (Request $request) {
+    $request->validate(['file' => ['required', 'file', 'max:51200']]);
+
+    return LaravelFileViewer::fromFile($request->file('file'))->metadata(['Source' => 'upload']);
+});
+
+// find(): application identifiers resolved to files (here: IDs mapped to samples).
+LaravelFileViewer::resolveFilesUsing(fn ($id) => match ((int) $id) {
+    1 => ['disk' => 'samples', 'path' => 'rich-review.pdf', 'name' => 'Document #1 (rich-review.pdf)'],
+    2 => ['disk' => 'samples', 'path' => 'sales.xlsx', 'name' => 'Document #2 (sales.xlsx)'],
+    default => null,
+});
+Route::get('/find/{id}', fn (string $id) => LaravelFileViewer::find($id)->metadata(['Source' => 'resolver']));

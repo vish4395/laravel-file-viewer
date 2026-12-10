@@ -29,12 +29,14 @@ class RemoteController
 
         PreviewRequested::dispatch(LaravelFileViewer::REMOTE, $url);
 
-        if (! RemoteUrlGuard::enabled() || $guard->check($url) === null) {
+        $target = RemoteUrlGuard::enabled() ? $guard->check($url) : null;
+        if ($target === null) {
             PreviewDenied::dispatch(LaravelFileViewer::REMOTE, $url, RemoteUrlGuard::enabled() ? PreviewDenied::REASON_INVALID_PATH : PreviewDenied::REASON_DISK_NOT_ALLOWED, 'stream');
             abort(404);
         }
 
-        LaravelFileViewer::authorize(LaravelFileViewer::REMOTE, $url, 'stream');
+        // The gate decides on the canonical URL: exactly what will be fetched.
+        LaravelFileViewer::authorize(LaravelFileViewer::REMOTE, $target['url'], 'stream');
 
         $urlPath = rawurldecode((string) parse_url($url, PHP_URL_PATH));
         $name = $request->query('name');

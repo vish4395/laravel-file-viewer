@@ -115,12 +115,14 @@ class LaravelFileViewer
             abort(404, __('file_not_found_or_deleted'));
         }
 
-        if (app(Security\RemoteUrlGuard::class)->check($url) === null) {
+        $target = app(Security\RemoteUrlGuard::class)->check($url);
+        if ($target === null) {
             Events\PreviewDenied::dispatch(self::REMOTE, $url, Events\PreviewDenied::REASON_INVALID_PATH, 'preview');
             abort(404, __('file_not_found_or_deleted'));
         }
 
-        static::authorize(self::REMOTE, $url, 'preview');
+        // The gate decides on the canonical URL: exactly what will be fetched.
+        static::authorize(self::REMOTE, $target['url'], 'preview');
 
         $info = app(Remote\RemoteSource::class)->inspect($url);
         if ($info === null) {

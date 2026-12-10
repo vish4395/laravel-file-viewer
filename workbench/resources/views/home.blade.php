@@ -77,6 +77,22 @@
         .demo-card-art[data-kind="archives"] { --k: #b7791f; }
         .demo-card-art[data-ext="docx"], .demo-card-art[data-ext="odt"], .demo-card-art[data-ext="doc"] { --k: #2f6fde; }
 
+
+        .demo-features { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+        .demo-feature { display: flex; gap: 12px; padding: 14px; border-radius: 14px; background: var(--fv-surface); border: 1px solid var(--fv-border); color: inherit; text-decoration: none; transition: transform .18s var(--fv-ease), box-shadow .18s var(--fv-ease), border-color .18s var(--fv-ease); }
+        .demo-feature:hover { transform: translateY(-2px); box-shadow: var(--fv-shadow); border-color: var(--fv-surface-3); }
+        .demo-feature:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: 2px; }
+        .demo-feature > i { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--fv-accent); background: color-mix(in srgb, var(--fv-accent) 12%, transparent); }
+        .demo-feature b { display: block; font-size: 14px; margin-bottom: 2px; }
+        .demo-feature span { display: block; font-size: 12.5px; color: var(--fv-muted); line-height: 1.45; }
+        .demo-feature kbd { font: 600 11px var(--fv-mono); padding: 1px 5px; border-radius: 5px; border: 1px solid var(--fv-border); background: var(--fv-surface-2); }
+        .demo-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+        .demo-form { padding: 16px; border-radius: 14px; border: 1px solid var(--fv-border); background: var(--fv-surface); }
+        .demo-form h3 { margin: 0 0 4px; font-size: 14px; }
+        .demo-form p { margin: 0 0 12px; font-size: 12.5px; color: var(--fv-muted); line-height: 1.5; }
+        .demo-form form { display: flex; gap: 8px; flex-wrap: wrap; }
+        .demo-form input[type="url"], .demo-form input[type="file"] { flex: 1; min-width: 180px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--fv-border); background: var(--fv-surface-2); color: var(--fv-text); font: 13px var(--fv-font); }
+        .demo-form input[type="file"] { padding: 6px 10px; }
         .demo-empty { padding: 56px 24px; text-align: center; border: 1px dashed var(--fv-border); border-radius: 14px; color: var(--fv-muted); }
         .demo-footer { border-top: 1px solid var(--fv-border); padding: 24px 0 40px; font-size: 13px; color: var(--fv-muted); }
         .demo-footer .demo-wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -130,6 +146,63 @@
 <span class="m">&lt;</span><span class="k">x-laravel-file-viewer::viewer</span> <span class="c">:path</span>=<span class="s">"$document->path"</span> <span class="m">/&gt;</span></code></pre>
             </div>
         </header>
+
+        <section class="demo-wrap demo-section" aria-labelledby="features-title" style="padding-bottom:24px">
+            <div class="demo-section-head">
+                <div>
+                    <h2 id="features-title">Try the features</h2>
+                    <p>Each card opens one scenario. Every option shown here is a one-line call on the fluent API.</p>
+                </div>
+            </div>
+            @php
+                $wm = urlencode('Confidential · :app · :date');
+                $features = [
+                    ['fa-stamp', 'Watermark, no download, no print', "/view?path=rich-paper.pdf&watermark={$wm}&download=0&print=0", '->watermark()->downloadable(false)->printable(false)'],
+                    ['fa-moon', 'Forced dark theme', '/view?path=rich-demo.docx&theme=dark', '->theme(\'dark\')'],
+                    ['fa-language', 'Hindi interface', '/view?path=animated-deck.pptx&locale=hi', '->locale(\'hi\'): toolbar, states and video controls'],
+                    ['fa-right-left', 'Right-to-left layout', '/view?path=outline-test.pdf&locale=ar', 'dir="rtl", numbers kept in order'],
+                    ['fa-images', 'Gallery', '/gallery', '->gallery([...]); unsafe and missing entries are dropped'],
+                    ['fa-window-restore', 'JS API, modal & events', '/js-api', '@fileViewerScripts, FileViewer.create() / open()'],
+                    ['fa-table-columns', 'Embedded in a host app', '/embed?path=sales.xlsx', '<x-laravel-file-viewer::viewer> with a file sidebar'],
+                    ['fa-list-ul', 'PDF outline & print', '/view?path=outline-test.pdf', 'Bookmarks panel; Print or <kbd>Ctrl</kbd>+<kbd>P</kbd>'],
+                    ['fa-filter', 'Spreadsheet table view', '/view?path=sales.xlsx', '1,500 rows: press <kbd>T</kbd>, sort columns, filter'],
+                    ['fa-terminal', 'Log viewer', '/view?path=laravel.log', 'Level chips (Shift-click), search, stack traces, <kbd>L</kbd> for raw'],
+                    ['fa-code', 'XML tree', '/view?path=catalog.xml', 'Attributes, CDATA, search; broken.xml shows the parser error'],
+                    ['fa-sitemap', 'JSON tree', '/view?path=rich-data.json', 'Tree / Code with <kbd>T</kbd>, search keys and values'],
+                    ['fa-book-open', 'Markdown split view', '/view?path=rich-readme.md', 'Code / Split / Preview with <kbd>M</kbd>'],
+                    ['fa-fingerprint', 'Identifier resolver', '/find/1', 'LaravelFileViewer::find($id) via resolveFilesUsing()'],
+                    ['fa-display', 'Slideshow with animations', '/view?path=animated-deck.pptx', 'Press <kbd>P</kbd>; builds, transitions, notes (<kbd>N</kbd>)'],
+                    ['fa-shield-halved', 'Attack files (inert)', '/view?path=attack-xss.pptx', 'Crafted PPTX/DOCX/XLSX: scripts never run'],
+                ];
+            @endphp
+            <div class="demo-features">
+                @foreach ($features as [$icon, $title, $href, $hint])
+                    <a class="demo-feature" href="{{ $href }}">
+                        <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
+                        <div><b>{{ $title }}</b><span>{!! str_replace(['<x-', '->'], ['&lt;x-', '-&gt;'], $hint) !!}</span></div>
+                    </a>
+                @endforeach
+            </div>
+            <div class="demo-forms">
+                <div class="demo-form">
+                    <h3><i class="fa-solid fa-globe" aria-hidden="true"></i> Remote URL</h3>
+                    <p>LaravelFileViewer::remote($url): fetched by the server through the SSRF guard (enabled for this demo only). Try a localhost or 169.254.169.254 URL: it is refused.</p>
+                    <form action="/remote" method="get">
+                        <input type="url" name="url" required placeholder="https://…" value="https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf" aria-label="Remote file URL">
+                        <button class="fv-btn fv-btn--primary" type="submit">Preview</button>
+                    </form>
+                </div>
+                <div class="demo-form">
+                    <h3><i class="fa-solid fa-upload" aria-hidden="true"></i> Upload any file</h3>
+                    <p>LaravelFileViewer::fromFile($request->file('file')): copied to a temporary disk, then previewed. Clean up with php artisan file-viewer:clear-cache.</p>
+                    <form action="/upload" method="post" enctype="multipart/form-data">
+                        @csrf
+                        <input type="file" name="file" required aria-label="File to preview">
+                        <button class="fv-btn fv-btn--primary" type="submit">Preview</button>
+                    </form>
+                </div>
+            </div>
+        </section>
 
         <section class="demo-wrap demo-section" aria-labelledby="samples-title">
             <div class="demo-section-head">

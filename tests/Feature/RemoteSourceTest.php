@@ -73,6 +73,11 @@ class RemoteSourceTest extends TestCase
             'backslash authority trick' => ['https://files.example.com\\@127.0.0.1/a.pdf'],
             'underscore host' => ['https://bad_host.example.com/a.pdf'],
             'percent-encoded host' => ['https://files%2eexample.com/a.pdf'],
+            'decimal ip host' => ['http://2130706433/a.pdf'],
+            'short ip host' => ['http://127.1/a.pdf'],
+            'hex ip host' => ['http://0x7f.0x0.0x0.0x1/a.pdf'],
+            'octal ip host' => ['http://0177.0.0.1/a.pdf'],
+            'hex label' => ['http://0x7f.example.com/a.pdf'],
         ];
     }
 
@@ -257,6 +262,23 @@ class RemoteSourceTest extends TestCase
         LaravelFileViewer::remote('https://files.example.com/a.pdf')->render();
 
         $this->assertLessThanOrEqual(8192 + 3, $this->transport->bytesRead);
+    }
+
+    public function test_the_gate_sees_the_canonical_url(): void
+    {
+        $seen = [];
+        Gate::define('view-file', function (?User $user, $disk, $path) use (&$seen) {
+            $seen[] = $path;
+
+            return true;
+        });
+        config(['laravel-file-viewer.authorization.gate' => 'view-file']);
+        $this->respond('files.example.com', 200, '', ['Content-Type' => 'application/pdf', 'Content-Length' => '10']);
+
+        LaravelFileViewer::remote('HTTPS://Files.Example.COM./a.pdf#x')->render();
+
+        $this->assertContains('https://files.example.com/a.pdf', $seen);
+        $this->assertNotContains('HTTPS://Files.Example.COM./a.pdf#x', $seen);
     }
 }
 
