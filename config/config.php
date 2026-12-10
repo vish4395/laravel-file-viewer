@@ -1,5 +1,9 @@
 <?php
 
+use Vish4395\LaravelFileViewer\Conversion\FfmpegConverter;
+use Vish4395\LaravelFileViewer\Conversion\ImageMagickConverter;
+use Vish4395\LaravelFileViewer\Conversion\LibreOfficeConverter;
+
 return [
 
     /*
@@ -91,6 +95,49 @@ return [
         'max_size' => (int) env('FILE_VIEWER_REMOTE_MAX_SIZE', 50 * 1024 * 1024),
         'timeout' => 15,
         'max_redirects' => 3,
+    ],
+
+    /*
+     * Optional server-side conversion, for formats browsers cannot show: legacy Office files (DOC, XLS,
+     * PPT, RTF…) → PDF with LibreOffice, AVI/MKV/WMV… → MP4 and WMA/AMR… → MP3 with FFmpeg,
+     * TIFF/HEIC/PSD → PNG with ImageMagick. Off by default; the programs are not bundled. Unavailable
+     * converters are skipped and the download page is shown instead.
+     *
+     * Programs run without a shell, in a private temporary directory, with a timeout and a minimal
+     * environment. command_prefix adds limits, e.g. ['nice', '-n', '10'] or
+     * ['prlimit', '--as=2147483648', '--cpu=120', '--'] (Linux). Results are cached on cache_disk (use a
+     * private disk) and served only through the original file's signed URL, after its gate passes.
+     * queue: convert in a queue job and show a "preparing" page meanwhile (needs a queue worker).
+     */
+    'conversion' => [
+        'enabled' => env('FILE_VIEWER_CONVERSION', false),
+        'converters' => [
+            LibreOfficeConverter::class,
+            FfmpegConverter::class,
+            ImageMagickConverter::class,
+        ],
+        'binaries' => [
+            'libreoffice' => env('FILE_VIEWER_LIBREOFFICE', 'soffice'),
+            'ffmpeg' => env('FILE_VIEWER_FFMPEG', 'ffmpeg'),
+            'imagemagick' => env('FILE_VIEWER_IMAGEMAGICK', 'magick'),
+            'pdftoppm' => env('FILE_VIEWER_PDFTOPPM', 'pdftoppm'),
+        ],
+        // Per converter, the extensions it handles; null keeps the built-in list.
+        'extensions' => [
+            'libreoffice' => null,
+            'ffmpeg' => null,
+            'imagemagick' => null,
+        ],
+        'timeout' => (int) env('FILE_VIEWER_CONVERSION_TIMEOUT', 120),
+        'max_size' => (int) env('FILE_VIEWER_CONVERSION_MAX_SIZE', 100 * 1024 * 1024),
+        'command_prefix' => [],
+        'work_directory' => null, // default: the system temporary directory
+        'queue' => env('FILE_VIEWER_CONVERSION_QUEUE', false),
+        'queue_connection' => null,
+        'cache_disk' => env('FILE_VIEWER_CACHE_DISK', 'local'),
+        'cache_directory' => 'laravel-file-viewer/cache',
+        // Hours a cached conversion or thumbnail is kept by `file-viewer:clear-cache` (schedule it).
+        'cache_ttl' => (int) env('FILE_VIEWER_CACHE_TTL', 24 * 7),
     ],
 
     'renderers' => [

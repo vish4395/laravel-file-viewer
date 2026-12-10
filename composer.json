@@ -18,7 +18,8 @@
     "require": {
         "php": "^8.2",
         "illuminate/support": "^11.0|^12.0|^13.0",
-        "illuminate/contracts": "^11.0|^12.0|^13.0"
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "symfony/process": "^7.0|^8.0"
     },
     "require-dev": {
         "larastan/larastan": "^3.0",
@@ -28,7 +29,8 @@
         "phpunit/phpunit": "^11.0|^12.0"
     },
     "suggest": {
-        "ext-curl": "Required for remote URL sources (LaravelFileViewer::remote())"
+        "ext-curl": "Required for remote URL sources (LaravelFileViewer::remote())",
+        "ext-gd": "Image thumbnails (thumbnailUrl())"
     },
     "autoload": {
         "psr-4": {

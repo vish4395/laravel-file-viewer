@@ -5,6 +5,7 @@ namespace Vish4395\LaravelFileViewer\Console;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Vish4395\LaravelFileViewer\Conversion\ConversionManager;
 use Vish4395\LaravelFileViewer\Renderers\RendererRegistry;
 
 /**
@@ -223,8 +224,19 @@ class DoctorCommand extends Command
             ? $this->pass('Renderers', count($names).': '.implode(', ', $names))
             : $this->problem('Renderers', 'none registered: every file gets the download page');
 
-        // No conversion adapters ship with 3.0; every format renders in the browser.
-        $this->pass('Conversion dependencies', 'none needed (all formats render in the browser)');
+        $manager = app(ConversionManager::class);
+        if (! ConversionManager::enabled()) {
+            $this->pass('Conversion', 'off (all built-in formats render in the browser)');
+        } else {
+            foreach ($manager->converters() as $converter) {
+                $converter->available()
+                    ? $this->pass('Converter: '.$converter->name(), 'installed')
+                    : $this->caution('Converter: '.$converter->name(), 'not found: its formats get the download page. Install it or set conversion.binaries');
+            }
+            if (config('laravel-file-viewer.conversion.queue')) {
+                $this->caution('conversion.queue', 'on: make sure a queue worker is running');
+            }
+        }
     }
 
     /** @param  array<string, mixed>  $config */

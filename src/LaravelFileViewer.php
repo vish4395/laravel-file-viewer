@@ -4,6 +4,7 @@ namespace Vish4395\LaravelFileViewer;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -258,9 +259,19 @@ class LaravelFileViewer
      */
     public static function render(PreviewFile $file, array $options = []): View
     {
-        $type = $file->mimeType;
         $viewer = ViewerOptions::resolve($options);
         ViewerOptions::applyLocale($viewer);
+
+        // Optional server-side conversion for formats the browser cannot show (off by default).
+        if ($file->disk !== self::REMOTE && Conversion\ConversionManager::enabled()) {
+            $converted = static::withConversion($file, $viewer);
+            if ($converted instanceof View) {
+                return $converted;
+            }
+            $file = $converted ?? $file;
+        }
+
+        $type = $file->mimeType;
         $viewData = [
             'viewer' => $viewer,
             'file' => $file,
@@ -332,16 +343,106 @@ class LaravelFileViewer
     /**
      * Signed, expiring URL that streams a file through the package.
      */
-    public static function streamUrl(string $disk, string $path, ?string $name = null, bool $download = false, ?int $expiresInMinutes = null): string
+    /**
+     * @param  string|null  $variant  'converted' for the cached conversion of the file (served after the original's checks).
+     */
+    public static function streamUrl(string $disk, string $path, ?string $name = null, bool $download = false, ?int $expiresInMinutes = null, ?string $variant = null): string
     {
         $parameters = array_filter([
             'disk' => $disk,
             'path' => $path,
             'name' => $name !== null && $name !== '' && $name !== basename($path) ? $name : null,
             'download' => $download ? 1 : null,
+            'variant' => $variant,
         ], fn ($value) => $value !== null);
 
         return URL::temporarySignedRoute('laravel-file-viewer.file', self::expiry($expiresInMinutes), $parameters);
+    }
+
+    /**
+     * The PreviewFile to render for a convertible file: the converted copy, a "preparing" page while a
+     * queued conversion runs, or null to render the original (no converter, or conversion failed).
+     *
+     * @param  array<string, mixed>  $viewer
+     */
+    protected static function withConversion(PreviewFile $file, array $viewer): PreviewFile|View|null
+    {
+        $manager = app(Conversion\ConversionManager::class);
+        $converter = $manager->find($file);
+        if ($converter === null) {
+            return null;
+        }
+
+        if (config('laravel-file-viewer.conversion.queue', false)) {
+            $result = $manager->cached($file);
+            if ($result === null) {
+                $lock = 'laravel-file-viewer:convert:'.$manager->cacheKey($file, $converter);
+                if (Cache::add($lock, 1, (int) config('laravel-file-viewer.conversion.timeout', 120) + 60)) {
+                    $job = new Conversion\ConvertFileJob($file->disk, $file->path);
+                    if ($connection = config('laravel-file-viewer.conversion.queue_connection')) {
+                        $job->onConnection((string) $connection);
+                    }
+                    dispatch($job);
+                }
+
+                return view('laravel-file-viewer::previewFileConverting', [
+                    'viewer' => $viewer, 'file' => $file, 'fileName' => $file->name, 'fileUrl' => $file->url,
+                    'downloadUrl' => $viewer['download'] ? ($file->downloadUrl ?? $file->url) : null,
+                    'type' => $file->mimeType, 'extension' => $file->extension, 'fileData' => $file->fileData,
+                    'metadata' => ['size' => $file->size], 'iconClass' => static::getIconClass($file->mimeType),
+                    'filesizebyteformat' => static::formatBytes($file->size),
+                ]);
+            }
+        } else {
+            $result = $manager->convert($file);
+        }
+
+        if ($result === null) {
+            return null;
+        }
+
+        $mime = Conversion\ConversionManager::mimeFor($result['extension']);
+
+        return new PreviewFile(
+            name: $file->name,
+            path: $file->path,
+            disk: $file->disk,
+            url: static::streamUrl($file->disk, $file->path, $file->name, false, null, 'converted'),
+            mimeType: $mime,
+            extension: $result['extension'],
+            size: (int) Storage::disk($result['disk'])->size($result['path']),
+            lastModified: $file->lastModified,
+            fileData: array_merge($file->fileData, [['label' => __('Preview'), 'value' => __('converted to :type', ['type' => strtoupper($result['extension'])])]]),
+            downloadUrl: $file->downloadUrl,
+        );
+    }
+
+    /**
+     * Describe a disk file without access checks or events, for background work (queued conversion).
+     */
+    public static function describe(string $disk, string $path): ?PreviewFile
+    {
+        $storage = Storage::disk($disk);
+        if (PathGuard::check($path) === null || ! $storage->exists($path)) {
+            return null;
+        }
+
+        $lastModified = null;
+        try {
+            $lastModified = $storage->lastModified($path);
+        } catch (\Throwable) {
+        }
+
+        return new PreviewFile(
+            name: basename($path),
+            path: $path,
+            disk: $disk,
+            url: '',
+            mimeType: PreviewFile::resolveMimeType($storage->mimeType($path), $path),
+            extension: PreviewFile::extensionOf($path),
+            size: (int) $storage->size($path),
+            lastModified: $lastModified,
+        );
     }
 
     /**

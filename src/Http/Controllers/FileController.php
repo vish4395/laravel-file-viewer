@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Vish4395\LaravelFileViewer\Conversion\ConversionManager;
 use Vish4395\LaravelFileViewer\Events\FileDownloaded;
 use Vish4395\LaravelFileViewer\Events\FileStreamed;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
@@ -55,6 +56,19 @@ class FileController
         $disposition = $request->boolean('download') ? HeaderUtils::DISPOSITION_ATTACHMENT : HeaderUtils::DISPOSITION_INLINE;
         $mimeType = PreviewFile::resolveMimeType($storage->mimeType($path), $path);
 
+        // The converted copy is served only after the original passed its checks above, and is looked
+        // up from the original's identity: a cache path never appears in a URL.
+        $servePath = $path;
+        if ($request->query('variant') === 'converted') {
+            $source = LaravelFileViewer::describe($disk, $path);
+            $cached = $source ? app(ConversionManager::class)->cached($source) : null;
+            abort_if($cached === null, 404);
+            $storage = Storage::disk($cached['disk']);
+            $servePath = $cached['path'];
+            $mimeType = ConversionManager::mimeFor($cached['extension']);
+            $name = pathinfo($name, PATHINFO_FILENAME).'.'.$cached['extension'];
+        }
+
         $headers = [
             'Content-Type' => $mimeType,
             'X-Content-Type-Options' => 'nosniff',
@@ -69,7 +83,7 @@ class FileController
 
         if ($storage->getAdapter() instanceof LocalFilesystemAdapter) {
             // Supports HTTP Range requests (video seeking, partial PDF loading), ETag and Last-Modified.
-            $response = new BinaryFileResponse($storage->path($path), 200, $headers, false, null, true, true);
+            $response = new BinaryFileResponse($storage->path($servePath), 200, $headers, false, null, true, true);
             $response->headers->set('Content-Type', $mimeType);
             $response->setContentDisposition($disposition, $name, $this->fallbackName($name));
 
@@ -87,13 +101,13 @@ class FileController
             $this->report($request, $disk, $path, $name, $mimeType);
 
             // The storage service serves the bytes, with its own range and caching support.
-            return redirect()->away($storage->temporaryUrl($path, $expiry, [
+            return redirect()->away($storage->temporaryUrl($servePath, $expiry, [
                 'ResponseContentType' => $mimeType,
                 'ResponseContentDisposition' => HeaderUtils::makeDisposition($disposition, $name, $this->fallbackName($name)),
             ]));
         }
 
-        return $this->streamFromDisk($request, $storage, $disk, $path, $name, $mimeType, $headers, $disposition);
+        return $this->streamFromDisk($request, $storage, $disk, $path, $name, $mimeType, $headers, $disposition, $servePath);
     }
 
     /**
@@ -105,18 +119,19 @@ class FileController
      *
      * @param  array<string, string>  $headers
      */
-    private function streamFromDisk(Request $request, FilesystemAdapter $storage, string $disk, string $path, string $name, string $mimeType, array $headers, string $disposition): Response
+    private function streamFromDisk(Request $request, FilesystemAdapter $storage, string $disk, string $path, string $name, string $mimeType, array $headers, string $disposition, ?string $servePath = null): Response
     {
-        $size = (int) $storage->size($path);
+        $servePath ??= $path;
+        $size = (int) $storage->size($servePath);
         $lastModified = null;
         try {
-            $lastModified = $storage->lastModified($path);
+            $lastModified = $storage->lastModified($servePath);
         } catch (\Throwable) {
             // Not every adapter reports it.
         }
 
         $response = new StreamedResponse(null, 200, $headers);
-        $response->setEtag(sha1($disk.'|'.$path.'|'.$size.'|'.$lastModified));
+        $response->setEtag(sha1($disk.'|'.$servePath.'|'.$size.'|'.$lastModified));
         if ($lastModified !== null) {
             $response->setLastModified((new \DateTimeImmutable)->setTimestamp($lastModified));
         }
@@ -126,7 +141,7 @@ class FileController
             return $response;
         }
 
-        $stream = $storage->readStream($path);
+        $stream = $storage->readStream($servePath);
         abort_if($stream === null, 404);
         $seekable = stream_get_meta_data($stream)['seekable'];
         [$start, $end] = [0, max(0, $size - 1)];
