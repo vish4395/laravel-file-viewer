@@ -140,6 +140,19 @@ return [
         'cache_ttl' => (int) env('FILE_VIEWER_CACHE_TTL', 24 * 7),
     ],
 
+    /*
+     * Thumbnails (thumbnailUrl(), gallery file list). Images are resized with GD; PDF, video and document
+     * thumbnails also need conversion.enabled and pdftoppm / FFmpeg / LibreOffice. Cached on
+     * conversion.cache_disk; served only after the source file's gate passes.
+     */
+    'thumbnails' => [
+        'enabled' => env('FILE_VIEWER_THUMBNAILS', true),
+        'widths' => [160, 320, 640],
+        'format' => 'webp', // falls back to jpg when GD has no WebP support
+        'max_source_size' => 30 * 1024 * 1024,
+        'max_pixels' => 50_000_000, // refuse images that decode to more pixels than this
+    ],
+
     'renderers' => [
         // Classes implementing Vish4395\LaravelFileViewer\Contracts\Renderer.
         'register' => [],

@@ -1926,6 +1926,8 @@ Do not invent benchmark results.
 
 ## 29. Optional Conversion Engine
 
+> **Status (2026-12-10): done.** Off by default; LibreOffice, FFmpeg and ImageMagick converters behind `Contracts\Converter`, with the security requirements below implemented (network isolation is the operator's `command_prefix`/container). Licensing: the programs are installed separately and not bundled (LibreOffice MPL-2.0, FFmpeg LGPL/GPL by build, ImageMagick Apache-2.0-style, poppler GPL).
+
 Design an optional conversion architecture for formats that are not reliably supported by native or client-side rendering.
 
 Potential conversion providers:
@@ -1974,6 +1976,8 @@ If required conversion software is unavailable, display a useful fallback rather
 ---
 
 ## 30. Thumbnail Generation and Gallery Mode
+
+> **Status (2026-12-10): done.** Image, PDF, video-poster and document thumbnails, cached per source version and served behind the source's gate; gallery mode with lazy thumbnails, keyboard navigation and previous/next. Touch swipe inside the gallery is not implemented (the file iframe receives the touches; the previous/next buttons work on touch screens).
 
 Implement a configurable thumbnail and gallery system.
 

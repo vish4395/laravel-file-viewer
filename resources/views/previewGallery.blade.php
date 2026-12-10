@@ -8,6 +8,8 @@
     .fv-gallery-item:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: -2px; }
     .fv-gallery-item[aria-current="true"] { background: color-mix(in srgb, var(--fv-accent) 16%, transparent); font-weight: 600; }
     .fv-gallery-item i { flex: 0 0 18px; color: var(--fv-muted); text-align: center; }
+    .fv-gallery-thumb { flex: 0 0 40px; width: 40px; height: 30px; display: grid; place-items: center; border-radius: 5px; overflow: hidden; background: var(--fv-surface-2); }
+    .fv-gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fv-gallery-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fv-gallery-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--fv-bg); }
     .fv-gallery-count { font-variant-numeric: tabular-nums; }
@@ -36,7 +38,15 @@
         <nav class="fv-sidebar fv-gallery-list" id="fv-gallery-list" aria-label="{{ __('Files') }}">
             @foreach ($items as $i => $item)
                 <button type="button" class="fv-gallery-item" data-index="{{ $i }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}" title="{{ $item['name'] }}">
-                    <i class="{{ $item['iconClass'] }}" aria-hidden="true"></i><span>{{ $item['name'] }}</span>
+                    <span class="fv-gallery-thumb" aria-hidden="true">
+                        @if (! empty($item['thumbnail']))
+                            {{-- Lazy; replaced by the type icon when no thumbnail can be made (404). --}}
+                            <img src="{{ $item['thumbnail'] }}" alt="" loading="lazy" decoding="async" width="40" height="30"
+                                 onerror="this.replaceWith(Object.assign(document.createElement('i'), { className: {{ \Illuminate\Support\Js::from($item['iconClass']) }} }))">
+                        @else
+                            <i class="{{ $item['iconClass'] }}"></i>
+                        @endif
+                    </span><span>{{ $item['name'] }}</span>
                 </button>
             @endforeach
         </nav>

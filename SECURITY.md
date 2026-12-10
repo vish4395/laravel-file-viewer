@@ -36,3 +36,16 @@ name. Bodies are relayed in chunks and cut off at `remote.max_size`. The respons
 URL's extension, with `nosniff` and a sandbox CSP for active types, so a remote server cannot make its
 file render as a page on your origin. Keep an allowlist of hosts when you can.
 
+### Conversion and thumbnails
+
+Converting untrusted files means feeding them to large native programs (LibreOffice, FFmpeg,
+ImageMagick, poppler), so conversion is off by default. When on, programs run without a shell, with
+fixed input names, in a private directory deleted afterwards, with a timeout, size limits and a minimal
+environment. FFmpeg may only open the local input with one forced demuxer (no playlist formats);
+ImageMagick reads with a coder forced from the extension and resource limits; LibreOffice uses a fresh
+profile with macros disabled, untrusted links blocked and link updates off. These programs still have
+bugs: run them with no network and limited CPU/memory (`conversion.command_prefix`, a separate user or a
+container). Converted files and thumbnails are cached per source version and served only after the source
+file's path rules and gate pass, with `Cache-Control: private`. Image thumbnails refuse images that decode
+to more than `thumbnails.max_pixels` pixels.
+

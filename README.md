@@ -142,6 +142,29 @@ For your own links or iframes, `LaravelFileViewer::disk('s3')->file($path)->prev
 
 ---
 
+## 🔁 Conversion and thumbnails (optional)
+
+**Conversion** turns formats browsers cannot show into ones they can: legacy Office files (DOC, XLS, PPT, RTF, ODG, VSD…) → PDF with LibreOffice, AVI/MKV/WMV/FLV/MPEG… → MP4 and WMA/AMR/APE… → MP3 with FFmpeg, TIFF/HEIC/PSD/TGA → PNG with ImageMagick. It is **off by default** and the programs are not bundled:
+
+```env
+FILE_VIEWER_CONVERSION=true
+FILE_VIEWER_LIBREOFFICE=/usr/bin/soffice     # binaries are looked up on PATH when not set
+FILE_VIEWER_CONVERSION_QUEUE=true            # optional: convert in a queue job, show "preparing…" meanwhile
+```
+
+- The converted copy is cached on `conversion.cache_disk` under a key of the file's disk, path, size, modification time and converter version, and is served only through the original file's signed URL, after its gate passes. Downloads still give the original.
+- Programs run without a shell, with fixed input names (your file names never reach a command line), in a private temporary directory removed afterwards, with a timeout (`conversion.timeout`), size limits (`conversion.max_size`) and a minimal environment. FFmpeg may read only the local input with the one demuxer its extension implies; LibreOffice gets a fresh profile per job with macros off and link updates disabled.
+- **Run converters isolated.** Add CPU, memory and network limits with `conversion.command_prefix`, e.g. `['prlimit', '--as=2147483648', '--cpu=120', '--']`, `['unshare', '-n', '--']` or `['firejail', '--quiet', '--net=none', '--']` on Linux, or run the queue worker in a locked-down container.
+- If a program is missing or a conversion fails, the normal download page is shown and a `ConversionFailed` event is dispatched. `php artisan file-viewer:doctor` lists which converters are installed.
+
+**Thumbnails**: `LaravelFileViewer::disk('s3')->file($path)->thumbnailUrl(320)` gives a signed URL of a small image (widths snap to `thumbnails.widths`). Images are resized with GD (decompression bombs are refused by `thumbnails.max_pixels`); PDF first pages, video posters and document thumbnails also need conversion enabled and `pdftoppm` / FFmpeg / LibreOffice. The URL answers 404 when no thumbnail can be made, so show an icon then. Gallery file lists use thumbnails automatically. Thumbnails are checked against the source file's gate, sent with `Cache-Control: private`, and keyed like conversions.
+
+Schedule `php artisan file-viewer:clear-cache` (for example hourly) to remove temporary copies, and conversions and thumbnails older than `conversion.cache_ttl` hours.
+
+**What has been tested**: image thumbnails (GD) and PDF thumbnails (poppler `pdftoppm`) against the real tools; the LibreOffice and FFmpeg converters with stand-in programs that check arguments, isolation, timeouts and clean-up, not with real LibreOffice or FFmpeg installs. ImageMagick has not been run.
+
+---
+
 ## 📦 File sources and storage
 
 | Source | API | Notes |

@@ -37,6 +37,7 @@ class ConversionTest extends TestCase
 #!/bin/sh
 printf '%s\n' "$@" > "$HOME/../args-soffice.txt"
 env > "$HOME/../env-soffice.txt"
+grep -q 'DisableMacrosExecution' "$HOME/profile/user/registrymodifications.xcu" && grep -q 'BlockUntrustedRefererLinks' "$HOME/profile/user/registrymodifications.xcu" && echo profile-macros-off > "$HOME/../profile-check.txt"
 out=""; prev=""; for a in "$@"; do [ "$prev" = "--outdir" ] && out="$a"; prev="$a"; last="$a"; done
 name=$(basename "$last"); name="${name%.*}"
 printf '%%PDF-1.4\n%%converted\n' > "$out/$name.pdf"
@@ -103,6 +104,8 @@ SH);
         $this->assertStringNotContainsString('rm -rf', $args);
         $this->assertStringContainsString('--headless', $args);
         $this->assertStringContainsString('-env:UserInstallation=file://', $args);
+        // The fresh profile disables macros and link updates.
+        $this->assertStringContainsString('profile-macros-off', file_get_contents($this->work.'/profile-check.txt'));
         // The web server's environment is not passed on.
         $this->assertStringNotContainsString('leak-me', file_get_contents($this->work.'/env-soffice.txt'));
         $this->assertSame([], $this->workDirsLeft());
@@ -132,6 +135,10 @@ SH);
         $this->assertSame('video/mp4', $data['type']);
         $args = file('/'.ltrim($this->work, '/').'/args-ffmpeg.txt', FILE_IGNORE_NEW_LINES);
         $this->assertSame('file', $args[array_search('-protocol_whitelist', $args, true) + 1]);
+        // The demuxer is forced and is the only one allowed: no hls/concat detection from content.
+        $this->assertSame('avi', $args[array_search('-f', $args, true) + 1]);
+        $this->assertSame('avi', $args[array_search('-format_whitelist', $args, true) + 1]);
+        $this->assertLessThan(array_search('-i', $args, true), array_search('-f', $args, true));
         $this->assertContains('+faststart', $args);
     }
 

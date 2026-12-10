@@ -221,6 +221,7 @@ class PendingPreview implements Responsable
                 'extension' => PreviewFile::extensionOf($path),
                 'iconClass' => LaravelFileViewer::getIconClass($mime),
                 'url' => LaravelFileViewer::previewUrl($disk, $path, $name, $this->fileData, $this->expiresInMinutes, $this->options),
+                'thumbnail' => LaravelFileViewer::thumbnailUrl($disk, $path, 160, $this->expiresInMinutes),
             ];
         }
 
@@ -242,6 +243,14 @@ class PendingPreview implements Responsable
     public function previewUrl(): string
     {
         return LaravelFileViewer::previewUrl($this->resolvedDisk(), $this->requirePath(), $this->name, $this->fileData, $this->expiresInMinutes, $this->options);
+    }
+
+    /**
+     * Signed URL of a thumbnail (404 when none can be made: show an icon instead).
+     */
+    public function thumbnailUrl(int $width = 320): string
+    {
+        return LaravelFileViewer::thumbnailUrl($this->resolvedDisk(), $this->requirePath(), $width, $this->expiresInMinutes);
     }
 
     /**

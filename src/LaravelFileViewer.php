@@ -446,6 +446,19 @@ class LaravelFileViewer
     }
 
     /**
+     * Signed URL of a thumbnail of a disk file (width snapped to thumbnails.widths). The request
+     * answers 404 when no thumbnail can be made; show a file-type icon then.
+     */
+    public static function thumbnailUrl(string $disk, string $path, int $width = 320, ?int $expiresInMinutes = null): string
+    {
+        return URL::temporarySignedRoute('laravel-file-viewer.thumbnail', self::expiry($expiresInMinutes), [
+            'disk' => $disk,
+            'path' => $path,
+            'w' => Thumbnails\ThumbnailManager::width($width),
+        ]);
+    }
+
+    /**
      * Signed, expiring URL of the full preview page, for links and iframes.
      *
      * @param  array<int|string, mixed>  $fileData
