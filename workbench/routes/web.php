@@ -105,6 +105,11 @@ Route::get('/gallery', fn () => LaravelFileViewer::disk('samples')
     ->name('Sample gallery')
     ->gallery(['rich-paper.pdf', 'photo-coast.jpg', 'animated-deck.pptx', 'rich-demo.docx', '../secret.txt', 'missing.pdf']));
 
+// Gallery of browser-test fixtures (tests/Browser/fixtures), used by the Playwright suite.
+Route::get('/fixture-gallery', fn () => LaravelFileViewer::disk('samples')
+    ->name('Fixture gallery')
+    ->gallery(['outline-test.pdf', 'gradient.png', 'animated-deck.pptx', 'letter.docx']));
+
 // Remote URL source demo: /remote?url=https://…. Remote sources are off by default; the demo app
 // enables them for every request (the stream route checks the setting again).
 config(['laravel-file-viewer.remote.enabled' => true]);

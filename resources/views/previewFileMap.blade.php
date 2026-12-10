@@ -62,7 +62,7 @@
         loading: @json(__('Loading map data…')), failed: @json(__('This map file could not be displayed')),
         failedText: @json(__('The file may be damaged or not valid GeoJSON, GPX or KML. You can still download it.')),
         empty: @json(__('This file has no features with coordinates.')), tooBig: @json(__('This map file is too large to preview in the browser.')),
-        features: @json(__('features')), feature: @json(__('Feature')), more: @json(__('Only the first :n features are shown.'))
+        features: @json(__('one: feature|other: features')), feature: @json(__('Feature')), more: @json(__('Only the first :n features are shown.'))
     };
 
     function fail(title, text) { UI.state(stage, 'error', { title: title || t.failed, text: text || t.failedText, download: downloadUrl, retry: function () { location.reload(); } }); }
@@ -134,7 +134,7 @@
 
             UI.state(stage, false);
             toolbar.hidden = false;
-            UI.meta('features', features.length.toLocaleString(document.documentElement.lang) + ' ' + t.features);
+            UI.meta('features', features.length.toLocaleString(document.documentElement.lang) + ' ' + window.FileViewerUI.plural(features.length, t.features));
             if (truncated) UI.toast(t.more.replace(':n', MAX_FEATURES.toLocaleString()));
             if (window.innerWidth >= 1100 && items.length > 1) setList(true);
         })

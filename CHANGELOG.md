@@ -7,6 +7,8 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 Upgrade guide: [UPGRADING.md](UPGRADING.md).
 
 ### Added
+- **Gallery swipe**: on touch screens a horizontal swipe moves to the previous or next file, also inside the file. Swipes that belong to the viewer (slides, 3D, maps, zoomed images, sideways scrolling, pinch zoom) are left to it; right-to-left pages swap the direction.
+- **Plural forms**: counts (files, rows, pages, slides, matches, …) use the browser's plural rules for the interface language, so Russian, Arabic and other languages get grammatically correct forms. New helper `FileViewerUI.plural(count, forms)`.
 - **10 interface languages**: English, Chinese (Simplified, `zh_CN`), Hindi, Spanish, Arabic (right-to-left), French, Bengali, Portuguese (`pt_BR`), Russian and Indonesian. The viewer picks the closest translation for the app's locale (`pt` → `pt_BR`, `es_MX` → `es`, `zh` → `zh_CN`; Traditional Chinese is never mapped to Simplified).
 - **AI agent guidelines**: [Laravel Boost](https://laravel.com/docs/boost) guidelines in `resources/boost/guidelines/core.blade.php` (picked up by `php artisan boost:install`), and an `llms.txt` summary in the repository.
 - **New look**: logo, social preview image and a redesigned README with a comparison table and FAQ (`docs/brand/`).

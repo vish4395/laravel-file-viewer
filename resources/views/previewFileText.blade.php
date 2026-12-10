@@ -390,7 +390,7 @@ $hasTree = $isJson || $isXml;
         var nums = [];
         for (var i = 1; i <= Math.max(lines, 1); i++) nums.push(i);
         gutter.textContent = nums.join('\n');
-        info.textContent = lines.toLocaleString() + ' ' + (lines === 1 ? @json(__('line')) : @json(__('lines')));
+        info.textContent = lines.toLocaleString() + ' ' + window.FileViewerUI.plural(lines, @json(__('one: line|other: lines')));
         if (lang !== 'plaintext') Prism.highlightElement(code);
     }
 
@@ -471,8 +471,8 @@ $hasTree = $isJson || $isXml;
     var EXPAND_ALL_LIMIT = 5000;          // rows opened by "Expand all"
     var MATCH_LIMIT = 500;
     var t = {
-        items: @json(__('items')), item: @json(__('item')), keys: @json(__('keys')), key: @json(__('key')),
-        invalid: IS_XML ? @json(__('This file is not valid XML:')) : @json(__('This file is not valid JSON:')), matches: @json(__('matches')), none: @json(__('No matches')),
+        items: @json(__('one: item|other: items')), keys: @json(__('one: key|other: keys')),
+        invalid: IS_XML ? @json(__('This file is not valid XML:')) : @json(__('This file is not valid JSON:')), matches: @json(__('one: match|other: matches')), none: @json(__('No matches')),
         more: @json(__('Show :n more'))
     };
     var data, mode = 'tree';
@@ -480,9 +480,9 @@ $hasTree = $isJson || $isXml;
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
     function isBranch(v) { return v !== null && typeof v === 'object'; }
     function summary(v) {
-        if (Array.isArray(v)) return '[' + v.length + ' ' + (v.length === 1 ? t.item : t.items) + ']';
+        if (Array.isArray(v)) return '[' + v.length + ' ' + window.FileViewerUI.plural(v.length, t.items) + ']';
         var n = Object.keys(v).length;
-        return '{' + n + ' ' + (n === 1 ? t.key : t.keys) + '}';
+        return '{' + n + ' ' + window.FileViewerUI.plural(n, t.keys) + '}';
     }
 
     function makeNode(key, value, path) {
@@ -609,7 +609,7 @@ $hasTree = $isJson || $isXml;
             var li = reveal(path);
             if (li) { li._row.classList.add('is-hit'); hits.push(li); }
         });
-        countEl.textContent = hits.length ? hits.length + (found.length >= MATCH_LIMIT ? '+' : '') + ' ' + t.matches : t.none;
+        countEl.textContent = hits.length ? hits.length + (found.length >= MATCH_LIMIT ? '+' : '') + ' ' + window.FileViewerUI.plural(hits.length, t.matches) : t.none;
         step(1);
     }
     function step(d) {
@@ -724,9 +724,9 @@ $hasTree = $isJson || $isXml;
     var PARSE_LIMIT = 8 * 1024 * 1024;   // larger logs: only the last 8 MB is parsed
     var PAGE = 500;                      // entries rendered at a time
     var t = {
-        entries: @json(__('entries')), entry: @json(__('entry')), none: @json(__('No matching entries')),
+        entries: @json(__('one: entry|other: entries')), none: @json(__('No matching entries')),
         tail: @json(__('Showing the end of a large log (the last :size).')), more: @json(__('Show :n more')),
-        lines: @json(__('lines')), newest: @json(__('Newest first')), oldest: @json(__('Oldest first'))
+        lines: @json(__('one: line|other: lines')), newest: @json(__('Newest first')), oldest: @json(__('Oldest first'))
     };
     var LEVELS = ['emergency', 'alert', 'critical', 'fatal', 'error', 'warning', 'notice', 'info', 'debug', 'trace'];
     var ALIASES = { warn: 'warning', err: 'error', crit: 'critical', emerg: 'emergency', information: 'info', dbg: 'debug', severe: 'error' };
@@ -784,7 +784,7 @@ $hasTree = $isJson || $isXml;
         list.textContent = '';
         if (tailNotice) list.appendChild(el('div', 'fv-log-notice', tailNotice));
         var items = filtered();
-        countEl.textContent = items.length ? items.length.toLocaleString(document.documentElement.lang) + ' ' + (items.length === 1 ? t.entry : t.entries) : t.none;
+        countEl.textContent = items.length ? items.length.toLocaleString(document.documentElement.lang) + ' ' + window.FileViewerUI.plural(items.length, t.entries) : t.none;
         var frag = document.createDocumentFragment();
         items.slice(0, shown).forEach(function (e) {
             var row = el('div', 'fv-log-entry lv-row-' + e.level);
@@ -798,7 +798,7 @@ $hasTree = $isJson || $isXml;
             if (e.body.length) {
                 row.classList.add('has-more');
                 head.setAttribute('aria-expanded', 'false');
-                head.appendChild(el('span', 'fv-log-more', '+' + e.body.length + ' ' + t.lines));
+                head.appendChild(el('span', 'fv-log-more', '+' + e.body.length + ' ' + window.FileViewerUI.plural(e.body.length, t.lines)));
                 head.addEventListener('click', function () {
                     var open = head.getAttribute('aria-expanded') !== 'true';
                     head.setAttribute('aria-expanded', open ? 'true' : 'false');

@@ -84,9 +84,7 @@ A browser sweep of 58 workbench samples gave 55 clean previews and 3 expected er
 
 **Deferred**:
 
-- Touch swipe between files in the gallery
 - Per-material 3D details
-- ICU plural forms
 - AI features (§34)
 
 Full list: [guide/formats.md](guide/formats.md).

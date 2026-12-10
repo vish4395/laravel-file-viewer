@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var tGrid = document.getElementById('fv-xls-grid');
     var tScroll = document.getElementById('fv-xls-tscroll');
     var TPAGE = 1000;
-    var tt = { rows: @json(__('rows')), none: @json(__('No matches')), more: @json(__('Show :n more')), column: @json(__('Column :n')) };
+    var tt = { rows: @json(__('one: row|other: rows')), none: @json(__('No matches')), more: @json(__('Show :n more')), column: @json(__('Column :n')) };
     var grid = null, sortCol = -1, sortDir = 0, tShown = TPAGE, tq = '';
 
     function cellText(v) {
@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return (numeric ? asNumber(x) - asNumber(y) : collator.compare(x, y)) * sortDir;
             });
         }
-        tCount.textContent = body.length ? body.length.toLocaleString(document.documentElement.lang) + ' ' + tt.rows : tt.none;
+        tCount.textContent = body.length ? body.length.toLocaleString(document.documentElement.lang) + ' ' + window.FileViewerUI.plural(body.length, tt.rows) : tt.none;
 
         var thead = document.createElement('thead'), hr = document.createElement('tr');
         var corner = document.createElement('th'); corner.className = 'fv-rownum'; corner.textContent = '#'; hr.appendChild(corner);
@@ -393,7 +393,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 UI.state(stage, 'empty', { title: @json(__('This spreadsheet has no sheets.')), icon: 'fa-table' });
                 return;
             }
-            UI.meta('sheets', exportJson.sheets.length + ' ' + (exportJson.sheets.length === 1 ? @json(__('sheet')) : @json(__('sheets'))));
+            UI.meta('sheets', exportJson.sheets.length + ' ' + window.FileViewerUI.plural(exportJson.sheets.length, @json(__('one: sheet|other: sheets'))));
             // Structured clone keeps only plain data: nothing callable crosses into the frame.
             sheets = JSON.parse(JSON.stringify(exportJson.sheets));
             deliver();

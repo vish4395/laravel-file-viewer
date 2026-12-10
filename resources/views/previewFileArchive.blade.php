@@ -236,10 +236,10 @@
 
             UI.state(stage, false);
             document.getElementById('archive-content').hidden = false;
-            UI.meta('entries', fileCount + ' ' + (fileCount === 1 ? @json(__('file')) : @json(__('files'))));
+            UI.meta('entries', fileCount + ' ' + window.FileViewerUI.plural(fileCount, @json(__('one: file|other: files'))));
 
-            document.querySelector('#stat-files span').textContent = fileCount.toLocaleString(document.documentElement.lang) + ' ' + (fileCount === 1 ? @json(__('file')) : @json(__('files')));
-            document.querySelector('#stat-dirs span').textContent  = dirCount.toLocaleString(document.documentElement.lang) + ' ' + (dirCount === 1 ? @json(__('folder')) : @json(__('folders')));
+            document.querySelector('#stat-files span').textContent = fileCount.toLocaleString(document.documentElement.lang) + ' ' + window.FileViewerUI.plural(fileCount, @json(__('one: file|other: files')));
+            document.querySelector('#stat-dirs span').textContent  = dirCount.toLocaleString(document.documentElement.lang) + ' ' + window.FileViewerUI.plural(dirCount, @json(__('one: folder|other: folders')));
             document.querySelector('#stat-size span').textContent  = @json(__(':size uncompressed')).replace(':size', formatBytes(totalSize));
 
             var treeEl = document.getElementById('archive-tree');

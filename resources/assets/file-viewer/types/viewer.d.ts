@@ -35,5 +35,6 @@ export interface FileViewerUIApi {
     scrollWithin(container: HTMLElement | null, target: HTMLElement | null, block?: 'nearest' | 'center' | 'start', smooth?: boolean): void;
     emit(name: ViewerEventName | string, detail?: Record<string, unknown>): void;
     t(text: string): string;
+    plural(count: number, forms: string): string;
 }
 export {};

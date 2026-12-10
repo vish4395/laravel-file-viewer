@@ -112,8 +112,52 @@
         if ((e.altKey && e.key === 'ArrowRight') || e.key === ']' || (inGallery && !e.altKey && e.key === 'ArrowRight')) { e.preventDefault(); go(current + 1); }
     }
     document.addEventListener('keydown', onKey);
+
+    // A horizontal swipe switches files on touch screens, on the gallery page and inside the file,
+    // unless the touch belongs to the viewer: slides (which swipe themselves), 3D and maps (drag),
+    // a zoomed-in image, anything that scrolls sideways, form fields, or a pinch-zoomed page.
+    var rtl = document.documentElement.dir === 'rtl';
+    function ownsGesture(target, doc) {
+        if (!target || !target.closest) return false;
+        if (target.closest('#fv-pptx-deck, canvas, .leaflet-container, input, textarea, select, [contenteditable]')) return true;
+        var box = target.closest('.viewer-container');
+        var img = box && box.querySelector('.viewer-canvas img');
+        if (img) {
+            var a = img.getBoundingClientRect(), b = box.getBoundingClientRect();
+            if (a.width > b.width + 2 || a.height > b.height + 2) return true;
+        }
+        for (var n = target; n && n !== doc.documentElement; n = n.parentElement) {
+            if (n.scrollWidth > n.clientWidth + 2) {
+                var overflow = (doc.defaultView || window).getComputedStyle(n).overflowX;
+                if (overflow === 'auto' || overflow === 'scroll') return true;
+            }
+        }
+        return false;
+    }
+    function watchSwipes(doc) {
+        var start = null;
+        var win = doc.defaultView || window;
+        doc.addEventListener('touchstart', function (e) {
+            start = null;
+            if (e.touches.length !== 1 || (win.visualViewport && win.visualViewport.scale > 1.05) || ownsGesture(e.target, doc)) return;
+            start = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+        }, { passive: true });
+        doc.addEventListener('touchmove', function (e) { if (e.touches.length > 1) start = null; }, { passive: true });
+        doc.addEventListener('touchcancel', function () { start = null; }, { passive: true });
+        doc.addEventListener('touchend', function (e) {
+            if (!start) return;
+            var p = e.changedTouches[0], dx = p.clientX - start.x, dy = p.clientY - start.y, quick = Date.now() - start.t < 700;
+            start = null;
+            if (quick && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1) * (rtl ? -1 : 1));
+        }, { passive: true });
+    }
+    watchSwipes(document);
+
     frame.addEventListener('load', function () {
-        try { frame.contentDocument.addEventListener('keydown', onKey); } catch (err) { /* cross-origin file */ }
+        try {
+            frame.contentDocument.addEventListener('keydown', onKey);
+            watchSwipes(frame.contentDocument);
+        } catch (err) { /* cross-origin file */ }
     });
     sync();
 })();

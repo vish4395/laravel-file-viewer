@@ -48,6 +48,7 @@ export interface FileViewerUIApi {
     scrollWithin(container: HTMLElement | null, target: HTMLElement | null, block?: 'nearest' | 'center' | 'start', smooth?: boolean): void;
     emit(name: ViewerEventName | string, detail?: Record<string, unknown>): void;
     t(text: string): string;
+    plural(count: number, forms: string): string;
 }
 
 const doc = document as WebkitDocument;
@@ -61,6 +62,21 @@ const THEME_ICONS: Record<Theme, string> = { system: 'fa-circle-half-stroke', li
 const I18N: Record<string, string> = window.FileViewerI18n || {};
 function t(text: string): string {
     return Object.prototype.hasOwnProperty.call(I18N, text) ? I18N[text] : text;
+}
+/**
+ * Picks the word for a count with the browser's plural rules for the page language.
+ * forms: "one: file|other: files"; Russian adds few/many, Arabic zero/two/few/many.
+ * Falls back to "other", then to the whole string when it has no categories.
+ */
+function plural(count: number, forms: string): string {
+    const map: Record<string, string> = {};
+    forms.split('|').forEach((part) => {
+        const m = /^\s*(zero|one|two|few|many|other)\s*:\s*([\s\S]*)$/.exec(part);
+        if (m) map[m[1]] = m[2].trim();
+    });
+    let category = 'other';
+    try { category = new Intl.PluralRules(root.lang || 'en').select(count); } catch (e) { /* unknown locale */ }
+    return map[category] ?? map.other ?? forms;
 }
 const THEME_LABELS: Record<Theme, string> = { system: t('Theme: system'), light: t('Theme: light'), dark: t('Theme: dark') };
 
@@ -361,6 +377,7 @@ function init(): void {
 }
 
 window.FileViewerUI = {
+    plural,
     state,
     progress,
     toast,

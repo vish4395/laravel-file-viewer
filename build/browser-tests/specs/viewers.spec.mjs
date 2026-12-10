@@ -147,3 +147,28 @@ test('3D: model statistics and blocked external texture', async ({ page }) => {
     await expect(page.locator('#fv-3d-info')).toContainText('12');
     await expect(page.locator('#fv-3d-info')).toContainText('1');
 });
+
+test('gallery: a horizontal swipe switches files, except where the viewer owns the gesture', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Synthetic touch events need the Touch constructor (Chromium).');
+    await page.goto('/fixture-gallery');
+    const count = page.locator('#fv-gallery-count');
+    await expect(count).toHaveText('1 / 4');
+    const swipe = async (x0, x1) => {
+        await page.waitForTimeout(1500); // let the file load and the gallery attach to its frame
+        const frame = await (await page.$('#fv-gallery-frame')).contentFrame();
+        await frame.evaluate(([x0, x1]) => {
+            const y = Math.round(window.innerHeight / 2);
+            const target = document.elementFromPoint(x0, y) || document.body;
+            const touch = (x) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
+            target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch(x0)], changedTouches: [touch(x0)] }));
+            target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [touch(x1)] }));
+        }, [x0, x1]);
+    };
+    await swipe(400, 100);              // PDF → image
+    await expect(count).toHaveText('2 / 4');
+    await swipe(400, 100);              // image (fitted) → slides
+    await expect(count).toHaveText('3 / 4');
+    await swipe(400, 100);              // the deck swipes its own slides: the file stays
+    await page.waitForTimeout(500);
+    await expect(count).toHaveText('3 / 4');
+});

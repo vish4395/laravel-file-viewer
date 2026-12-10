@@ -915,7 +915,7 @@
         deck.hidden = false;
         toolbar.hidden = false;
         UI.state(stage, false);
-        UI.meta('slides', found.length + ' ' + (found.length === 1 ? @json(__('slide')) : @json(__('slides'))));
+        UI.meta('slides', found.length + ' ' + window.FileViewerUI.plural(found.length, @json(__('one: slide|other: slides'))));
         if (model.length !== found.length) model = []; // could not match the file's slides: no extras
         if (model.some(function (m) { return m && m.notes; })) {
             notesBtn.hidden = false;

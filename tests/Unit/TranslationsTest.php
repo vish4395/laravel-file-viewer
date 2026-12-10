@@ -59,4 +59,22 @@ class TranslationsTest extends TestCase
             $this->assertMatchesRegularExpression('/\bt\(["\']'.preg_quote($text, '/').'["\']\)/u', $js);
         }
     }
+
+    public function test_plural_strings_list_valid_categories_and_end_with_other(): void
+    {
+        foreach (glob(dirname(__DIR__, 2).'/resources/lang/*.json') as $file) {
+            $lang = basename($file, '.json');
+            foreach (json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) as $key => $value) {
+                if (! str_starts_with($key, 'one: ')) {
+                    continue;
+                }
+                $categories = array_map(fn ($part) => explode(':', $part, 2)[0], explode('|', $value));
+                $this->assertSame([], array_diff($categories, ['zero', 'one', 'two', 'few', 'many', 'other']), "{$lang}: \"{$key}\"");
+                $this->assertContains('other', $categories, "{$lang}: \"{$key}\" needs an \"other\" form");
+                foreach (explode('|', $value) as $part) {
+                    $this->assertNotSame('', trim(explode(':', $part, 2)[1] ?? ''), "{$lang}: empty form in \"{$key}\"");
+                }
+            }
+        }
+    }
 }

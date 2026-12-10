@@ -63,7 +63,7 @@
     var notice = document.getElementById('fv-csv-notice');
     var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
     var t = {
-        rows: @json(__('rows')), columns: @json(__('columns')), of: @json(__('of')),
+        rows: @json(__('one: row|other: rows')), columns: @json(__('one: column|other: columns')), of: @json(__('of')),
         empty: @json(__('This CSV file is empty.')),
         truncated: @json(__('Showing the first :n rows')),
         sortBy: @json(__('Sort by'))
@@ -151,7 +151,7 @@
         tbody.appendChild(frag);
         var old = table.querySelector('tbody');
         if (old) table.replaceChild(tbody, old); else table.appendChild(tbody);
-        info.textContent = (term ? view.length.toLocaleString() + ' ' + t.of + ' ' : '') + body.length.toLocaleString() + ' ' + t.rows + ' · ' + header.length + ' ' + t.columns;
+        info.textContent = (term ? view.length.toLocaleString() + ' ' + t.of + ' ' : '') + body.length.toLocaleString() + ' ' + window.FileViewerUI.plural(body.length, t.rows) + ' · ' + header.length + ' ' + window.FileViewerUI.plural(header.length, t.columns);
     }
 
     function buildHeader() {
@@ -214,7 +214,7 @@
             }
             buildHeader();
             render();
-            UI.meta('rows', body.length.toLocaleString() + (parsed.more ? '+' : '') + ' ' + t.rows);
+            UI.meta('rows', body.length.toLocaleString() + (parsed.more ? '+' : '') + ' ' + window.FileViewerUI.plural(body.length, t.rows));
             UI.state(stage, false);
             bar.hidden = false;
             scroller.hidden = false;

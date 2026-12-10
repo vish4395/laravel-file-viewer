@@ -197,8 +197,7 @@
         passwordWrong: @json(__('Incorrect password. Try again.')),
         open: @json(__('Open')),
         pageOf: @json(__('Page :n')),
-        pages: @json(__('pages')),
-        page: @json(__('page')),
+        pages: @json(__('one: page|other: pages')),
         noMatches: @json(__('No matches')),
         toggleSection: @json(__('Show or hide section')),
         preparingPrint: @json(__('Preparing pages for printing…')),
@@ -686,7 +685,7 @@
             pages.push({ num: i + 1, el: el, renderedAt: null, rendering: false, textDivs: null });
         });
         totalLabel.textContent = '/ ' + pages.length;
-        UI.meta('pages', pages.length + ' ' + (pages.length === 1 ? t.page : t.pages));
+        UI.meta('pages', pages.length + ' ' + window.FileViewerUI.plural(pages.length, t.pages));
         UI.state(wrap, false);
         toolbar.hidden = false;
         buildThumbs();

@@ -15,6 +15,20 @@
   function t(text) {
     return Object.prototype.hasOwnProperty.call(I18N, text) ? I18N[text] : text;
   }
+  function plural(count, forms) {
+    var _a, _b;
+    const map = {};
+    forms.split("|").forEach((part) => {
+      const m = /^\s*(zero|one|two|few|many|other)\s*:\s*([\s\S]*)$/.exec(part);
+      if (m) map[m[1]] = m[2].trim();
+    });
+    let category = "other";
+    try {
+      category = new Intl.PluralRules(root.lang || "en").select(count);
+    } catch (e) {
+    }
+    return (_b = (_a = map[category]) != null ? _a : map.other) != null ? _b : forms;
+  }
   const THEME_LABELS = { system: t("Theme: system"), light: t("Theme: light"), dark: t("Theme: dark") };
   function storeTheme(value) {
     try {
@@ -288,6 +302,7 @@
     });
   }
   window.FileViewerUI = {
+    plural,
     state,
     progress,
     toast,

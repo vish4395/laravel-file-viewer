@@ -1981,7 +1981,7 @@ If required conversion software is unavailable, display a useful fallback rather
 
 ## 30. Thumbnail Generation and Gallery Mode
 
-> **Status (2026-12-10): done.** Image, PDF, video-poster and document thumbnails, cached per source version and served behind the source's gate; gallery mode with lazy thumbnails, keyboard navigation and previous/next. Touch swipe inside the gallery is not implemented (the file iframe receives the touches; the previous/next buttons work on touch screens).
+> **Status (2026-12-10): done.** Image, PDF, video-poster and document thumbnails, cached per source version and served behind the source's gate; gallery mode with lazy thumbnails, keyboard navigation and previous/next. Touch swipe between files was added on 2026-12-11: the gallery listens inside each file's frame and ignores swipes the viewer owns (slides, 3D, maps, zoomed images, sideways scrolling, pinch zoom).
 
 Implement a configurable thumbnail and gallery system.
 
@@ -2086,7 +2086,7 @@ Clearly distinguish fully tested integrations from illustrative integration exam
 
 ## 33. Internationalization
 
-> **Status (2026-12-11): done.** Every interface string goes through Laravel's translator; the 10 most-spoken languages ship (en, zh_CN, hi, es, ar, fr, bn, pt_BR, ru, id), with closest-locale matching and right-to-left layout. `TranslationsTest` enforces complete files with matching placeholders. Plural forms use a single word per language (no ICU plurals), and strings drawn inside third-party libraries (for example Luckysheet menus) stay in English.
+> **Status (2026-12-11): done.** Every interface string goes through Laravel's translator; the 10 most-spoken languages ship (en, zh_CN, hi, es, ar, fr, bn, pt_BR, ru, id), with closest-locale matching and right-to-left layout. `TranslationsTest` enforces complete files with matching placeholders. Counts use the browser's plural rules (`FileViewerUI.plural()`, CLDR categories), so Russian and Arabic get correct forms; strings drawn inside third-party libraries (for example Luckysheet menus) stay in English.
 
 Implement multilingual support through Laravel translations.
 
@@ -2118,6 +2118,8 @@ Avoid hardcoded user-facing strings in JavaScript or Blade templates.
 ---
 
 ## 34. Optional AI Features and Future Roadmap
+
+> **Decisions on the items left out of 3.0 (2026-12-11).** Done in 3.0: gallery swipe and plural forms. Future (3.x, if users ask): Draco/KTX2-compressed 3D models (WASM decoders, loaded only when needed); TAR and GZ listings in the archive viewer (a good first issue); `.ai` files that are PDF-compatible shown by the PDF viewer; an AI add-on as a separate, opt-in package (summaries, document Q&A) so the core stays private by default. Kept out of the core: RAR and 7z listings (licensing and native tools), EPS (needs Ghostscript), DWG (closed format; DXF could be a community renderer plugin), DICOM (patient data and clinical expectations; a separate add-on at most). Reasons in `docs/research/tier-d.md`.
 
 > **Status (2026-12-10): documented as a future extension** (`docs/research/tier-d.md`), as this section allows: none of it can be properly tested without choosing a provider, and nothing is added to the core.
 

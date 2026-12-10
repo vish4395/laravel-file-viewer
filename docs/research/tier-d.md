@@ -38,3 +38,19 @@ covers migration. The workbench demo is the runnable example. A VitePress site c
 Markdown files later without rewriting them, if the README becomes too long to navigate.
 
 README screenshots in `docs/screenshots/` are captures of the current interface from the demo (no mock-ups).
+
+
+## Decisions after 3.0 review (2026-12-11)
+
+| Item | Decision | Notes |
+|---|---|---|
+| Gallery swipe between files | **Done** | Swipes are read inside each file's frame; viewers with their own gestures keep them |
+| Plural forms (Russian, Arabic, …) | **Done** | `FileViewerUI.plural()` with `Intl.PluralRules`; keys like `one: file\|other: files` |
+| Draco/KTX2 3D models | Future | Vendor three.js decoders, load on demand, allow `wasm-unsafe-eval` on the 3D page only |
+| TAR / GZ listing | Future (good first issue) | Pure JavaScript, no new risk |
+| `.ai` (PDF-compatible) | Future | Route files starting with `%PDF` to the PDF viewer |
+| AI features | Future, separate package | Opt-in add-on so the core sends nothing to third parties |
+| RAR / 7z listing | Kept out | unrar licence, native tools or large WASM ports |
+| EPS | Kept out | Needs Ghostscript on the server |
+| DWG / DXF | Kept out of core | DWG is closed; DXF could be a community renderer |
+| DICOM | Kept out of core | Patient data in headers, clinical-use expectations |

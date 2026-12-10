@@ -108,6 +108,8 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 ## Next
 
+Done after the 3.0 review: gallery swipe and plural forms. Future and kept-out items are recorded in `docs/research/tier-d.md` and planv3 §34.
+
 All tiers (as scoped in planv3) are implemented. The final report is [FINAL_REPORT.md](FINAL_REPORT.md) and the release draft is [release/RELEASE_NOTES_3.0.0.md](release/RELEASE_NOTES_3.0.0.md). Remaining:
 
 1. CI green on every job (tests matrix, quality, frontend, browser incl. Firefox, coverage); record the coverage number and set a threshold.

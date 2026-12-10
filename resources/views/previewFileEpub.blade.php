@@ -81,7 +81,7 @@
     var t = {
         loading: @json(__('Opening book…')), failed: @json(__('This book could not be displayed')),
         failedText: @json(__('The file may be damaged or not an EPUB. You can still download it.')),
-        none: @json(__('No matches')), matches: @json(__('matches'))
+        none: @json(__('No matches')), matches: @json(__('one: match|other: matches'))
     };
     var THEMES = {
         light: { bg: '#ffffff', body: { color: '#1f2328', background: '#ffffff' } },
@@ -162,7 +162,7 @@
         });
         Promise.all(jobs).then(function () {
             var head = document.createElement('p');
-            head.textContent = found.length ? found.length + ' ' + t.matches : t.none;
+            head.textContent = found.length ? found.length + ' ' + window.FileViewerUI.plural(found.length, t.matches) : t.none;
             results.appendChild(head);
             found.slice(0, 200).forEach(function (hit) {
                 var b = document.createElement('button');
