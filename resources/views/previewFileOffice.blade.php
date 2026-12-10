@@ -26,14 +26,14 @@
                 <p class="fv-state-text">
                     {{ __('Files of this type (:ext) can’t be shown in the browser. Download the file to open it in an app on your device.', ['ext' => strtoupper((string) ($extension ?: 'unknown'))]) }}
                 </p>
-                @isset($fileUrl)
+                @if (isset($fileUrl) && ($viewer['download'] ?? true))
                     <div class="fv-state-actions">
                         <a href="{{ $downloadUrl ?? $fileUrl }}" download="{{ $fileName }}" class="fv-btn fv-btn--primary">
                             <i class="fa-solid fa-download" aria-hidden="true"></i>
                             <span>{{ __('Download :size', ['size' => $filesizebyteformat]) }}</span>
                         </a>
                     </div>
-                @endisset
+                @endif
             </div>
         </div>
     </main>

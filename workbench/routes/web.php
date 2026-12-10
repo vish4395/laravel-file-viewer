@@ -46,8 +46,24 @@ Route::get('/', function () use ($kinds, $sampleFiles) {
     return view('demo::home', ['files' => $files, 'kinds' => $kinds]);
 });
 
-Route::get('/view', fn () => LaravelFileViewer::file((string) request('path'))
-    ->metadata(['Source' => 'workbench/samples']));
+// Optional demo switches: ?watermark=Text&download=0&print=0&theme=dark
+Route::get('/view', function () {
+    $preview = LaravelFileViewer::file((string) request('path'))->metadata(['Source' => 'workbench/samples']);
+    if (request()->filled('watermark')) {
+        $preview->watermark((string) request('watermark'));
+    }
+    if (request()->has('download')) {
+        $preview->downloadable(request()->boolean('download'));
+    }
+    if (request()->has('print')) {
+        $preview->printable(request()->boolean('print'));
+    }
+    if (in_array(request('theme'), ['light', 'dark', 'system'], true)) {
+        $preview->theme((string) request('theme'));
+    }
+
+    return $preview;
+});
 
 Route::get('/embed', fn () => view('demo::embed', [
     'path' => (string) request('path'),

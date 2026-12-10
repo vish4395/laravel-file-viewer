@@ -45,7 +45,7 @@ $videoType = $videoType === 'video/quicktime' ? 'video/mp4' : $videoType;
             icon: 'fa-film',
             title: @json(__('Your browser cannot play this video')),
             text: @json(__('The format or codec of this file (:ext) is not supported by this browser. Download it to watch it in a video player.', ['ext' => strtoupper((string) $extension)])),
-            download: @json($downloadUrl ?? $fileUrl)
+            download: @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null)
         });
     };
     // canPlayType() is '' when the browser certainly cannot play the type (e.g. MKV, AVI).

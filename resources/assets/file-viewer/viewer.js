@@ -108,6 +108,17 @@
         });
     }
 
+    // Only the fullscreen element is painted in fullscreen: move the watermark into it and back.
+    function followFullscreen() {
+        var mark = document.querySelector('[data-fv-watermark]');
+        if (!mark) return;
+        var fs = fullscreenElement();
+        var host = fs && fs.tagName !== 'IFRAME' && fs.tagName !== 'VIDEO' ? fs : document.body;
+        if (mark.parentNode !== host) host.appendChild(mark);
+    }
+    document.addEventListener('fullscreenchange', followFullscreen);
+    document.addEventListener('webkitfullscreenchange', followFullscreen);
+
     function fullscreenSupported() {
         return !!(root.requestFullscreen || root.webkitRequestFullscreen) &&
             (document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false);

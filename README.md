@@ -75,6 +75,23 @@ class DocumentController extends Controller
 
 The file is streamed to the browser through a signed URL that expires after `url_expiry` minutes (60 by default; change it per preview with `->expiresIn(15)`). Use `->url($publicUrl)` if you would rather serve the file from your own URL.
 
+### Display options
+
+```php
+return LaravelFileViewer::disk('s3')
+    ->file($document->path)
+    ->theme('dark')                                   // 'system', 'light' or 'dark' for this preview
+    ->downloadable(false)                             // hide Download, Open in new tab and Copy link
+    ->printable(false)                                // hide Print; browser printing gives a blank page
+    ->fullscreen(false)                               // hide the fullscreen button
+    ->watermark('Confidential · :name · :date')      // drawn across the whole preview
+    ->render();
+```
+
+Watermark placeholders: `:name` and `:email` (the logged-in user), `:date`, `:time`, `:datetime` and `:app`. Set a default for every preview with `watermark.text` (env `FILE_VIEWER_WATERMARK`) and turn it off for one with `->watermark('')`. Defaults for the buttons live under `toolbar` in the config.
+
+> **These are deterrents, not access control.** A watermark, a hidden download button or disabled printing cannot stop screenshots, the browser's developer tools or a determined user: anyone who can view a file can copy it. Use the [authorization gate](#-private-files-and-authorization) to decide who can open it.
+
 ### Classic `show()` (v1/v2 compatible)
 
 ```php
@@ -104,7 +121,7 @@ return LaravelFileViewer::show(
 <x-laravel-file-viewer::viewer path="documents/report.pdf" disk="s3" height="600px" />
 ```
 
-The viewer is rendered in an iframe, so its CSS and scripts never touch your page. Attributes: `path` (required), `disk`, `name`, `height` (default `600px`), `:metadata="[...]"`, `:expires-in="30"`, plus any HTML attribute (`class`, `style`, ...).
+The viewer is rendered in an iframe, so its CSS and scripts never touch your page. Attributes: `path` (required), `disk`, `name`, `height` (default `600px`), `:metadata="[...]"`, `:expires-in="30"`, `theme`, `:downloadable="false"`, `:printable="false"`, `watermark`, plus any HTML attribute (`class`, `style`, ...).
 
 For your own links or iframes, `LaravelFileViewer::disk('s3')->file($path)->previewUrl()` returns a signed URL to the preview page, and `->streamUrl()` a signed URL to the file itself.
 

@@ -61,7 +61,7 @@
     var input = document.getElementById('fv-csv-q');
     var info = document.getElementById('fv-csv-info');
     var notice = document.getElementById('fv-csv-notice');
-    var downloadUrl = @json($downloadUrl ?? $fileUrl);
+    var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
     var t = {
         rows: @json(__('rows')), columns: @json(__('columns')), of: @json(__('of')),
         empty: @json(__('This CSV file is empty.')),

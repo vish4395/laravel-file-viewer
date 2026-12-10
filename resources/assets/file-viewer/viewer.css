@@ -695,3 +695,23 @@
 @font-face { font-family: "Cambria"; src: local("Cambria"), local("Caladea"), local("Georgia"), local("Times New Roman"); }
 @font-face { font-family: "Candara"; src: local("Candara"), local("Avenir Next"), local("Helvetica Neue"), local("Arial"); }
 @font-face { font-family: "Century Gothic"; src: local("Century Gothic"), local("Avenir Next"), local("Futura"), local("Helvetica Neue"), local("Arial"); }
+
+/* ---------- Watermark ---------- */
+
+.fv-watermark {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    /* Mid grey reads on white pages and dark chrome alike. */
+    background-color: #7f7f7f;
+    opacity: .2;
+    -webkit-mask-image: var(--fv-watermark);
+    mask-image: var(--fv-watermark);
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+:fullscreen > .fv-watermark { position: absolute; }
+@media print { .fv-watermark { position: fixed; opacity: .12; background-color: #000; } }

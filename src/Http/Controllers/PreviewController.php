@@ -27,7 +27,14 @@ class PreviewController
             $fileData = is_array($decoded) ? $decoded : [];
         }
 
-        return LaravelFileViewer::show(
+        $options = [];
+        $opts = $request->query('opts');
+        if (is_string($opts) && $opts !== '') {
+            $decoded = json_decode($opts, true);
+            $options = is_array($decoded) ? $decoded : [];
+        }
+
+        $file = LaravelFileViewer::makeFile(
             fileName: is_string($name) && $name !== '' ? $name : basename($path),
             filePath: $path,
             fileUrl: null,
@@ -35,5 +42,7 @@ class PreviewController
             fileData: $fileData,
             expiresInMinutes: is_numeric($expiresIn) ? (int) $expiresIn : null,
         );
+
+        return LaravelFileViewer::render($file, $options);
     }
 }

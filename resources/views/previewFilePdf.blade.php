@@ -71,7 +71,7 @@
     @media print {
         @page { margin: 0; }
         html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
-        body > *:not(#fv-pdf-print) { display: none !important; }
+        body > *:not(#fv-pdf-print):not(.fv-watermark) { display: none !important; }
         #fv-pdf-print { display: block !important; }
         #fv-pdf-print img { display: block; width: 100%; height: auto; page-break-after: always; break-after: page; }
         #fv-pdf-print img:last-child { page-break-after: auto; break-after: auto; }
@@ -159,7 +159,9 @@
                 <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="zoom-in" aria-label="{{ __('Zoom in (+)') }}" data-tip="{{ __('Zoom in (+)') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
                 <span class="fv-tb-sep fv-hide-sm" aria-hidden="true"></span>
                 <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="rotate" aria-label="{{ __('Rotate (R)') }}" data-tip="{{ __('Rotate (R)') }}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+                @if ($viewer['print'] ?? config('laravel-file-viewer.toolbar.print', true))
                 <button type="button" class="fv-tb-btn fv-hide-sm" data-pdf="print" aria-label="{{ __('Print (Ctrl+P)') }}" data-tip="{{ __('Print (Ctrl+P)') }}"><i class="fa-solid fa-print" aria-hidden="true"></i></button>
+                @endif
             </div>
         </div>
     </main>
@@ -185,7 +187,7 @@
     var searchInput = document.getElementById('fv-pdf-q');
     var searchCount = document.getElementById('fv-pdf-count');
     var fileUrl = @json($fileUrl);
-    var downloadUrl = @json($downloadUrl ?? $fileUrl);
+    var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
     var t = {
         loading: @json(__('Loading document…')),
         failedTitle: @json(__('This PDF could not be displayed')),
@@ -471,8 +473,9 @@
 
     /* ---------- Print ---------- */
     var printing = false;
+    var canPrint = @json((bool) ($viewer['print'] ?? config('laravel-file-viewer.toolbar.print', true)));
     function printDocument() {
-        if (printing || !pdf) return;
+        if (printing || !pdf || !canPrint) return;
         printing = true;
         var host = document.getElementById('fv-pdf-print');
         if (host) host.remove();

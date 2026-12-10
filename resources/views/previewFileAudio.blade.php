@@ -41,7 +41,7 @@
             icon: 'fa-music',
             title: @json(__('Your browser cannot play this audio file')),
             text: @json(__('The format or codec of this file (:ext) is not supported by this browser. Download it to listen in an audio player.', ['ext' => strtoupper((string) $extension)])),
-            download: @json($downloadUrl ?? $fileUrl)
+            download: @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null)
         });
     };
     var audioType = @json(strtolower((string) strtok($type, ';')));

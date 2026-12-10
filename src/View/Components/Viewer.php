@@ -25,9 +25,18 @@ class Viewer extends Component
         public string $height = '600px',
         public array $metadata = [],
         public ?int $expiresIn = null,
+        public ?string $theme = null,
+        public ?bool $downloadable = null,
+        public ?bool $printable = null,
+        public ?string $watermark = null,
     ) {
         $disk ??= (string) config('laravel-file-viewer.default_disk', 'public');
-        $this->src = LaravelFileViewer::previewUrl($disk, $path, $name, $metadata, $expiresIn);
+        $this->src = LaravelFileViewer::previewUrl($disk, $path, $name, $metadata, $expiresIn, [
+            'theme' => $theme,
+            'download' => $downloadable,
+            'print' => $printable,
+            'watermark' => $watermark,
+        ]);
     }
 
     public function render(): View

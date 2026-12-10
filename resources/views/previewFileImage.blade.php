@@ -56,7 +56,7 @@
     var source = document.getElementById('fv-image-source');
     var toolbar = stage.querySelector('.fv-toolbar');
     var zoomLabel = stage.querySelector('[data-img-zoom]');
-    var downloadUrl = @json($downloadUrl ?? $fileUrl);
+    var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
     var viewer = null;
     var flip = { x: 1, y: 1 };
     var rotation = 0;

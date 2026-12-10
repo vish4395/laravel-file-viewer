@@ -89,14 +89,19 @@ class LaravelFileViewer
         );
     }
 
-    public static function render(PreviewFile $file): View
+    /**
+     * @param  array<string, mixed>  $options  Display options, see ViewerOptions (theme, download, print, fullscreen, watermark).
+     */
+    public static function render(PreviewFile $file, array $options = []): View
     {
         $type = $file->mimeType;
+        $viewer = ViewerOptions::resolve($options);
         $viewData = [
+            'viewer' => $viewer,
             'file' => $file,
             'fileName' => $file->name,
             'fileUrl' => $file->url,
-            'downloadUrl' => $file->downloadUrl ?? $file->url,
+            'downloadUrl' => $viewer['download'] ? ($file->downloadUrl ?? $file->url) : null,
             'type' => $type,
             'extension' => $file->extension,
             'fileData' => $file->fileData,
@@ -179,15 +184,17 @@ class LaravelFileViewer
      *
      * @param  array<int|string, mixed>  $fileData
      */
-    public static function previewUrl(string $disk, string $path, ?string $name = null, array $fileData = [], ?int $expiresInMinutes = null): string
+    public static function previewUrl(string $disk, string $path, ?string $name = null, array $fileData = [], ?int $expiresInMinutes = null, array $options = []): string
     {
         $normalized = static::normalizeFileData($fileData);
+        $options = ViewerOptions::normalize($options);
         $parameters = array_filter([
             'disk' => $disk,
             'path' => $path,
             'name' => $name !== null && $name !== '' ? $name : null,
             'meta' => $normalized !== [] ? json_encode($normalized, JSON_UNESCAPED_UNICODE) : null,
             'expires_in' => $expiresInMinutes,
+            'opts' => $options !== [] ? json_encode($options, JSON_UNESCAPED_UNICODE) : null,
         ], fn ($value) => $value !== null);
 
         return URL::temporarySignedRoute('laravel-file-viewer.preview', static::expiry($expiresInMinutes), $parameters);

@@ -83,6 +83,18 @@ return [
         'open_in_new_tab' => env('FILE_VIEWER_TOOLBAR_NEW_TAB', true),
         'copy_link' => env('FILE_VIEWER_TOOLBAR_COPY_LINK', true),
         'fullscreen' => env('FILE_VIEWER_TOOLBAR_FULLSCREEN', true),
+        // Print buttons (PDF). Turning this off also blanks the page when printed from the browser menu.
+        'print' => env('FILE_VIEWER_TOOLBAR_PRINT', true),
+    ],
+
+    /*
+     * Text drawn diagonally across every preview, e.g. 'Confidential · :name · :date'.
+     * Placeholders: :name, :email (the logged-in user), :date, :time, :datetime, :app.
+     * Null shows no watermark. Override per preview with ->watermark().
+     * A watermark discourages sharing screenshots; it cannot prevent copying.
+     */
+    'watermark' => [
+        'text' => env('FILE_VIEWER_WATERMARK'),
     ],
 
     // ZIP viewer limits. Archives larger than max_size (bytes) get a download page instead of a

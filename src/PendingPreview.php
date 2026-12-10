@@ -24,6 +24,9 @@ class PendingPreview implements Responsable
 
     protected ?int $expiresInMinutes = null;
 
+    /** @var array<string, mixed> */
+    protected array $options = [];
+
     public function disk(?string $disk): static
     {
         $this->disk = $disk;
@@ -81,6 +84,66 @@ class PendingPreview implements Responsable
         return $this;
     }
 
+    /**
+     * Colour theme for this preview: 'system', 'light' or 'dark'.
+     */
+    public function theme(string $theme): static
+    {
+        $this->options['theme'] = $theme;
+
+        return $this;
+    }
+
+    /**
+     * Show or hide the download, open-in-new-tab and copy-link buttons. Hiding them does not
+     * make the file private: anyone who can view it can still save it.
+     */
+    public function downloadable(bool $downloadable = true): static
+    {
+        $this->options['download'] = $downloadable;
+
+        return $this;
+    }
+
+    /**
+     * Show or hide print buttons; when hidden, printing from the browser menu prints a blank page.
+     */
+    public function printable(bool $printable = true): static
+    {
+        $this->options['print'] = $printable;
+
+        return $this;
+    }
+
+    /**
+     * Show or hide the fullscreen button.
+     */
+    public function fullscreen(bool $fullscreen = true): static
+    {
+        $this->options['fullscreen'] = $fullscreen;
+
+        return $this;
+    }
+
+    /**
+     * Text drawn across the preview. Placeholders: :name, :email, :date, :time, :datetime, :app.
+     * Pass an empty string to turn off a watermark set in the config.
+     */
+    public function watermark(string $text): static
+    {
+        $this->options['watermark'] = $text;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function options(): array
+    {
+        return ViewerOptions::normalize($this->options);
+    }
+
     public function toFile(): PreviewFile
     {
         return LaravelFileViewer::makeFile(
@@ -95,7 +158,7 @@ class PendingPreview implements Responsable
 
     public function render(): View
     {
-        return LaravelFileViewer::render($this->toFile());
+        return LaravelFileViewer::render($this->toFile(), $this->options);
     }
 
     /**
@@ -103,7 +166,7 @@ class PendingPreview implements Responsable
      */
     public function previewUrl(): string
     {
-        return LaravelFileViewer::previewUrl($this->resolvedDisk(), $this->requirePath(), $this->name, $this->fileData, $this->expiresInMinutes);
+        return LaravelFileViewer::previewUrl($this->resolvedDisk(), $this->requirePath(), $this->name, $this->fileData, $this->expiresInMinutes, $this->options);
     }
 
     /**

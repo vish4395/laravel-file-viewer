@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var stage = document.getElementById('fv-excel-stage');
     var frame = document.getElementById('fv-excel-frame');
     var fileUrl = @json($fileUrl);
-    var downloadUrl = @json($downloadUrl ?? $fileUrl);
+    var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
     var assets = {
         css: [
             @json(asset('vendor/laravel-file-viewer/luckysheet/plugins/css/pluginsCss.css')),

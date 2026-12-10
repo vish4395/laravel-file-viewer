@@ -222,7 +222,7 @@
     var totalLabel = document.getElementById('fv-pptx-total');
     var zoomLabel = toolbar.querySelector('[data-pptx-zoom]');
     var announce = document.getElementById('fv-pptx-announce');
-    var downloadUrl = @json($downloadUrl ?? $fileUrl);
+    var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
     var fileUrl = @json($fileUrl);
     var t = {
         loading: @json(__('Rendering presentation…')),

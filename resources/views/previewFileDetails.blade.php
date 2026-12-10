@@ -50,10 +50,13 @@ foreach ($kinds as $iconKey => $kindName) {
     }
 }
 
-$showDownload = config('laravel-file-viewer.toolbar.download', true) && isset($fileUrl);
-$showNewTab   = config('laravel-file-viewer.toolbar.open_in_new_tab', true) && isset($fileUrl);
-$showCopy     = config('laravel-file-viewer.toolbar.copy_link', true) && isset($fileUrl);
-$showFull     = config('laravel-file-viewer.toolbar.fullscreen', true);
+// $viewer (ViewerOptions::resolve) carries per-preview overrides; views rendered without it use the config.
+$fvCanDownload = $viewer['download'] ?? config('laravel-file-viewer.toolbar.download', true);
+$showDownload = $fvCanDownload && isset($fileUrl);
+// Opening or copying the file URL is as good as downloading it, so they follow the same switch.
+$showNewTab   = $fvCanDownload && config('laravel-file-viewer.toolbar.open_in_new_tab', true) && isset($fileUrl);
+$showCopy     = $fvCanDownload && config('laravel-file-viewer.toolbar.copy_link', true) && isset($fileUrl);
+$showFull     = $viewer['fullscreen'] ?? config('laravel-file-viewer.toolbar.fullscreen', true);
 $showTheme    = config('laravel-file-viewer.ui.theme_switcher', true);
 @endphp
 

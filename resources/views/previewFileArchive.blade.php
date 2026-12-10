@@ -193,7 +193,7 @@
             icon: 'fa-file-zipper',
             title: @json(__('This archive is too large to preview')),
             text: @json(__('Download it to see its contents.')),
-            download: @json($downloadUrl ?? $fileUrl)
+            download: @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null)
         });
         return;
     }
@@ -256,7 +256,7 @@
                 title: @json(__('This archive could not be read')),
                 text: @json(__('The file may be damaged, encrypted or not a ZIP archive. You can still download it.')),
                 retry: function () { window.location.reload(); },
-                download: @json($downloadUrl ?? $fileUrl)
+                download: @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null)
             });
         });
 })();

@@ -271,7 +271,7 @@ $isJson = $codeExtension === 'json';
     var select    = document.getElementById('theme-select');
     var themeLink = document.getElementById('prism-theme-css');
     var baseUrl   = themeLink.dataset.baseUrl.replace(/\/$/, '');
-    var downloadUrl = @json($downloadUrl ?? $fileUrl);
+    var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
 
     var rawText = '', shownText = '', formatted = false, choice = select.value;
 
