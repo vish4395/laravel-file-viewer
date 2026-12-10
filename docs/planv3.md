@@ -2606,7 +2606,7 @@ Execute development in the following order.
 
 ### Phase 2 — Modern frontend
 
-**Status: in progress.** Shared shell first (design tokens, header, toolbar, themes, states), then renderer-specific toolbars. Build tooling is Tier B (section 25 decision).
+**Status: done.** Shared shell, themes, toolbar, states, responsive layout, modal and embedded modes (`window.FileViewer`, `<dialog>` with focus return), frontend events and the TypeScript + Vite build (`build/file-viewer`) are in place.
 
 - Introduce frontend build tooling.
 - Build shared viewer layout.
@@ -2619,7 +2619,7 @@ Execute development in the following order.
 
 ### Phase 3 — Core renderers
 
-**Status: in progress.** Order of work: images, PDF and PPTX first (the maintainer's priority), then the rest of the list below.
+**Status: done.** All ten renderers have their Tier A features; Tier B polish (PDF outline/print, spreadsheet table view, XML tree, log viewer) is done too.
 
 Prioritize:
 
@@ -2638,7 +2638,7 @@ Ensure previously supported file types retain working functionality or have a cl
 
 ### Phase 4 — Advanced features
 
-**Status: pending** (Tier B–D, see section 0.3).
+**Status: partly done.** Gallery mode, archive explorer, Markdown and events are done. Thumbnails, 3D models, more formats, conversion adapters and plugin extensions are Tier C/D (section 0.3).
 
 - Gallery mode
 - Thumbnail generation
@@ -2651,7 +2651,7 @@ Ensure previously supported file types retain working functionality or have a cl
 
 ### Phase 5 — Ecosystem and documentation
 
-**Status: pending.** README, CHANGELOG, UPGRADING, SECURITY and CONTRIBUTING already exist for 3.0.
+**Status: partly done.** README, CHANGELOG, UPGRADING, SECURITY, CONTRIBUTING, AGENTS.md and framework examples (`docs/integrations.md`) exist. A documentation website is Tier D.
 
 - Blade integration
 - Livewire examples

@@ -57,6 +57,13 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 
+## Verification log (2026-12-10)
+
+- PHPUnit: 129 tests, 666 assertions passing (Laravel 13 / PHP 8.4). `composer lint` passes. `npm run check` in `build/file-viewer` passes.
+- Browser sweep of all 58 workbench samples: **Chromium** and **WebKit** (Playwright 1.64, the engine behind Safari) give identical results, 55 clean and 3 expected error pages (the AVI "cannot play" page, the truncated deck's error screen, and the blocked script inside the attack workbook). WebKit interactions also pass: PDF search (39 matches) and End key, slide navigation, image zoom, the JS API modal gallery with Esc, and spreadsheet table sorting.
+- **Firefox could not be tested locally**: the installed Playwright Firefox build exits with "Could not find profile folder" on this macOS version, inside and outside the sandbox. Test it in CI or by hand.
+- Hindi interface sweep of 14 viewers; RTL layout checked with `locale=ar`.
+
 ## Verification log (2026-12-09)
 
 - PHPUnit: 86 tests, 248 assertions passing on Laravel 13 / PHP 8.4, Laravel 12 / PHP 8.4, and Laravel 11.0.3 (lowest) / PHP 8.4. Deprecation notices come only from vendor packages.
@@ -85,9 +92,9 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 
 ## Next (first incomplete Tier A tasks)
 
-All Tier A features are implemented. Remaining before tagging 3.0.0:
+All Tier A and Tier B features are implemented. Remaining before tagging 3.0.0:
 
-1. Browser checks in Firefox and Safari, and on a real phone (only Chromium was automated here).
-2. CI green on the full matrix after pushing; then the release checklist above.
+1. Firefox (could not launch locally) and a real phone (touch gestures).
+2. CI green on the full matrix after pushing (now including the `frontend` job); then the release checklist above.
 
-Then Tier B (planv3 §0.3): gallery mode, PDF outline/print, spreadsheet sort/filter, log viewer, `file-viewer:doctor`, watermarking, events, i18n, in-page JS API, TypeScript build.
+Then Tier C (planv3 §0.3): remote URL source with SSRF protection, caching, thumbnails, conversion adapters; Phase 6 quality: PHPStan/Larastan, browser tests in CI.
