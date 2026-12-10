@@ -10,9 +10,10 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
+use Vish4395\LaravelFileViewer\Events\FileDownloaded;
+use Vish4395\LaravelFileViewer\Events\FileStreamed;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
 use Vish4395\LaravelFileViewer\PreviewFile;
-use Vish4395\LaravelFileViewer\Security\PathGuard;
 
 /**
  * Streams a file from a storage disk. Reached only through a signed, expiring URL;
@@ -43,19 +44,21 @@ class FileController
 
         abort_unless(is_string($disk) && $disk !== '' && is_string($path), 404);
 
-        $path = PathGuard::check($path);
-        abort_if($path === null || ! PathGuard::allowsDisk($disk), 404);
-
-        LaravelFileViewer::authorize($disk, $path);
+        $path = LaravelFileViewer::guard($disk, $path, 'stream');
 
         /** @var FilesystemAdapter $storage */
         $storage = Storage::disk($disk);
-        abort_unless($storage->exists($path), 404);
 
         $name = $request->query('name');
         $name = is_string($name) && $name !== '' ? $name : basename($path);
         $disposition = $request->boolean('download') ? HeaderUtils::DISPOSITION_ATTACHMENT : HeaderUtils::DISPOSITION_INLINE;
         $mimeType = PreviewFile::resolveMimeType($storage->mimeType($path), $path);
+
+        if ($request->boolean('download')) {
+            FileDownloaded::dispatch($disk, $path, $name);
+        } elseif (! $this->isFollowUpRange($request)) {
+            FileStreamed::dispatch($disk, $path, $mimeType);
+        }
 
         $headers = [
             'Content-Type' => $mimeType,
@@ -88,6 +91,14 @@ class FileController
         }
 
         return $storage->response($path, $name, $headers, $disposition);
+    }
+
+    /** A Range request that does not start at byte 0 continues a view already counted. */
+    private function isFollowUpRange(Request $request): bool
+    {
+        $range = (string) $request->headers->get('Range', '');
+
+        return $range !== '' && ! preg_match('/^bytes=0-/i', trim($range));
     }
 
     private function fallbackName(string $name): string

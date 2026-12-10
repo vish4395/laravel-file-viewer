@@ -44,6 +44,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | F-07 | Archive limits | `archive.max_size`, `archive.max_entries` | Verified | `ViewerUiTest`; browser |
 | B-01 | PDF | Outline panel (nested, named and XYZ destinations, safe external links) and full-document print at 150 dpi (`Ctrl`+`P`) | Verified | `ViewerUiTest::test_pdf_viewer_has_outline_and_print`; browser (generated outline PDF with script-title and javascript: entry; print of 1-, 14- and 23-page PDFs) |
 | B-02 | Commands | `file-viewer:doctor`: platform, extensions, APP_KEY, stale/missing assets, routes, disks and allowlist, gate defined, renderers, privacy options; non-zero exit on problems; no credentials | Verified | `ApiTest` (2 doctor tests incl. secret values not printed); run against the workbench |
+| B-03 | Events | Server events: requested, authorized, denied (reason), renderer resolved/failed, opened, streamed (once per view), downloaded; no signed URLs in payloads; shared `LaravelFileViewer::guard()` for preview and stream checks | Verified | `EventsTest` (6 tests) |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 

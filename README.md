@@ -188,6 +188,32 @@ Run `php artisan file-viewer:formats` to list the renderers active in your app, 
 
 ---
 
+## 📣 Events
+
+The package dispatches Laravel events you can listen to for audit logs or analytics. Nothing is stored by the package itself. Payloads never contain signed URLs, which grant access to the file.
+
+| Event (`Vish4395\LaravelFileViewer\Events\…`) | When | Properties |
+|---|---|---|
+| `PreviewRequested` | A preview or file request arrives, before any check | `disk`, `path` |
+| `PreviewAuthorized` | The configured gate allowed access (only when `authorization.gate` is set) | `disk`, `path`, `context` (`preview` or `stream`) |
+| `PreviewDenied` | Access refused, just before the 403/404 | `disk`, `path`, `reason` (`invalid_path`, `disk_not_allowed`, `unauthorized`, `not_found`), `context` |
+| `RendererResolved` | A renderer was picked | `disk`, `path`, `mimeType`, `extension`, `renderer` (`null` = download page) |
+| `RendererFailed` | A renderer threw while building the page (the exception is rethrown) | `disk`, `path`, `renderer`, `exception` |
+| `PreviewOpened` | The viewer page was built | `disk`, `path`, `name`, `mimeType`, `size`, `renderer` |
+| `FileStreamed` | The file was served for viewing (range requests while seeking a video don't count again) | `disk`, `path`, `mimeType` |
+| `FileDownloaded` | The file was served as a download | `disk`, `path`, `name` |
+
+```php
+use Illuminate\Support\Facades\Event;
+use Vish4395\LaravelFileViewer\Events\FileDownloaded;
+
+Event::listen(function (FileDownloaded $event) {
+    AuditLog::create(['user_id' => auth()->id(), 'action' => 'download', 'path' => $event->path]);
+});
+```
+
+Failures that happen in the browser (for example a damaged file the JavaScript library cannot read) are reported by the frontend events, not by `RendererFailed`.
+
 ## 🧩 Custom renderers
 
 A renderer decides whether it supports a file and returns a view. The simplest way is a `ViewRenderer`:

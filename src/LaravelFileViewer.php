@@ -65,19 +65,8 @@ class LaravelFileViewer
     public static function makeFile(string $fileName, string $filePath, ?string $fileUrl = null, ?string $disk = null, array $fileData = [], ?int $expiresInMinutes = null): PreviewFile
     {
         $disk = $disk ?? (string) config('laravel-file-viewer.default_disk', 'public');
-        $path = PathGuard::check($filePath);
-
-        if ($path === null || ! PathGuard::allowsDisk($disk)) {
-            abort(404, __('file_not_found_or_deleted'));
-        }
-
-        static::authorize($disk, $path);
-
+        $path = static::guard($disk, $filePath, 'preview');
         $storage = Storage::disk($disk);
-
-        if (! $storage->exists($path)) {
-            abort(404, __('file_not_found_or_deleted'));
-        }
 
         $lastModified = null;
         try {
@@ -117,12 +106,57 @@ class LaravelFileViewer
         ];
 
         $renderer = static::renderers()->resolve($file);
+        $rendererName = $renderer?->name();
+
+        Events\RendererResolved::dispatch($file->disk, $file->path, $type, $file->extension, $rendererName);
 
         if ($renderer !== null) {
-            return $renderer->render($file, $viewData);
+            try {
+                $view = $renderer->render($file, $viewData);
+            } catch (\Throwable $e) {
+                Events\RendererFailed::dispatch($file->disk, $file->path, $renderer->name(), $e);
+
+                throw $e;
+            }
+        } else {
+            $view = static::fallbackView($viewData);
         }
 
-        return static::fallbackView($viewData);
+        Events\PreviewOpened::dispatch($file->disk, $file->path, $file->name, $type, $file->size, $rendererName);
+
+        return $view;
+    }
+
+    /**
+     * Runs every access check for a file (path safety, disk allowlist, gate, existence) and
+     * dispatches the matching events. Returns the normalized path or aborts with 403/404.
+     *
+     * @param  string  $context  "preview" or "stream"
+     */
+    public static function guard(string $disk, string $rawPath, string $context = 'preview'): string
+    {
+        Events\PreviewRequested::dispatch($disk, $rawPath);
+
+        $path = PathGuard::check($rawPath);
+
+        if ($path === null) {
+            Events\PreviewDenied::dispatch($disk, $rawPath, Events\PreviewDenied::REASON_INVALID_PATH, $context);
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        if (! PathGuard::allowsDisk($disk)) {
+            Events\PreviewDenied::dispatch($disk, $path, Events\PreviewDenied::REASON_DISK_NOT_ALLOWED, $context);
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        static::authorize($disk, $path, $context);
+
+        if (! Storage::disk($disk)->exists($path)) {
+            Events\PreviewDenied::dispatch($disk, $path, Events\PreviewDenied::REASON_NOT_FOUND, $context);
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        return $path;
     }
 
     /**
@@ -162,13 +196,20 @@ class LaravelFileViewer
     /**
      * Apply the configured authorization gate. The gate receives ($user, $disk, $path).
      */
-    public static function authorize(string $disk, string $path): void
+    public static function authorize(string $disk, string $path, string $context = 'preview'): void
     {
         $gate = config('laravel-file-viewer.authorization.gate');
 
-        if (is_string($gate) && $gate !== '') {
-            abort_unless(Gate::allows($gate, [$disk, $path]), 403);
+        if (! is_string($gate) || $gate === '') {
+            return;
         }
+
+        if (! Gate::allows($gate, [$disk, $path])) {
+            Events\PreviewDenied::dispatch($disk, $path, Events\PreviewDenied::REASON_UNAUTHORIZED, $context);
+            abort(403);
+        }
+
+        Events\PreviewAuthorized::dispatch($disk, $path, $context);
     }
 
     private static function expiry(?int $minutes): \DateTimeInterface
