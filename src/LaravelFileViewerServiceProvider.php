@@ -51,6 +51,7 @@ class LaravelFileViewerServiceProvider extends ServiceProvider
             $this->commands([
                 Console\InstallCommand::class,
                 Console\FormatsCommand::class,
+                Console\DoctorCommand::class,
             ]);
 
             $this->publishes([

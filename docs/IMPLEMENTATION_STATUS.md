@@ -43,6 +43,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | U-14 | Video/audio | Speed, picture-in-picture, unsupported-codec page | Verified | Browser (MP4, WAV, AVI) |
 | F-07 | Archive limits | `archive.max_size`, `archive.max_entries` | Verified | `ViewerUiTest`; browser |
 | B-01 | PDF | Outline panel (nested, named and XYZ destinations, safe external links) and full-document print at 150 dpi (`Ctrl`+`P`) | Verified | `ViewerUiTest::test_pdf_viewer_has_outline_and_print`; browser (generated outline PDF with script-title and javascript: entry; print of 1-, 14- and 23-page PDFs) |
+| B-02 | Commands | `file-viewer:doctor`: platform, extensions, APP_KEY, stale/missing assets, routes, disks and allowlist, gate defined, renderers, privacy options; non-zero exit on problems; no credentials | Verified | `ApiTest` (2 doctor tests incl. secret values not printed); run against the workbench |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 

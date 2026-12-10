@@ -184,7 +184,7 @@ Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser li
 
 > **ODF previews are content-faithful, not layout-faithful.** `.odt`, `.ods` and `.odp` files are converted to HTML in the browser: text, headings, inline formatting, lists, tables, images and spreadsheet cells come through, but page size and margins, headers and footers, text boxes and positioned images do not. Use a PDF when the exact layout matters.
 
-Run `php artisan file-viewer:formats` to list the renderers active in your app.
+Run `php artisan file-viewer:formats` to list the renderers active in your app, and `php artisan file-viewer:doctor` to check the installation: PHP and Laravel versions, `APP_KEY`, published assets (missing or out of date), routes, disks, the gate and privacy-relevant options. It exits with an error code when something is wrong, so it can run in a deploy script, and it never prints credentials.
 
 ---
 

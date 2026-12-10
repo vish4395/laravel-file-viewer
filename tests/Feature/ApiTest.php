@@ -4,6 +4,7 @@ namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Vish4395\LaravelFileViewer\Contracts\Renderer;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
@@ -239,6 +240,44 @@ class ApiTest extends TestCase
         if (! $existed) {
             $this->app['files']->deleteDirectory($published);
         }
+    }
+
+    public function test_doctor_passes_on_a_good_install_without_printing_secrets(): void
+    {
+        $published = public_path('vendor/laravel-file-viewer');
+        $existed = is_dir($published);
+        $this->artisan('file-viewer:install')->assertSuccessful();
+
+        config([
+            'filesystems.disks.s3' => ['driver' => 's3', 'key' => 'AKIA-SECRET-KEY', 'secret' => 'super-secret-value'],
+            'laravel-file-viewer.security.allowed_disks' => ['public', 's3'],
+        ]);
+        Gate::define('view-file', fn ($user = null) => true);
+        config(['laravel-file-viewer.authorization.gate' => 'view-file']);
+
+        $this->artisan('file-viewer:doctor')
+            ->expectsOutputToContain('Published assets')
+            ->expectsOutputToContain('Everything looks good')
+            ->doesntExpectOutputToContain('AKIA-SECRET-KEY')
+            ->doesntExpectOutputToContain('super-secret-value')
+            ->assertSuccessful();
+
+        if (! $existed) {
+            $this->app['files']->deleteDirectory($published);
+        }
+    }
+
+    public function test_doctor_fails_on_an_undefined_gate_and_unknown_disk(): void
+    {
+        config([
+            'laravel-file-viewer.authorization.gate' => 'no-such-ability',
+            'laravel-file-viewer.security.allowed_disks' => ['public', 'missing-disk'],
+        ]);
+
+        $this->artisan('file-viewer:doctor')
+            ->expectsOutputToContain('no-such-ability')
+            ->expectsOutputToContain('missing-disk')
+            ->assertFailed();
     }
 }
 

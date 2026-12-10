@@ -17,7 +17,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - Extension-based detection, so files whose MIME type is sniffed as generic (`application/zip`, `text/plain`, `application/octet-stream`) still reach the right viewer (DOCX/XLSX/PPTX/ODF/CSV/JSON/SVG).
 - More text and code formats routed to the code viewer (YAML, TOML, INI, XML, SQL, shell, PHP, TypeScript, Python, …), with syntax highlighting for all of them.
 - `$extension`, `$downloadUrl` and `$file` (`PreviewFile`) view variables.
-- Artisan commands `file-viewer:install` and `file-viewer:formats`.
+- Artisan commands `file-viewer:install`, `file-viewer:formats` and `file-viewer:doctor` (checks versions, extensions, `APP_KEY`, stale or missing assets, routes, disks, the gate and privacy options; fails with a non-zero exit code on problems; never prints credentials).
 - Config: `url_expiry`, `routes.prefix`, `routes.middleware`, `authorization.gate`, `security.*`, `stream.*`, `renderers.*`.
 - ODT/ODS/ODP previews using an ODF-only build of [officeParser](https://github.com/harshankur/officeParser) (MIT), converted to HTML in the browser and shown in a sandboxed iframe. Content-faithful, not layout-faithful: page layout, headers/footers and positioned images are not kept.
 - ZIP archive viewer with a folder tree and search; configurable Prism themes and a JSON/JS/HTML/CSS/XML formatter in the code viewer; `csv_row_limit`, `pptx_slides_scale` and `code_theme` options.
