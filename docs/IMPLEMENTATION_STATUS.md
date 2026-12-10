@@ -47,6 +47,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | B-03 | Events | Server events: requested, authorized, denied (reason), renderer resolved/failed, opened, streamed (once per view), downloaded; no signed URLs in payloads; shared `LaravelFileViewer::guard()` for preview and stream checks | Verified | `EventsTest` (6 tests) |
 | B-04 | Options and watermark | `ViewerOptions`: theme, downloadable, printable, fullscreen, watermark with user/date placeholders; fluent API, component, signed `opts` in preview URL; watermark follows fullscreen and prints | Verified | `ViewerOptionsTest` (10 tests incl. escaping and signature tamper); browser (PDF, PPTX, fullscreen move) |
 | B-05 | JS API and modal | `embed.js` (`FileViewer.create/open`, `data-file-viewer` links, gallery, `<dialog>` modal with focus return, `setTheme`, `close`, `destroy`), `@fileViewerScripts`; frontend events from viewer pages (same-origin postMessage) | Verified | `ViewerUiTest` (2 tests); browser `/js-api` demo (events, theme command, gallery 1/5→2/5, Esc closes and restores focus, destroy removes iframe) |
+| B-06 | Gallery | `->gallery()` page (`previewGallery` view): list, prev/next, keys incl. from inside the file, per-file guard, 404 when empty, no double watermark | Verified | `ViewerOptionsTest` (2 tests); browser `/gallery` (unsafe and missing entries dropped, 4 files navigated) |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 

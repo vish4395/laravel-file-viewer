@@ -75,6 +75,17 @@ class DocumentController extends Controller
 
 The file is streamed to the browser through a signed URL that expires after `url_expiry` minutes (60 by default; change it per preview with `->expiresIn(15)`). Use `->url($publicUrl)` if you would rather serve the file from your own URL.
 
+### Gallery
+
+```php
+return LaravelFileViewer::disk('s3')
+    ->name('Claim #4821')
+    ->gallery([$claim->photo, ['path' => $claim->pdf, 'name' => 'Claim form.pdf'], $claim->invoice])
+    ->render();
+```
+
+One page with a file list and previous/next buttons (`←`/`→` on the page, `[`/`]` or `Alt`+`←`/`→` from inside a file). Each file is checked like a single preview: files the gate refuses, unsafe paths and missing files are left out, and the page returns 404 if none remain. Display options and the watermark apply to every file.
+
 ### Display options
 
 ```php

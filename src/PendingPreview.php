@@ -5,6 +5,8 @@ namespace Vish4395\LaravelFileViewer;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Fluent builder: LaravelFileViewer::disk('s3')->file($path)->name('Report')->render().
@@ -26,6 +28,9 @@ class PendingPreview implements Responsable
 
     /** @var array<string, mixed> */
     protected array $options = [];
+
+    /** @var list<array{path: string, name: ?string}>|null */
+    protected ?array $gallery = null;
 
     public function disk(?string $disk): static
     {
@@ -144,6 +149,27 @@ class PendingPreview implements Responsable
         return ViewerOptions::normalize($this->options);
     }
 
+    /**
+     * Preview several files on one page, with a file list and previous/next navigation.
+     * Each entry is a path, or ['path' => ..., 'name' => ...]. Files the user may not open
+     * (gate, path rules, missing files) are left out; if none remain the page is a 404.
+     *
+     * @param  iterable<int, string|array{path: string, name?: string}>  $files
+     */
+    public function gallery(iterable $files): static
+    {
+        $this->gallery = [];
+
+        foreach ($files as $file) {
+            $path = is_array($file) ? (string) ($file['path'] ?? '') : (string) $file;
+            if ($path !== '') {
+                $this->gallery[] = ['path' => $path, 'name' => is_array($file) && isset($file['name']) ? (string) $file['name'] : null];
+            }
+        }
+
+        return $this;
+    }
+
     public function toFile(): PreviewFile
     {
         return LaravelFileViewer::makeFile(
@@ -158,7 +184,45 @@ class PendingPreview implements Responsable
 
     public function render(): View
     {
+        if ($this->gallery !== null) {
+            return $this->renderGallery();
+        }
+
         return LaravelFileViewer::render($this->toFile(), $this->options);
+    }
+
+    protected function renderGallery(): View
+    {
+        $disk = $this->resolvedDisk();
+        $items = [];
+
+        foreach ($this->gallery as $entry) {
+            try {
+                $path = LaravelFileViewer::guard($disk, $entry['path'], 'preview');
+            } catch (HttpException) {
+                continue;
+            }
+
+            $name = $entry['name'] ?? basename($path);
+            $mime = PreviewFile::resolveMimeType((string) Storage::disk($disk)->mimeType($path), $path);
+            $items[] = [
+                'name' => $name,
+                'extension' => PreviewFile::extensionOf($path),
+                'iconClass' => LaravelFileViewer::getIconClass($mime),
+                'url' => LaravelFileViewer::previewUrl($disk, $path, $name, $this->fileData, $this->expiresInMinutes, $this->options),
+            ];
+        }
+
+        abort_if($items === [], 404, __('file_not_found_or_deleted'));
+
+        $viewer = ViewerOptions::resolve($this->options);
+        $viewer['watermark'] = null; // each file's page draws its own
+
+        return view('laravel-file-viewer::previewGallery', [
+            'items' => $items,
+            'viewer' => $viewer,
+            'title' => $this->name,
+        ]);
     }
 
     /**

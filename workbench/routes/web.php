@@ -78,3 +78,8 @@ Route::get('/js-api', fn () => view('demo::js-api', [
         ->map(fn ($p) => ['name' => $p, 'url' => LaravelFileViewer::disk('samples')->file($p)->previewUrl()])
         ->values(),
 ]));
+
+// Gallery mode: several files on one page.
+Route::get('/gallery', fn () => LaravelFileViewer::disk('samples')
+    ->name('Sample gallery')
+    ->gallery(['rich-paper.pdf', 'photo-coast.jpg', 'animated-deck.pptx', 'rich-demo.docx', '../secret.txt', 'missing.pdf']));

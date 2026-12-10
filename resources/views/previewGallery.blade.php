@@ -1,0 +1,111 @@
+@extends('laravel-file-viewer::layouts.blank_app_no_logo', ['page_title' => $title ?? __('Gallery')])
+
+@push('styles')
+<style>
+    .fv-gallery-list { width: 260px; gap: 2px; padding: 8px 8px 24px; }
+    .fv-gallery-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--fv-text); font: 13px/1.35 var(--fv-font); text-align: left; cursor: pointer; }
+    .fv-gallery-item:hover { background: var(--fv-hover, rgba(127,127,127,.12)); }
+    .fv-gallery-item:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: -2px; }
+    .fv-gallery-item[aria-current="true"] { background: color-mix(in srgb, var(--fv-accent) 16%, transparent); font-weight: 600; }
+    .fv-gallery-item i { flex: 0 0 18px; color: var(--fv-muted); text-align: center; }
+    .fv-gallery-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fv-gallery-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--fv-bg); }
+    .fv-gallery-count { font-variant-numeric: tabular-nums; }
+</style>
+@endpush
+
+@section('content')
+<div class="fv-app">
+    <header class="fv-header">
+        <div class="fv-badge" data-kind="file" aria-hidden="true"><i class="fa-solid fa-images"></i></div>
+        <div class="fv-heading">
+            <h1 class="fv-title" id="fv-gallery-title">{{ $items[0]['name'] }}</h1>
+            <p class="fv-meta"><span>{{ $title ?? __('Gallery') }}</span><span class="fv-gallery-count" id="fv-gallery-count" aria-live="polite">1 / {{ count($items) }}</span></p>
+        </div>
+        <nav class="fv-actions" aria-label="{{ __('Gallery navigation') }}">
+            <button type="button" class="fv-btn" data-gallery="list" aria-label="{{ __('Files') }}" data-tip="{{ __('Files') }}" aria-controls="fv-gallery-list" aria-pressed="true"><i class="fa-solid fa-list" aria-hidden="true"></i></button>
+            <button type="button" class="fv-btn" data-gallery="prev" aria-label="{{ __('Previous file') }}" data-tip="{{ __('Previous file') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="fv-btn" data-gallery="next" aria-label="{{ __('Next file') }}" data-tip="{{ __('Next file') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            @if (config('laravel-file-viewer.ui.theme_switcher', true))
+                <button type="button" class="fv-btn" data-fv-action="theme" aria-label="{{ __('Theme') }}" data-tip="{{ __('Theme') }}"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+            @endif
+        </nav>
+    </header>
+
+    <main class="fv-main">
+        <nav class="fv-sidebar fv-gallery-list" id="fv-gallery-list" aria-label="{{ __('Files') }}">
+            @foreach ($items as $i => $item)
+                <button type="button" class="fv-gallery-item" data-index="{{ $i }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}" title="{{ $item['name'] }}">
+                    <i class="{{ $item['iconClass'] }}" aria-hidden="true"></i><span>{{ $item['name'] }}</span>
+                </button>
+            @endforeach
+        </nav>
+        <div class="fv-stage">
+            <iframe class="fv-gallery-frame" id="fv-gallery-frame" src="{{ $items[0]['url'] }}" title="{{ $items[0]['name'] }}" allow="fullscreen"></iframe>
+        </div>
+    </main>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+(function () {
+    var UI = window.FileViewerUI;
+    var items = @json(array_map(fn ($i) => ['name' => $i['name'], 'url' => $i['url']], $items));
+    var frame = document.getElementById('fv-gallery-frame');
+    var list = document.getElementById('fv-gallery-list');
+    var buttons = list.querySelectorAll('.fv-gallery-item');
+    var title = document.getElementById('fv-gallery-title');
+    var count = document.getElementById('fv-gallery-count');
+    var prev = document.querySelector('[data-gallery="prev"]');
+    var next = document.querySelector('[data-gallery="next"]');
+    var current = 0;
+
+    function go(index) {
+        if (index < 0 || index >= items.length || index === current) return;
+        buttons[current].setAttribute('aria-current', 'false');
+        current = index;
+        buttons[current].setAttribute('aria-current', 'true');
+        frame.src = items[current].url;
+        frame.title = items[current].name;
+        title.textContent = items[current].name;
+        count.textContent = (current + 1) + ' / ' + items.length;
+        UI.scrollWithin(list, buttons[current]);
+        sync();
+        UI.emit('file-change', { index: current, total: items.length, name: items[current].name });
+    }
+
+    function sync() {
+        prev.disabled = current === 0;
+        next.disabled = current === items.length - 1;
+    }
+
+    list.addEventListener('click', function (e) {
+        var b = e.target.closest('.fv-gallery-item');
+        if (b) go(Number(b.getAttribute('data-index')));
+    });
+    prev.addEventListener('click', function () { go(current - 1); });
+    next.addEventListener('click', function () { go(current + 1); });
+    document.querySelector('[data-gallery="list"]').addEventListener('click', function () {
+        list.hidden = !list.hidden;
+        this.setAttribute('aria-pressed', list.hidden ? 'false' : 'true');
+    });
+    if (window.innerWidth < 900) { list.hidden = true; document.querySelector('[data-gallery="list"]').setAttribute('aria-pressed', 'false'); }
+
+    // Arrow keys work while focus is on the gallery page; inside a file they belong to its viewer.
+    // Alt+←/→ (or [ and ]) switch files from anywhere, including inside the file.
+    function onKey(e) {
+        var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+        if (typing) return;
+        var inGallery = e.currentTarget === document;
+        if ((e.altKey && e.key === 'ArrowLeft') || e.key === '[' || (inGallery && !e.altKey && e.key === 'ArrowLeft')) { e.preventDefault(); go(current - 1); }
+        if ((e.altKey && e.key === 'ArrowRight') || e.key === ']' || (inGallery && !e.altKey && e.key === 'ArrowRight')) { e.preventDefault(); go(current + 1); }
+    }
+    document.addEventListener('keydown', onKey);
+    frame.addEventListener('load', function () {
+        try { frame.contentDocument.addEventListener('keydown', onKey); } catch (err) { /* cross-origin file */ }
+    });
+    sync();
+})();
+</script>
+@endpush

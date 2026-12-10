@@ -4,6 +4,8 @@ namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
 use Vish4395\LaravelFileViewer\Tests\TestCase;
 use Vish4395\LaravelFileViewer\ViewerOptions;
@@ -117,5 +119,30 @@ class ViewerOptionsTest extends TestCase
         preg_match('/src="([^"]+)"/', $html, $m);
         parse_str((string) parse_url(html_entity_decode($m[1]), PHP_URL_QUERY), $query);
         $this->assertSame(['theme' => 'dark', 'download' => false, 'watermark' => 'Draft'], json_decode($query['opts'], true));
+    }
+
+    public function test_gallery_lists_allowed_files_with_signed_preview_urls(): void
+    {
+        $this->putFile('a.pdf', $this->pdfBytes());
+        $this->putFile('b.txt', 'hello');
+
+        $html = LaravelFileViewer::disk('public')->gallery(['a.pdf', ['path' => 'b.txt', 'name' => 'Notes'], '../x', 'missing.pdf'])
+            ->watermark('Draft')->render()->render();
+
+        $this->assertSame(2, substr_count($html, 'class="fv-gallery-item"'));
+        $this->assertStringContainsString('Notes', $html);
+        $this->assertStringContainsString('laravel-file-viewer/preview?', $html);
+        // Each file page draws the watermark; the gallery shell does not add a second one.
+        $this->assertStringNotContainsString('data-fv-watermark', $html);
+    }
+
+    public function test_gallery_respects_the_gate_and_404s_when_nothing_is_left(): void
+    {
+        $this->putFile('a.pdf', $this->pdfBytes());
+        Gate::define('view-file', fn ($user = null) => false);
+        config(['laravel-file-viewer.authorization.gate' => 'view-file']);
+
+        $this->expectException(HttpException::class);
+        LaravelFileViewer::disk('public')->gallery(['a.pdf'])->render();
     }
 }
