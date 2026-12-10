@@ -19,7 +19,7 @@ From any storage disk, private by default, fully self-hosted.
 [![License](https://img.shields.io/github/license/vish4395/laravel-file-viewer?style=for-the-badge&color=111827)](LICENSE.md)
 [![GitHub Stars](https://img.shields.io/github/stars/vish4395/laravel-file-viewer?style=for-the-badge&color=F0263F)](https://github.com/vish4395/laravel-file-viewer/stargazers)
 
-**[Quick start](#-quick-start)** · **[Formats](#-supported-file-types)** · **[Screenshots](#-screenshots)** · **[Configuration](#%EF%B8%8F-configuration)** · **[AI agents](#-use-it-with-ai-coding-agents)** · **[FAQ](#-faq)**
+**[Documentation](docs/README.md)** · **[Quick start](#-quick-start)** · **[Formats](#-supported-file-types)** · **[Screenshots](#-screenshots)** · **[Configuration](#%EF%B8%8F-configuration)** · **[AI agents](#-use-it-with-ai-coding-agents)** · **[FAQ](#-faq)**
 
 <img src="docs/brand/og-image.png" alt="Laravel File Viewer previewing a PDF and a PowerPoint presentation" width="100%">
 
@@ -51,6 +51,14 @@ It works with PHP 8.2+ and Laravel 11, 12 and 13. Files are streamed through sig
 - 🔍 Rich viewers: PDF with thumbnails, outline, search, zoom and printing; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV and spreadsheet tables; code with line numbers; Markdown with a split source / rendered preview; JSON and XML trees; a log viewer with level filters
 - 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen, theme)
 - 🔌 Auto-discovered
+
+---
+
+## 📚 Documentation
+
+The full guides are in **[docs/](docs/README.md)**:
+
+[Getting started](docs/guide/getting-started.md) · [Usage](docs/guide/usage.md) · [Display options](docs/guide/display-options.md) · [File sources](docs/guide/file-sources.md) · [Security](docs/guide/security.md) · [Formats](docs/guide/formats.md) · [Conversion and thumbnails](docs/guide/conversion-and-thumbnails.md) · [JavaScript API](docs/guide/javascript-api.md) · [Events](docs/guide/events.md) · [Custom renderers](docs/guide/custom-renderers.md) · [Configuration](docs/guide/configuration.md) · [Artisan commands](docs/guide/artisan-commands.md) · [Troubleshooting](docs/guide/troubleshooting.md) · [AI agents](docs/guide/ai-agents.md) · [Integrations](docs/integrations.md)
 
 ---
 
@@ -198,7 +206,7 @@ Install only the programs you need (the core viewer needs none of them):
 | ImageMagick | TIFF/HEIC/PSD → PNG | `brew install imagemagick` | `apt install imagemagick` |
 | poppler (`pdftoppm`) | PDF thumbnails | `brew install poppler` | `apt install poppler-utils` |
 
-Then list them in `conversion.converters` and run `php artisan file-viewer:doctor` to confirm they are found.
+All three converters are listed in `conversion.converters` by default, so setting `FILE_VIEWER_CONVERSION=true` is enough when the programs are on `PATH` (otherwise set `FILE_VIEWER_LIBREOFFICE`, `FILE_VIEWER_FFMPEG`, `FILE_VIEWER_IMAGEMAGICK` or `FILE_VIEWER_PDFTOPPM` to their full paths). Run `php artisan file-viewer:doctor` to confirm they are found.
 
 - The converted copy is cached on `conversion.cache_disk` under a key of the file's disk, path, size, modification time and converter version, and is served only through the original file's signed URL, after its gate passes. Downloads still give the original.
 - Programs run without a shell, with fixed input names (your file names never reach a command line), in a private temporary directory removed afterwards, with a timeout (`conversion.timeout`), size limits (`conversion.max_size`) and a minimal environment. FFmpeg may read only the local input with the one demuxer its extension implies; LibreOffice gets a fresh profile per job with macros off and link updates disabled.

@@ -12,6 +12,7 @@ Key facts:
 - Ships Laravel Boost guidelines (resources/boost/guidelines/core.blade.php) for AI coding agents.
 
 ## Docs
+- [Documentation index](https://github.com/vish4395/laravel-file-viewer/blob/master/docs/README.md): guides for usage, security, formats, configuration, JavaScript API, events, troubleshooting
 - [README](https://github.com/vish4395/laravel-file-viewer/blob/master/README.md): features, installation, API, configuration, supported formats, FAQ
 - [Upgrading](https://github.com/vish4395/laravel-file-viewer/blob/master/UPGRADING.md): from v2 to v3
 - [Changelog](https://github.com/vish4395/laravel-file-viewer/blob/master/CHANGELOG.md)
