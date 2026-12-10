@@ -7,6 +7,8 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 Upgrade guide: [UPGRADING.md](UPGRADING.md).
 
 ### Added
+- **AI agent guidelines**: [Laravel Boost](https://laravel.com/docs/boost) guidelines in `resources/boost/guidelines/core.blade.php` (picked up by `php artisan boost:install`), and an `llms.txt` summary in the repository.
+- **New look**: logo, social preview image and a redesigned README with a comparison table and FAQ (`docs/brand/`).
 - **Private files**: when no `fileUrl` is given, files are streamed through a new signed, expiring route (`laravel-file-viewer.file`). Local disks support HTTP range requests (video seeking), `ETag` and `Last-Modified`; S3-like disks can redirect to temporary URLs (`stream.use_temporary_urls`).
 - **Authorization gate** (`authorization.gate`), checked when the preview renders and again on every file and preview request.
 - **Fluent API**: `LaravelFileViewer::disk('s3')->file($path)->name()->metadata()->expiresIn()->render()`. The builder can also be returned from a controller, and gives `previewUrl()` / `streamUrl()`.

@@ -19,3 +19,4 @@
 /resources/assets/** linguist-vendored
 /resources/assets/file-viewer/** -linguist-vendored
 /AGENTS.md          export-ignore
+/llms.txt           export-ignore

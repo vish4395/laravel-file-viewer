@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Laravel File Viewer social preview</title>
+<!-- Source of og-image.png (1280x640). Render: node render.mjs -->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:640px}
+body{font-family:Inter,"SF Pro Display",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0A0D16;color:#F8FAFC;overflow:hidden;position:relative}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 90% at 30% 50%,#000 30%,transparent 80%)}
+.glow{position:absolute;width:760px;height:760px;border-radius:50%;filter:blur(110px);opacity:.55}
+.g1{left:-260px;top:-300px;background:#F0263F}
+.g2{right:-300px;bottom:-420px;background:#7C3AED;opacity:.35}
+.left{position:absolute;left:84px;top:86px;width:600px}
+.brand{display:flex;align-items:center;gap:20px}
+.brand img{width:88px;height:88px;filter:drop-shadow(0 18px 40px rgba(240,38,63,.45))}
+.eyebrow{font-size:20px;font-weight:600;letter-spacing:5px;color:#FF6B57}
+.name{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1}
+h1{margin-top:44px;font-size:58px;line-height:1.05;font-weight:800;letter-spacing:-2px}
+h1 span{background:linear-gradient(90deg,#FF6B57,#F0263F 45%,#C026D3);-webkit-background-clip:text;color:transparent}
+p{margin-top:22px;font-size:23px;line-height:1.45;color:#A5B0C3}
+.chips{margin-top:34px;display:flex;flex-wrap:wrap;gap:10px;width:560px}
+.chip{font-size:15px;font-weight:700;letter-spacing:1px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#E2E8F0}
+.foot{position:absolute;left:84px;bottom:46px;font-size:19px;color:#7C879B;font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.foot b{color:#E2E8F0;font-weight:500}
+.shot{position:absolute;right:-70px;top:96px;width:620px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 8px rgba(255,255,255,.03);transform:perspective(1600px) rotateY(-14deg) rotateX(4deg);background:#111}
+.bar{height:34px;background:#161B27;display:flex;align-items:center;gap:8px;padding:0 14px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#3A4254}
+.bar i:first-child{background:#FF5F57}.bar i:nth-child(2){background:#FEBC2E}.bar i:nth-child(3){background:#28C840}
+.shot img{display:block;width:100%}
+.shot2{top:330px;right:120px;width:380px;transform:perspective(1600px) rotateY(-14deg) rotateX(4deg) translateZ(60px)}
+</style></head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div>
+<div class="left">
+  <div class="brand"><img src="logo-mark.svg" alt=""><div><div class="eyebrow">LARAVEL</div><div class="name">File Viewer</div></div></div>
+  <h1>Preview <span>any file</span><br>in your Laravel app</h1>
+  <p>PDF, Office, images, video, code, archives, 3D, email and more. Self-hosted, private by default.</p>
+  <div class="chips"><span class="chip">PDF</span><span class="chip">DOCX</span><span class="chip">XLSX</span><span class="chip">PPTX</span><span class="chip">MP4</span><span class="chip">MD</span><span class="chip">ZIP</span><span class="chip">GLB</span><span class="chip">EML</span><span class="chip">EPUB</span><span class="chip">+ MORE</span></div>
+</div>
+<div class="foot">$ <b>composer require vish4395/laravel-file-viewer</b></div>
+<div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="../screenshots/pdf.png" alt=""></div>
+<div class="shot shot2"><div class="bar"><i></i><i></i><i></i></div><img src="../screenshots/pptx.png" alt=""></div>
+</body></html>
