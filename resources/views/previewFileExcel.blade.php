@@ -8,6 +8,26 @@
     .fv-xls-find .fv-count { min-width: 90px; font-size: 12px; color: var(--fv-muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
     .fv-xls-find .fv-btn { min-width: 32px; height: 32px; }
     .fv-xls-find-open { position: absolute; top: 4px; right: 12px; z-index: 5; background: var(--fv-surface); border: 1px solid var(--fv-border); }
+    .fv-xls-table-open { position: absolute; top: 4px; right: 52px; z-index: 5; background: var(--fv-surface); border: 1px solid var(--fv-border); }
+    .fv-xls-table-open[aria-pressed="true"] { background: var(--fv-accent); color: #fff; border-color: var(--fv-accent); }
+    .fv-xls-table { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; background: var(--fv-surface); color: var(--fv-text); }
+    .fv-xls-tbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 100px 8px 12px; border-bottom: 1px solid var(--fv-border); font: 13px var(--fv-font); }
+    .fv-xls-tbar select, .fv-xls-tbar input[type="search"] { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--fv-border); background: var(--fv-surface-2); color: var(--fv-text); font: 13px var(--fv-font); }
+    .fv-xls-tbar input[type="search"] { width: 220px; }
+    .fv-xls-tbar label.fv-check { display: inline-flex; align-items: center; gap: 6px; color: var(--fv-muted); }
+    .fv-xls-tcount { color: var(--fv-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .fv-xls-scroll { flex: 1; overflow: auto; }
+    .fv-xls-grid { border-collapse: separate; border-spacing: 0; font: 13px/1.45 var(--fv-font); min-width: 100%; }
+    .fv-xls-grid th, .fv-xls-grid td { padding: 6px 12px; border-bottom: 1px solid var(--fv-border); border-right: 1px solid var(--fv-border); white-space: pre-wrap; max-width: 420px; vertical-align: top; text-align: start; }
+    .fv-xls-grid thead th { position: sticky; top: 0; z-index: 1; background: var(--fv-surface-2); font-weight: 600; }
+    .fv-xls-grid thead th button { all: unset; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .fv-xls-grid thead th button:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: 2px; }
+    .fv-xls-grid thead th i { font-size: 10px; color: var(--fv-muted); }
+    .fv-xls-grid .fv-rownum { width: 1%; white-space: nowrap; position: sticky; left: 0; background: var(--fv-surface-2); color: var(--fv-muted); text-align: end; font-variant-numeric: tabular-nums; user-select: none; }
+    .fv-xls-grid thead .fv-rownum { z-index: 2; }
+    .fv-xls-grid td.is-num { text-align: end; font-variant-numeric: tabular-nums; }
+    .fv-xls-grid mark { background: rgba(250, 204, 21, .45); color: inherit; border-radius: 2px; }
+    @media (max-width: 640px) { .fv-xls-tbar { padding-right: 12px; } .fv-xls-tbar input[type="search"] { width: 100%; } }
 </style>
 @endpush
 
@@ -32,6 +52,18 @@
                 <button type="button" class="fv-btn" data-xfind="close" aria-label="{{ __('Close search') }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </form>
             <button type="button" class="fv-btn fv-xls-find-open" id="fv-xls-find-open" hidden aria-label="{{ __('Find in workbook (Ctrl+F)') }}" data-tip="{{ __('Find (Ctrl+F)') }}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            <button type="button" class="fv-btn fv-xls-table-open" id="fv-xls-table-open" hidden aria-pressed="false" aria-controls="fv-xls-table" aria-label="{{ __('Table view: sort and filter (T)') }}" data-tip="{{ __('Table view: sort and filter (T)') }}"><i class="fa-solid fa-filter" aria-hidden="true"></i></button>
+            <section class="fv-xls-table" id="fv-xls-table" hidden aria-label="{{ __('Table view') }}">
+                <div class="fv-xls-tbar">
+                    <label class="fv-sr-only" for="fv-xls-tsheet">{{ __('Sheet') }}</label>
+                    <select id="fv-xls-tsheet"></select>
+                    <label class="fv-check"><input type="checkbox" id="fv-xls-theader" checked> {{ __('First row is a header') }}</label>
+                    <label class="fv-sr-only" for="fv-xls-tq">{{ __('Filter rows') }}</label>
+                    <input type="search" id="fv-xls-tq" placeholder="{{ __('Filter rows') }}" autocomplete="off">
+                    <span class="fv-xls-tcount" id="fv-xls-tcount" aria-live="polite"></span>
+                </div>
+                <div class="fv-xls-scroll" id="fv-xls-tscroll" tabindex="0"><table class="fv-xls-grid" id="fv-xls-grid"></table></div>
+            </section>
             <iframe id="fv-excel-frame" sandbox="allow-scripts" title="{{ $fileName }}" hidden
                     style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff"></iframe>
         </div>
@@ -186,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
         findCount.textContent = lastQuery ? '…' : '';
         if (lastQuery) frame.contentWindow.postMessage({ type: 'fv-find', q: lastQuery }, '*');
     }
-    function openFind() { if (frame.hidden) return; findOpen.hidden = true; findForm.hidden = false; findInput.focus(); findInput.select(); }
+    function openFind() { if (frame.hidden || !document.getElementById('fv-xls-table').hidden) return; findOpen.hidden = true; findForm.hidden = false; findInput.focus(); findInput.select(); }
     function closeFind() { findForm.hidden = true; findOpen.hidden = false; findInput.value = ''; lastQuery = ''; findCount.textContent = ''; }
     var findTimer;
     findInput.addEventListener('input', function () { clearTimeout(findTimer); findTimer = setTimeout(function () { search(findInput.value); }, 300); });
@@ -205,10 +237,142 @@ document.addEventListener('DOMContentLoaded', function () {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openFind(); }
     });
 
+
+    /* ---------- Table view: sort and filter the parsed data (all text goes in as text) ---------- */
+    var tableBtn = document.getElementById('fv-xls-table-open');
+    var tablePane = document.getElementById('fv-xls-table');
+    var tSheet = document.getElementById('fv-xls-tsheet');
+    var tHeader = document.getElementById('fv-xls-theader');
+    var tQuery = document.getElementById('fv-xls-tq');
+    var tCount = document.getElementById('fv-xls-tcount');
+    var tGrid = document.getElementById('fv-xls-grid');
+    var tScroll = document.getElementById('fv-xls-tscroll');
+    var TPAGE = 1000;
+    var tt = { rows: @json(__('rows')), none: @json(__('No matches')), more: @json(__('Show :n more')), column: @json(__('Column :n')) };
+    var grid = null, sortCol = -1, sortDir = 0, tShown = TPAGE, tq = '';
+
+    function cellText(v) {
+        if (v === null || v === undefined) return '';
+        if (typeof v !== 'object') return String(v);
+        if (v.m !== undefined && v.m !== null) return String(v.m);
+        if (v.ct && Array.isArray(v.ct.s)) return v.ct.s.map(function (p) { return p && p.v !== undefined ? String(p.v) : ''; }).join('');
+        return v.v !== undefined && v.v !== null ? String(v.v) : '';
+    }
+    function sheetGrid(sheet) {
+        var rows = [], maxC = -1;
+        (sheet.celldata || []).forEach(function (cell) {
+            var text = cellText(cell.v);
+            if (text === '') return;
+            (rows[cell.r] = rows[cell.r] || [])[cell.c] = text;
+            if (cell.c > maxC) maxC = cell.c;
+        });
+        var out = [];
+        for (var r = 0; r < rows.length; r++) {
+            var row = rows[r] || [], line = [];
+            for (var c = 0; c <= maxC; c++) line.push(row[c] === undefined ? '' : row[c]);
+            out.push({ n: r + 1, cells: line, lower: line.join('\u0001').toLowerCase() });
+        }
+        while (out.length && !out[out.length - 1].lower.replace(/\u0001/g, '')) out.pop();
+        return { cols: maxC + 1, rows: out };
+    }
+    var NUM = /^-?[\d\s,]*\.?\d+(?:e[+-]?\d+)?%?$/i;
+    function asNumber(s) { return NUM.test(s.trim()) ? parseFloat(s.replace(/[\s,%]/g, '')) : NaN; }
+
+    function mark(td, text) {
+        if (!tq) { td.textContent = text; return; }
+        var lower = text.toLowerCase(), i = 0, at;
+        while ((at = lower.indexOf(tq, i)) !== -1) {
+            td.appendChild(document.createTextNode(text.slice(i, at)));
+            var m = document.createElement('mark'); m.textContent = text.slice(at, at + tq.length); td.appendChild(m);
+            i = at + tq.length;
+        }
+        td.appendChild(document.createTextNode(text.slice(i)));
+    }
+
+    function renderTable() {
+        tGrid.textContent = '';
+        if (!grid) return;
+        var header = tHeader.checked && grid.rows.length ? grid.rows[0] : null;
+        var body = header ? grid.rows.slice(1) : grid.rows.slice();
+        if (tq) body = body.filter(function (r) { return r.lower.indexOf(tq) !== -1; });
+        if (sortCol >= 0 && sortDir) {
+            var numeric = body.every(function (r) { var v = r.cells[sortCol]; return v === '' || !isNaN(asNumber(v)); });
+            var collator = new Intl.Collator(document.documentElement.lang || undefined, { numeric: true, sensitivity: 'base' });
+            body.sort(function (a, b) {
+                var x = a.cells[sortCol], y = b.cells[sortCol];
+                if (x === '' || y === '') return x === y ? 0 : (x === '' ? 1 : -1); // blanks last
+                return (numeric ? asNumber(x) - asNumber(y) : collator.compare(x, y)) * sortDir;
+            });
+        }
+        tCount.textContent = body.length ? body.length.toLocaleString(document.documentElement.lang) + ' ' + tt.rows : tt.none;
+
+        var thead = document.createElement('thead'), hr = document.createElement('tr');
+        var corner = document.createElement('th'); corner.className = 'fv-rownum'; corner.textContent = '#'; hr.appendChild(corner);
+        for (var c = 0; c < grid.cols; c++) {
+            var th = document.createElement('th');
+            th.setAttribute('aria-sort', sortCol === c && sortDir ? (sortDir > 0 ? 'ascending' : 'descending') : 'none');
+            var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-col', c);
+            b.appendChild(document.createTextNode((header && header.cells[c]) || tt.column.replace(':n', String.fromCharCode(65 + (c % 26)) + (c >= 26 ? Math.floor(c / 26) : ''))));
+            var icon = document.createElement('i');
+            icon.className = 'fa-solid ' + (sortCol === c && sortDir ? (sortDir > 0 ? 'fa-arrow-up' : 'fa-arrow-down') : 'fa-sort');
+            icon.setAttribute('aria-hidden', 'true');
+            b.appendChild(icon); th.appendChild(b); hr.appendChild(th);
+        }
+        thead.appendChild(hr); tGrid.appendChild(thead);
+
+        var tbody = document.createElement('tbody'), frag = document.createDocumentFragment();
+        body.slice(0, tShown).forEach(function (r) {
+            var tr = document.createElement('tr');
+            var num = document.createElement('td'); num.className = 'fv-rownum'; num.textContent = r.n; tr.appendChild(num);
+            r.cells.forEach(function (text) {
+                var td = document.createElement('td');
+                if (text !== '' && !isNaN(asNumber(text))) td.className = 'is-num';
+                mark(td, text);
+                tr.appendChild(td);
+            });
+            frag.appendChild(tr);
+        });
+        tbody.appendChild(frag); tGrid.appendChild(tbody);
+        if (body.length > tShown) {
+            var more = document.createElement('button');
+            more.type = 'button'; more.className = 'fv-btn fv-btn--outline'; more.style.margin = '12px';
+            more.textContent = tt.more.replace(':n', Math.min(TPAGE, body.length - tShown).toLocaleString());
+            more.addEventListener('click', function () { tShown += TPAGE; renderTable(); });
+            var cap = document.createElement('caption'); cap.style.captionSide = 'bottom'; cap.style.textAlign = 'start'; cap.appendChild(more);
+            tGrid.appendChild(cap);
+        }
+    }
+    function loadSheet(i) { grid = sheetGrid(sheets[i]); sortCol = -1; sortDir = 0; tShown = TPAGE; renderTable(); tScroll.scrollTop = 0; }
+    function setTable(open) {
+        if (!sheets) return;
+        if (open && !tSheet.options.length) {
+            sheets.forEach(function (sh, i) { var o = document.createElement('option'); o.value = i; o.textContent = sh.name || ('Sheet ' + (i + 1)); tSheet.appendChild(o); });
+            loadSheet(0);
+        }
+        tablePane.hidden = !open;
+        tableBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+        findOpen.hidden = open || !findForm.hidden;
+        if (open) { findForm.hidden = true; tQuery.focus(); }
+    }
+    tableBtn.addEventListener('click', function () { setTable(tablePane.hidden); });
+    tSheet.addEventListener('change', function () { loadSheet(Number(tSheet.value)); });
+    tHeader.addEventListener('change', function () { sortCol = -1; sortDir = 0; renderTable(); });
+    var tTimer;
+    tQuery.addEventListener('input', function () { clearTimeout(tTimer); tTimer = setTimeout(function () { tq = tQuery.value.trim().toLowerCase(); tShown = TPAGE; renderTable(); }, 200); });
+    tGrid.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-col]');
+        if (!b) return;
+        var c = Number(b.getAttribute('data-col'));
+        // Click cycles ascending → descending → original order.
+        if (sortCol !== c) { sortCol = c; sortDir = 1; } else { sortDir = sortDir === 1 ? -1 : (sortDir === -1 ? 0 : 1); }
+        renderTable();
+    });
+    UI.keys({ t: function () { if (!tableBtn.hidden) setTable(tablePane.hidden); } });
+
     window.addEventListener('message', function (event) {
         if (event.source !== frame.contentWindow || !event.data) return;
         if (event.data.type === 'fv-ready') { frameReady = true; deliver(); }
-        if (event.data.type === 'fv-rendered') { UI.state(stage, false); frame.hidden = false; findOpen.hidden = false; }
+        if (event.data.type === 'fv-rendered') { UI.state(stage, false); frame.hidden = false; findOpen.hidden = false; tableBtn.hidden = false; }
         if (event.data.type === 'fv-found' && event.data.q === lastQuery) {
             hits = Array.isArray(event.data.results) ? event.data.results : [];
             hitIndex = -1;

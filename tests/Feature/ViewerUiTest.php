@@ -217,4 +217,15 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString("parseFromString(text, 'application/xml')", $html);
         $this->assertStringNotContainsString('id="fv-log-pane"', $html);
     }
+
+    public function test_spreadsheet_table_view_sorts_and_filters_as_text(): void
+    {
+        $html = $this->render('book.xlsx', 'PK');
+
+        $this->assertStringContainsString('id="fv-xls-table"', $html);
+        $this->assertStringContainsString('id="fv-xls-table-open"', $html);
+        // Cell text is inserted as text in the parent page, never as HTML.
+        $this->assertStringContainsString('td.textContent = text', $html);
+        $this->assertStringNotContainsString('innerHTML', substr($html, strpos($html, 'Table view: sort and filter the parsed data')));
+    }
 }
