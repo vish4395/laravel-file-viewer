@@ -1,0 +1,121 @@
+{
+  "api": "orders",
+  "version": 3,
+  "generated": "2026-12-10T09:30:00Z",
+  "paginated": true,
+  "next": null,
+  "meta": {
+    "total": 120,
+    "page": 1,
+    "per_page": 25,
+    "filters": {
+      "status": [
+        "paid",
+        "shipped"
+      ],
+      "currency": "EUR"
+    }
+  },
+  "orders": [
+    {
+      "id": 1000,
+      "customer": {
+        "name": "Ada Lovelace",
+        "email": "ada@example.com",
+        "vip": true
+      },
+      "items": [
+        {
+          "sku": "SKU-410",
+          "qty": 1,
+          "price": 87.94
+        }
+      ],
+      "status": "shipped",
+      "note": null
+    },
+    {
+      "id": 1001,
+      "customer": {
+        "name": "Grace Hopper",
+        "email": "grace@example.com",
+        "vip": false
+      },
+      "items": [
+        {
+          "sku": "SKU-192",
+          "qty": 1,
+          "price": 7.28
+        }
+      ],
+      "status": "refunded",
+      "note": null
+    },
+    {
+      "id": 1002,
+      "customer": {
+        "name": "Alan Turing",
+        "email": "alan@example.com",
+        "vip": false
+      },
+      "items": [
+        {
+          "sku": "SKU-919",
+          "qty": 1,
+          "price": 30.52
+        },
+        {
+          "sku": "SKU-649",
+          "qty": 3,
+          "price": 36.82
+        }
+      ],
+      "status": "paid",
+      "note": "<img src=x onerror=alert(1)> stays text"
+    },
+    {
+      "id": 1003,
+      "customer": {
+        "name": "Katherine Johnson",
+        "email": "katherine@example.com",
+        "vip": true
+      },
+      "items": [
+        {
+          "sku": "SKU-368",
+          "qty": 2,
+          "price": 113.44
+        }
+      ],
+      "status": "paid",
+      "note": null
+    },
+    {
+      "id": 1004,
+      "customer": {
+        "name": "Linus Torvalds",
+        "email": "linus@example.com",
+        "vip": false
+      },
+      "items": [
+        {
+          "sku": "SKU-926",
+          "qty": 3,
+          "price": 97.05
+        },
+        {
+          "sku": "SKU-298",
+          "qty": 2,
+          "price": 40.63
+        },
+        {
+          "sku": "SKU-742",
+          "qty": 3,
+          "price": 14.97
+        }
+      ],
+      "status": "refunded",
+      "note": null
+    }
+  ]
+}

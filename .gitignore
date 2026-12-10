@@ -8,3 +8,5 @@
 !/workbench/samples/.gitkeep
 .DS_Store
 /build/phpstan
+/build/browser-tests/test-results
+/build/browser-tests/playwright-report

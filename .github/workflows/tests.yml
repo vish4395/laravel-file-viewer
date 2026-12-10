@@ -86,3 +86,42 @@ jobs:
       - run: npm ci
       # Type-checks the sources and fails if the committed viewer.js / embed.js / types are stale.
       - run: npm run check
+
+  browser:
+    name: Browser tests (Chromium, Firefox, WebKit, mobile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd
+          coverage: none
+
+      - run: composer update --prefer-dist --no-interaction --no-progress
+
+      # The demo lists workbench/samples (git-ignored); use the committed fixtures.
+      - run: mkdir -p workbench/samples && cp tests/Browser/fixtures/* workbench/samples/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: build/browser-tests/package-lock.json
+
+      - run: npm ci
+        working-directory: build/browser-tests
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: build/browser-tests
+      - run: npx playwright test
+        working-directory: build/browser-tests
+        env:
+          CI: 'true'
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: build/browser-tests/test-results
+          retention-days: 7

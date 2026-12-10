@@ -61,6 +61,7 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | F-12 | Remote hardening | Gate on every redirect target, capped metadata/redirect reads + HEAD timeout, canonical URL rebuilt from strict host rules, connected-IP check | Verified | `RemoteSourceTest` (38); real fetch re-check |
 | C-01 | Conversion engine | `Contracts\Converter`, `ConversionManager`, LibreOffice/FFmpeg/ImageMagick converters, `ProcessRunner` (no shell, minimal env, timeout, prefix), cache keyed on version, `variant=converted` behind original's gate, queue job + preparing page, events, doctor, clear-cache; FFmpeg forced demuxer, LibreOffice hardened profile | Verified (stand-in programs) | `ConversionTest` (10); real LibreOffice/FFmpeg/ImageMagick not run |
 | C-02 | Thumbnails | `ThumbnailManager` (GD + pixel limit; pdftoppm / FFmpeg / LibreOffice when conversion is on), signed route behind the gate, private caching, ETag, gallery thumbnails | Verified | `ThumbnailTest` (7, real GD and pdftoppm) |
+| Q-02 | Browser tests in CI | `build/browser-tests` (Playwright 1.64): 12 fixtures (committed, generated), viewer smoke tests + PDF outline/find, table view, log filter, Markdown sanitizing, options/Hindi, upload, remote refusal; Chromium, Firefox, WebKit, iPhone profile; CI `browser` job | Verified | 56 passed locally (Chromium, WebKit, mobile); Firefox runs in CI only |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 

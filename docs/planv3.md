@@ -2671,7 +2671,7 @@ Ensure previously supported file types retain working functionality or have a cl
 
 ### Phase 6 — Testing and stabilization
 
-**Status: partly done.** PHPUnit suite, CI matrix, PHPStan level 6 (Larastan) and the TypeScript check run in CI; WebKit was verified locally. Missing: browser tests in CI, Firefox, measured coverage.
+**Status: partly done.** PHPUnit suite, CI matrix, PHPStan level 6 (Larastan) and the TypeScript check run in CI; WebKit was verified locally. Browser tests (Playwright: Chromium, Firefox, WebKit, iPhone profile) run in CI. Missing: measured coverage.
 
 - Complete automated tests.
 - Run compatibility matrix.
