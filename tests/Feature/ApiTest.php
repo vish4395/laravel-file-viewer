@@ -250,7 +250,7 @@ class ApiTest extends TestCase
 
         config([
             'filesystems.disks.s3' => ['driver' => 's3', 'key' => 'AKIA-SECRET-KEY', 'secret' => 'super-secret-value'],
-            'laravel-file-viewer.security.allowed_disks' => ['public', 's3'],
+            'laravel-file-viewer.security.allowed_disks' => ['public', 's3', 'local'],
         ]);
         Gate::define('view-file', fn ($user = null) => true);
         config(['laravel-file-viewer.authorization.gate' => 'view-file']);

@@ -57,6 +57,7 @@ class LaravelFileViewerServiceProvider extends ServiceProvider
                 Console\InstallCommand::class,
                 Console\FormatsCommand::class,
                 Console\DoctorCommand::class,
+                Console\ClearCacheCommand::class,
             ]);
 
             $this->publishes([

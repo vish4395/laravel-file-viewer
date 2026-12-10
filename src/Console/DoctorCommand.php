@@ -189,6 +189,13 @@ class DoctorCommand extends Command
                 : $this->pass('security.allowed_disks', implode(', ', $allowed));
         }
 
+        $temp = (string) data_get($config, 'sources.temporary_disk', 'local');
+        if (! array_key_exists($temp, $disks)) {
+            $this->problem('sources.temporary_disk', "\"{$temp}\" is not defined: LaravelFileViewer::fromFile() cannot store copies");
+        } elseif ($allowed && ! in_array($temp, $allowed, true)) {
+            $this->caution('sources.temporary_disk', "\"{$temp}\" is not in security.allowed_disks, so fromFile() previews are refused");
+        }
+
         if (data_get($config, 'stream.use_temporary_urls')) {
             $this->pass('stream.use_temporary_urls', 'on: non-local disks redirect to temporary URLs (the bucket needs CORS for the JavaScript viewers)');
         }

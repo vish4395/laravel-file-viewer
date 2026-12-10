@@ -3,9 +3,11 @@
 namespace Vish4395\LaravelFileViewer;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Vish4395\LaravelFileViewer\Contracts\Renderer;
 use Vish4395\LaravelFileViewer\Renderers\RendererRegistry;
 use Vish4395\LaravelFileViewer\Security\PathGuard;
@@ -47,6 +49,92 @@ class LaravelFileViewer
     /**
      * Register a custom renderer, or replace a built-in one by using the same name.
      */
+    /** @var (callable(mixed): (PendingPreview|array|null))|null */
+    protected static $fileResolver = null;
+
+    /**
+     * Preview a file that is not on a disk yet: an upload (UploadedFile) or any local file
+     * (SplFileInfo). It is copied, as a stream, to sources.temporary_disk so the viewer can load it
+     * after this request; `file-viewer:clear-cache` removes old copies.
+     */
+    public static function fromFile(\SplFileInfo $file, ?string $name = null): PendingPreview
+    {
+        $original = $name
+            ?? ($file instanceof UploadedFile || $file instanceof \Symfony\Component\HttpFoundation\File\UploadedFile ? $file->getClientOriginalName() : $file->getFilename());
+        $original = trim(str_replace(["\0", '/', '\\'], '', (string) $original)) ?: 'file';
+
+        $real = $file->getRealPath();
+        if ($real === false || ! is_file($real) || ! is_readable($real)) {
+            throw new \InvalidArgumentException('The file does not exist or cannot be read.');
+        }
+
+        // The copy keeps the original extension, so path rules (denied extensions) and type detection apply to it.
+        $extension = PreviewFile::extensionOf($original);
+        $extension = preg_match('/^[a-z0-9]{1,10}$/', $extension) ? $extension : '';
+        $disk = (string) config('laravel-file-viewer.sources.temporary_disk', 'local');
+        $directory = trim((string) config('laravel-file-viewer.sources.temporary_directory', 'laravel-file-viewer/tmp'), '/');
+        $path = $directory.'/'.Str::ulid()->toBase32().($extension !== '' ? '.'.$extension : '');
+
+        if (PathGuard::check($path) === null) {
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        $stream = fopen($real, 'rb');
+        try {
+            Storage::disk($disk)->writeStream($path, $stream);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+
+        return static::disk($disk)->file($path)->name($original);
+    }
+
+    /**
+     * Register how application identifiers become files, for LaravelFileViewer::find($id).
+     *
+     * @param  callable(mixed): (PendingPreview|array{disk?: string|null, path: string, name?: string|null}|null)  $resolver
+     */
+    public static function resolveFilesUsing(?callable $resolver): void
+    {
+        static::$fileResolver = $resolver;
+    }
+
+    /**
+     * Preview a file by an application identifier (a model, an ID…), using the resolver registered
+     * with resolveFilesUsing() or the sources.resolver class. Unknown identifiers give a 404.
+     */
+    public static function find(mixed $identifier): PendingPreview
+    {
+        $resolver = static::$fileResolver;
+        if ($resolver === null && is_string($class = config('laravel-file-viewer.sources.resolver')) && $class !== '') {
+            $instance = app($class);
+            if (! $instance instanceof Contracts\FileResolver) {
+                throw new \InvalidArgumentException("[$class] must implement ".Contracts\FileResolver::class.'.');
+            }
+            $resolver = [$instance, 'resolve'];
+        }
+
+        if ($resolver === null) {
+            throw new \LogicException('No file resolver: set sources.resolver or call LaravelFileViewer::resolveFilesUsing().');
+        }
+
+        $result = $resolver($identifier);
+
+        if ($result instanceof PendingPreview) {
+            return $result;
+        }
+
+        if (! is_array($result) || ! isset($result['path']) || ! is_string($result['path']) || $result['path'] === '') {
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        $preview = static::disk(isset($result['disk']) ? (string) $result['disk'] : null)->file($result['path']);
+
+        return isset($result['name']) && $result['name'] !== '' ? $preview->name((string) $result['name']) : $preview;
+    }
+
     public static function registerRenderer(Renderer $renderer): void
     {
         static::renderers()->register($renderer);

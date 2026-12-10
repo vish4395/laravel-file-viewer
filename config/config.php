@@ -59,6 +59,23 @@ return [
         'temporary_url_expiry' => 5,
     ],
 
+    /*
+     * Other file sources.
+     *
+     * temporary_disk / temporary_directory: where LaravelFileViewer::fromFile() copies uploaded or
+     * local files so the viewer can stream them after the request ends. Use a private disk; add it
+     * to security.allowed_disks if you set that list. temporary_ttl: hours a copy is kept before
+     * `php artisan file-viewer:clear-cache` (schedule it) deletes it.
+     *
+     * resolver: a class implementing Contracts\FileResolver, used by LaravelFileViewer::find($id).
+     */
+    'sources' => [
+        'temporary_disk' => env('FILE_VIEWER_TEMP_DISK', 'local'),
+        'temporary_directory' => 'laravel-file-viewer/tmp',
+        'temporary_ttl' => (int) env('FILE_VIEWER_TEMP_TTL', 24),
+        'resolver' => null,
+    ],
+
     'renderers' => [
         // Classes implementing Vish4395\LaravelFileViewer\Contracts\Renderer.
         'register' => [],
