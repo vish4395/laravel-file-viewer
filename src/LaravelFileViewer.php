@@ -52,7 +52,7 @@ class LaravelFileViewer
     /**
      * Register a custom renderer, or replace a built-in one by using the same name.
      */
-    /** @var (callable(mixed): (PendingPreview|array|null))|null */
+    /** @var (callable(mixed): mixed)|null Application code: its result is validated in find(). */
     protected static $fileResolver = null;
 
     /**
@@ -103,6 +103,9 @@ class LaravelFileViewer
         return static::disk(self::REMOTE)->file($url);
     }
 
+    /**
+     * @param  array<int|string, mixed>  $fileData
+     */
     protected static function makeRemoteFile(string $fileName, string $url, array $fileData, ?int $expiresInMinutes): PreviewFile
     {
         Events\PreviewRequested::dispatch(self::REMOTE, $url);
@@ -144,13 +147,13 @@ class LaravelFileViewer
             extension: PreviewFile::extensionOf($typeSource),
             size: $info['size'],
             lastModified: $info['lastModified'],
-            fileData: static::normalizeFileData($fileData),
+            fileData: self::normalizeFileData($fileData),
         );
     }
 
     public static function remoteStreamUrl(string $url, ?string $name = null, bool $download = false, ?int $expiresInMinutes = null): string
     {
-        return URL::temporarySignedRoute('laravel-file-viewer.remote', static::expiry($expiresInMinutes), array_filter([
+        return URL::temporarySignedRoute('laravel-file-viewer.remote', self::expiry($expiresInMinutes), array_filter([
             'url' => $url,
             'name' => $name !== null && $name !== '' ? $name : null,
             'download' => $download ? 1 : null,
@@ -244,7 +247,7 @@ class LaravelFileViewer
             extension: PreviewFile::extensionOf($path),
             size: (int) $storage->size($path),
             lastModified: $lastModified,
-            fileData: static::normalizeFileData($fileData),
+            fileData: self::normalizeFileData($fileData),
         );
     }
 
@@ -284,7 +287,7 @@ class LaravelFileViewer
                 throw $e;
             }
         } else {
-            $view = static::fallbackView($viewData);
+            $view = self::fallbackView($viewData);
         }
 
         Events\PreviewOpened::dispatch($file->disk, $file->path, $file->name, $type, $file->size, $rendererName);
@@ -336,17 +339,18 @@ class LaravelFileViewer
             'download' => $download ? 1 : null,
         ], fn ($value) => $value !== null);
 
-        return URL::temporarySignedRoute('laravel-file-viewer.file', static::expiry($expiresInMinutes), $parameters);
+        return URL::temporarySignedRoute('laravel-file-viewer.file', self::expiry($expiresInMinutes), $parameters);
     }
 
     /**
      * Signed, expiring URL of the full preview page, for links and iframes.
      *
      * @param  array<int|string, mixed>  $fileData
+     * @param  array<string, mixed>  $options  Display options (see ViewerOptions).
      */
     public static function previewUrl(string $disk, string $path, ?string $name = null, array $fileData = [], ?int $expiresInMinutes = null, array $options = []): string
     {
-        $normalized = static::normalizeFileData($fileData);
+        $normalized = self::normalizeFileData($fileData);
         $options = ViewerOptions::normalize($options);
         $parameters = array_filter([
             'disk' => $disk,
@@ -357,7 +361,7 @@ class LaravelFileViewer
             'opts' => $options !== [] ? json_encode($options, JSON_UNESCAPED_UNICODE) : null,
         ], fn ($value) => $value !== null);
 
-        return URL::temporarySignedRoute('laravel-file-viewer.preview', static::expiry($expiresInMinutes), $parameters);
+        return URL::temporarySignedRoute('laravel-file-viewer.preview', self::expiry($expiresInMinutes), $parameters);
     }
 
     /**

@@ -57,6 +57,8 @@ The brief is [`docs/planv3.md`](planv3.md). Read its section 0 first: it covers 
 | F-09 | Storage streaming | Non-local disks: chunked stream, ETag/Last-Modified/304, ranges when seekable, 416; local 304; temporary-URL redirect tested | Verified | `StorageSourcesTest` (7, in-memory Flysystem adapter) |
 | F-10 | File sources | `fromFile()` (UploadedFile/SplFileInfo → temporary disk), `find()` + `FileResolver`, `file-viewer:clear-cache`, doctor checks | Verified | `FileSourcesTest` (8) |
 | F-11 | Remote URLs | Off by default; `RemoteUrlGuard` (schemes, credentials, ports, allowlist, public IPs incl. IPv6/mapped/NAT64), redirect re-checks, IP pinning (cURL transport), chunked relay, size cap, extension-derived type, gate `@remote`, signed `laravel-file-viewer.remote` route | Verified | `RemoteSourceTest` (32); real fetch of the pdf.js TraceMonkey PDF (HEAD, range 206, browser preview 14 pages) |
+| Q-01 | Static analysis | PHPStan level 6 + Larastan on `src/`, `routes/`; CI step; fixed private `static::` calls, dead code, types | Verified | `composer analyse` (no errors) |
+| F-12 | Remote hardening | Gate on every redirect target, capped metadata/redirect reads + HEAD timeout, canonical URL rebuilt from strict host rules, connected-IP check | Verified | `RemoteSourceTest` (38); real fetch re-check |
 | D-02 | Docs | `AGENTS.md` | Implemented | Review |
 | D-01 | Docs | README, CHANGELOG, UPGRADING, CLAUDE.md, planv3 §0 | Implemented | Review |
 

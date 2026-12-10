@@ -7,3 +7,4 @@
 /workbench/samples/*
 !/workbench/samples/.gitkeep
 .DS_Store
+/build/phpstan

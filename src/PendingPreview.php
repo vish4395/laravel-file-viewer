@@ -171,7 +171,7 @@ class PendingPreview implements Responsable
         $this->gallery = [];
 
         foreach ($files as $file) {
-            $path = is_array($file) ? (string) ($file['path'] ?? '') : (string) $file;
+            $path = is_array($file) ? $file['path'] : (string) $file;
             if ($path !== '') {
                 $this->gallery[] = ['path' => $path, 'name' => is_array($file) && isset($file['name']) ? (string) $file['name'] : null];
             }

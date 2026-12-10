@@ -127,8 +127,8 @@ class FileController
         }
 
         $stream = $storage->readStream($path);
-        abort_if($stream === null || $stream === false, 404);
-        $seekable = (bool) (stream_get_meta_data($stream)['seekable'] ?? false);
+        abort_if($stream === null, 404);
+        $seekable = stream_get_meta_data($stream)['seekable'];
         [$start, $end] = [0, max(0, $size - 1)];
 
         $range = $request->headers->get('Range');

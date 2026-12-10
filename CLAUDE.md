@@ -14,6 +14,7 @@ Ongoing 3.x work follows [docs/planv3.md](docs/planv3.md) (the full 3.x brief; r
 composer test                                   # PHPUnit (Testbench)
 vendor/bin/phpunit --filter test_fluent_api     # single test (or a class name)
 composer lint                                   # Pint check; `composer format` fixes
+composer analyse                                # PHPStan level 6 (Larastan) on src/ and routes/
 composer serve                                  # workbench demo at http://127.0.0.1:8000, lists files in workbench/samples (git-ignored)
 ```
 

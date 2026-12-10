@@ -70,6 +70,9 @@ class RemoteSourceTest extends TestCase
             'one private answer' => ['https://rebind.example.com/a.pdf'],
             'unresolvable' => ['https://nowhere.example.com/a.pdf'],
             'control characters' => ["https://files.example.com/a.pdf\r\nX: y"],
+            'backslash authority trick' => ['https://files.example.com\\@127.0.0.1/a.pdf'],
+            'underscore host' => ['https://bad_host.example.com/a.pdf'],
+            'percent-encoded host' => ['https://files%2eexample.com/a.pdf'],
         ];
     }
 
@@ -220,6 +223,41 @@ class RemoteSourceTest extends TestCase
         $response->assertStatus(206)->assertHeader('Content-Range', 'bytes 2-5/10');
         $this->assertSame('bytes=2-5', end($this->transport->sent)['headers']['Range'] ?? null);
     }
+
+    public function test_the_canonical_url_is_requested_not_the_callers_string(): void
+    {
+        $this->respond('files.example.com', 200, '', ['Content-Type' => 'application/pdf', 'Content-Length' => '10']);
+
+        LaravelFileViewer::remote('HTTPS://FILES.EXAMPLE.COM./docs/a.pdf?x=1#frag')->render();
+
+        $this->assertSame('https://files.example.com/docs/a.pdf?x=1', $this->transport->sent[0]['url']);
+    }
+
+    public function test_the_gate_is_checked_for_every_redirect_target(): void
+    {
+        Gate::define('view-file', fn (?User $user, $disk, $path) => ! str_contains($path, 'cdn.example.com'));
+        config(['laravel-file-viewer.authorization.gate' => 'view-file']);
+        $this->respond('files.example.com', 302, '', ['Location' => 'https://cdn.example.com/private.pdf']);
+        $this->respond('cdn.example.com', 200, 'SECRET', ['Content-Type' => 'application/pdf']);
+
+        try {
+            LaravelFileViewer::remote('https://files.example.com/a.pdf')->render();
+            $this->fail('Expected 403');
+        } catch (HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
+        $this->assertNotContains('cdn.example.com', array_column($this->transport->sent, 'host'));
+    }
+
+    public function test_metadata_and_redirect_bodies_are_read_only_briefly(): void
+    {
+        $this->respond('files.example.com', 302, str_repeat('R', 100000), ['Location' => 'https://cdn.example.com/a.pdf']);
+        $this->respond('cdn.example.com', 200, '', ['Content-Type' => 'application/pdf', 'Content-Length' => '10']);
+
+        LaravelFileViewer::remote('https://files.example.com/a.pdf')->render();
+
+        $this->assertLessThanOrEqual(8192 + 3, $this->transport->bytesRead);
+    }
 }
 
 /** Records requests; answers from $routes keyed by "host" or "host/path". */
@@ -231,6 +269,8 @@ class FakeTransport implements RemoteTransport
     /** @var list<array{method: string, url: string, host: string, ip: string, headers: array<string, string>}> */
     public array $sent = [];
 
+    public int $bytesRead = 0;
+
     public function send(string $method, string $url, array $headers, array $target, int $timeout): ?RemoteResponse
     {
         $this->sent[] = ['method' => $method, 'url' => $url, 'host' => $target['host'], 'ip' => $target['ip'], 'headers' => $headers];
@@ -239,8 +279,10 @@ class FakeTransport implements RemoteTransport
         $lower = array_change_key_case($resHeaders, CASE_LOWER);
 
         return new RemoteResponse($status, $lower, function () use ($method, $body) {
+            // (bytesRead counts what the consumer actually pulled)
             if ($method !== 'HEAD' && $body !== '') {
                 foreach (str_split($body, 3) as $chunk) {
+                    $this->bytesRead += strlen($chunk);
                     yield $chunk;
                 }
             }

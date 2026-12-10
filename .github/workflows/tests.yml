@@ -65,6 +65,7 @@ jobs:
       - run: composer validate --strict
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: composer audit
 
   frontend:

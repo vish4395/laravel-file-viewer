@@ -35,7 +35,8 @@ final class RemoteUrlGuard
      */
     public function check(string $url): ?array
     {
-        if (! self::enabled() || strlen($url) > 2048 || preg_match('/[\x00-\x20\x7f]/', $url)) {
+        // Backslashes and control/space characters are parsed differently by PHP, cURL and browsers.
+        if (! self::enabled() || strlen($url) > 2048 || preg_match('/[\x00-\x20\x7f\\\\]/', $url)) {
             return null;
         }
 
@@ -49,7 +50,13 @@ final class RemoteUrlGuard
             return null;
         }
 
-        $host = strtolower(rtrim($parts['host'], '.'));
+        $rawHost = $parts['host'];
+        $host = strtolower(rtrim($rawHost, '.'));
+        // Only plain DNS names and IP literals: anything a URL parser could read two ways is refused.
+        $isV6 = str_starts_with($host, '[') && str_ends_with($host, ']') && filter_var(substr($host, 1, -1), FILTER_VALIDATE_IP, FILTER_FLAG_IPV6);
+        if (! $isV6 && ! preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/', $host)) {
+            return null;
+        }
         $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
         $ports = array_map('intval', (array) config('laravel-file-viewer.remote.allowed_ports', [80, 443]));
         if (! in_array($port, $ports, true) || ! $this->hostAllowed($host)) {
@@ -68,7 +75,12 @@ final class RemoteUrlGuard
             }
         }
 
-        return ['url' => $url, 'host' => $host, 'port' => $port, 'ip' => $addresses[0]];
+        // The canonical URL, rebuilt from the checked parts, is what gets requested: the HTTP client
+        // never re-parses the caller's string, so its idea of the host is the one that was checked.
+        $canonical = $scheme.'://'.$host.(isset($parts['port']) ? ':'.$port : '')
+            .($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
+
+        return ['url' => $canonical, 'host' => $host, 'port' => $port, 'ip' => trim($addresses[0], '[]')];
     }
 
     private function hostAllowed(string $host): bool

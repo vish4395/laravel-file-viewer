@@ -3,6 +3,7 @@
 namespace Vish4395\LaravelFileViewer\Remote;
 
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Vish4395\LaravelFileViewer\LaravelFileViewer;
 use Vish4395\LaravelFileViewer\Security\RemoteUrlGuard;
 
 /**
@@ -34,9 +35,7 @@ class RemoteSource
         }
 
         [$res, $finalUrl] = $result;
-        foreach ($res->chunks() as $ignored) {
-            // HEAD has no body; the ranged GET has one byte. Reading to the end closes the connection.
-        }
+        $this->drain($res, 1024); // HEAD has no body, the ranged GET one byte; never read more than a little
 
         $size = (int) $res->header('Content-Length');
         if (preg_match('#/(\d+)\s*$#', $res->header('Content-Range'), $m)) {
@@ -112,7 +111,7 @@ class RemoteSource
             }
 
             try {
-                $response = $this->transport->send($method, $url, $headers + ['User-Agent' => 'laravel-file-viewer'], $target, $timeout);
+                $response = $this->transport->send($method, $target['url'], $headers + ['User-Agent' => 'laravel-file-viewer'], $target, $timeout);
             } catch (\Throwable) {
                 return null;
             }
@@ -122,21 +121,36 @@ class RemoteSource
             }
 
             if (! in_array($response->status, [301, 302, 303, 307, 308], true)) {
-                return [$response, $url];
+                return [$response, $target['url']];
             }
 
-            foreach ($response->chunks() as $ignored) {
-                // discard the redirect body and close the connection
-            }
+            $this->drain($response, 8192);
 
             $location = $response->header('Location');
             if ($location === '') {
                 return null;
             }
-            $url = $this->absolute($location, $url);
+            $url = $this->absolute($location, $target['url']);
+
+            // The gate approved the first URL; a redirect may point somewhere it would refuse.
+            LaravelFileViewer::authorize(LaravelFileViewer::REMOTE, $url, 'redirect');
         }
 
         return null; // too many redirects
+    }
+
+    /** Reads and discards at most $limit bytes, then closes the connection. */
+    private function drain(RemoteResponse $response, int $limit): void
+    {
+        $chunks = $response->chunks();
+        $read = 0;
+        foreach ($chunks as $chunk) {
+            $read += strlen($chunk);
+            if ($read >= $limit) {
+                break;
+            }
+        }
+        unset($chunks); // destroying the generator runs its cleanup (closes the cURL handle)
     }
 
     private function absolute(string $location, string $base): string

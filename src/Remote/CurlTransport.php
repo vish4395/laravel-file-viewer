@@ -28,16 +28,20 @@ final class CurlTransport implements RemoteTransport
         };
 
         $ip = str_contains($target['ip'], ':') ? '['.$target['ip'].']' : $target['ip'];
+        $resolveHost = trim($target['host'], '[]');
         $lines = [];
         foreach ($headers as $name => $value) {
             $lines[] = $name.': '.str_replace(["\r", "\n"], '', $value);
         }
 
-        $ch = curl_init($url);
+        // Always request the canonical URL built by RemoteUrlGuard, never a caller-supplied string.
+        $ch = curl_init($target['url']);
         curl_setopt_array($ch, [
             CURLOPT_CUSTOMREQUEST => $method,
             CURLOPT_NOBODY => $method === 'HEAD',
-            CURLOPT_RESOLVE => [$target['host'].':'.$target['port'].':'.$ip],
+            CURLOPT_RESOLVE => [$resolveHost.':'.$target['port'].':'.$ip],
+            // Metadata requests must finish quickly; body downloads are limited by the stall timeout below.
+            CURLOPT_TIMEOUT => $method === 'HEAD' ? $timeout : 0,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_PROXY => '',
@@ -104,20 +108,35 @@ final class CurlTransport implements RemoteTransport
             return null;
         }
 
-        return new RemoteResponse($state->status, $state->headers, function () use ($state, $pump, &$running, $close) {
+        // Defence in depth: refuse the response if the connection went anywhere but the checked address.
+        $connected = (string) curl_getinfo($ch, CURLINFO_PRIMARY_IP);
+        if ($connected !== '' && inet_pton($connected) !== inet_pton($target['ip'])) {
+            $close();
+
+            return null;
+        }
+
+        // Hands over whatever cURL has written so far (the write callback fills $state->buffer).
+        $take = function () use ($state): string {
+            $chunk = $state->buffer;
+            $state->buffer = '';
+
+            return $chunk;
+        };
+
+        return new RemoteResponse($state->status, $state->headers, function () use ($take, $pump, &$running, $close) {
             try {
                 while (true) {
-                    if ($state->buffer !== '') {
-                        $chunk = $state->buffer;
-                        $state->buffer = '';
+                    $chunk = $take();
+                    if ($chunk !== '') {
                         yield $chunk;
                     }
                     if (! $running) {
-                        if ($state->buffer === '') {
-                            break;
+                        $rest = $take();
+                        if ($rest !== '') {
+                            yield $rest;
                         }
-
-                        continue;
+                        break;
                     }
                     if (! $pump()) {
                         break;
