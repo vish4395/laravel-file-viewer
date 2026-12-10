@@ -69,6 +69,15 @@ class AssetsTest extends TestCase
         $this->assertSame([], $problems);
     }
 
+    public function test_the_jquery_loaded_by_the_pptx_viewer_has_the_xss_fixes(): void
+    {
+        // jQuery before 3.5.0 can run scripts from HTML passed to .html() (CVE-2020-11022, CVE-2020-11023).
+        $banner = (string) file_get_contents(dirname(__DIR__, 2).'/resources/assets/officetohtml/jquery/jquery.min.js', length: 200);
+        $this->assertMatchesRegularExpression('/jQuery v(\d+\.\d+\.\d+)/', $banner);
+        preg_match('/jQuery v(\d+\.\d+\.\d+)/', $banner, $m);
+        $this->assertTrue(version_compare($m[1], '3.5.0', '>='), "jquery.min.js is {$m[1]}; use 3.5.0 or later");
+    }
+
     public function test_pdf_views_disable_eval_in_pdfjs(): void
     {
         // pdf.js < 4.2.67 can execute JavaScript from crafted fonts unless eval is off (CVE-2024-4367).

@@ -95,6 +95,8 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - `composer serve` stopped after five minutes (Composer's script timeout).
 
 ### Security
+- The PowerPoint viewer's jQuery is upgraded from 3.3.1 to 3.7.1, which fixes CVE-2020-11022 and CVE-2020-11023 (scripts running from HTML passed to `.html()`). A test fails if an older jQuery is bundled again.
+- Removed three stray Office lock files (`~$*.pptx`) from the vendored PPTXjs folder.
 - **Excel (XLSX) XSS (also present in 2.x):** Luckysheet inserts cell text, sheet names and comments into the page as HTML, so a crafted `.xlsx` could run script on your domain as soon as it was previewed. The spreadsheet now runs in a sandboxed frame with an opaque origin, which cannot reach the viewer page, the host application or its cookies; the workbook is parsed outside the sandbox and passed in as plain data.
 - **Word (DOCX) XSS (also present in 2.x):** docx-preview rendered HTML chunks embedded in a document (`altChunk`) in an unsandboxed frame on your domain, and kept `javascript:` hyperlinks, so a crafted `.docx` could run script on your domain when it was previewed. Embedded HTML is no longer rendered, and documents are rendered off-page and sanitized with DOMPurify before they are shown.
 - **PowerPoint XSS (also present in 2.x):** PPTXjs concatenated hyperlink targets and shape names from the file into HTML attributes without escaping, so a crafted `.pptx` could run script on your domain as soon as it was previewed, without any click. Link targets are now limited to `http`, `https` and `mailto` and escaped, and every slide's HTML is sanitized with DOMPurify before it is inserted; remote images and media referenced by a deck are dropped. Upgrade if you preview presentations uploaded by users.

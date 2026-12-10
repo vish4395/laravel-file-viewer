@@ -23,7 +23,7 @@ All are served from your app: no CDN. Each keeps its upstream folder layout and 
 | [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) + JSZip | not stated | Apache-2.0 / MIT | DOCX | 72 KB |
 | [Luckysheet](https://github.com/dream-num/Luckysheet) + [LuckyExcel](https://github.com/dream-num/Luckyexcel) | not stated | MIT | XLSX | 2.9 MB + 692 KB |
 | [PPTXjs](https://github.com/meshesha/PPTXjs) | 1.10.3 (patched, see `PATCHES.md`) | MIT | PPTX | |
-| jQuery | 3.3.1 (`jquery.min.js`) | MIT | PPTXjs only | 88 KB |
+| jQuery | 3.7.1 (`jquery.min.js`) | MIT | PPTXjs only | 85 KB |
 | [mtx-decompressor](https://github.com/ChristopherVR/mtx-decompressor) | 1.9.0 | MPL-2.0 | PPTX embedded fonts | |
 | [officeParser](https://github.com/harshankur/officeParser) | 8.9.0 (ODF-only build) | MIT | ODT/ODS/ODP | 616 KB |
 | [Viewer.js](https://github.com/fengyuanchen/viewerjs) | 1.11.6 | MIT | Images | 40 KB |
@@ -64,7 +64,7 @@ All licences permit commercial use. MPL-2.0 files (mtx-decompressor, DOMPurify's
 ## Security notes
 
 - **PDF.js 3.11.174 is affected by CVE-2024-4367.** Every `getDocument()` call passes `isEvalSupported: false`, which closes it; `AssetsTest` fails if a view omits it. Upgrading to PDF.js 4.x is planned.
-- **jQuery 3.3.1 predates the fixes for CVE-2020-11022 and CVE-2020-11023** (HTML passed to `.html()` and similar methods can run scripts even after sanitizing; fixed in 3.5.0). It runs only on the PPTX page, where PPTXjs builds slide HTML from the presentation, with the escaping patches in `PATCHES.md`. **Upgrade to jQuery 3.7.x is an open task**: replace `jquery.min.js`, then re-run the PPTX browser tests (including the `attack-*.pptx` samples).
+- **jQuery** runs only on the PPTX page. It was upgraded from 3.3.1 to 3.7.1 (fixes CVE-2020-11022 and CVE-2020-11023); `AssetsTest` fails if `jquery.min.js` is older than 3.5.0. The file is the npm `jquery@3.7.1` `dist/jquery.min.js`, matching the official SRI hash `sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=`.
 - All HTML from documents (Markdown, email, EPUB) passes through DOMPurify and is shown in sandboxed frames where applicable.
 
 ## Updating
@@ -74,4 +74,4 @@ All licences permit commercial use. MPL-2.0 files (mtx-decompressor, DOMPurify's
 
 ## Cleanup candidates
 
-- `officetohtml/jquery/` holds four jQuery builds (`jquery-1.12.4`, `jquery-3.3.1`, `jquery-migrate-1.4.1`, `jquery.min.js`) from the upstream PPTXjs bundle; only `jquery.min.js` (3.3.1) is loaded. The others are kept because asset paths are public API within 3.x; remove them in 4.0.
+- `officetohtml/jquery/` holds four jQuery builds (`jquery-1.12.4`, `jquery-3.3.1`, `jquery-migrate-1.4.1`, `jquery.min.js`) from the upstream PPTXjs bundle; only `jquery.min.js` (3.7.1) is loaded. The others are old upstream copies that no view loads; they are kept because asset paths are public API within 3.x; remove them in 4.0.
