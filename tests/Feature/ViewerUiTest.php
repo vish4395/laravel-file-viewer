@@ -197,4 +197,24 @@ class ViewerUiTest extends TestCase
         // Only http(s) sources are loaded into the iframe.
         $this->assertStringContainsString("u.protocol === 'https:' || u.protocol === 'http:'", $js);
     }
+
+    public function test_log_files_get_the_log_viewer_and_stay_plain_text(): void
+    {
+        $html = $this->render('laravel.log', "[2026-12-10 10:00:00] local.ERROR: <html><script>alert(1)</script>\n");
+
+        $this->assertStringContainsString('id="fv-log-pane"', $html);
+        $this->assertStringContainsString('window.FileViewerLog', $html);
+        $this->assertStringContainsString('Text file', $html); // not "HTML file"
+        $this->assertSame('text/plain', \Vish4395\LaravelFileViewer\PreviewFile::resolveMimeType('text/html', 'laravel.log'));
+    }
+
+    public function test_xml_files_get_the_tree_view(): void
+    {
+        $html = $this->render('catalog.xml', '<?xml version="1.0"?><catalog><book id="1"/></catalog>');
+
+        $this->assertStringContainsString('id="fv-json-pane"', $html);
+        $this->assertStringContainsString('var IS_XML = true;', $html);
+        $this->assertStringContainsString("parseFromString(text, 'application/xml')", $html);
+        $this->assertStringNotContainsString('id="fv-log-pane"', $html);
+    }
 }

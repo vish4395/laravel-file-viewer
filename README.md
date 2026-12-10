@@ -26,7 +26,7 @@
 - ✨ Fluent API, the classic `show()` method, and an embeddable Blade component
 - 🏠 Fully self-hosted: every script, style and font ships with the package; no CDN, no third-party viewer unless you opt in
 - 🎨 Modern interface with **light, dark and system themes**, keyboard shortcuts, loading and error states, and a configurable accent colour
-- 🔍 Rich viewers: PDF with thumbnails, outline, search, zoom and printing; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV tables; code with line numbers; Markdown with a split source / rendered preview
+- 🔍 Rich viewers: PDF with thumbnails, outline, search, zoom and printing; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV tables; code with line numbers; Markdown with a split source / rendered preview; JSON and XML trees; a log viewer with level filters
 - 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen, theme)
 - 🔌 Auto-discovered
 

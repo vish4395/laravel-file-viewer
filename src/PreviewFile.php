@@ -23,6 +23,9 @@ final class PreviewFile
         'svg' => 'image/svg+xml',
         'md' => 'text/markdown',
         'markdown' => 'text/markdown',
+        'log' => 'text/plain',
+        'txt' => 'text/plain',
+        'xml' => 'application/xml',
     ];
 
     private const GENERIC_MIME_TYPES = [
@@ -77,8 +80,9 @@ final class PreviewFile
 
         $base = strtolower(trim((string) strtok($detected, ';')));
 
-        // ODF files sniff as zip, and Markdown that contains HTML tags sniffs as text/html: always trust the extension.
-        if (in_array($extension, ['odt', 'ods', 'odp', 'md', 'markdown'], true) || in_array($base, self::GENERIC_MIME_TYPES, true)) {
+        // ODF files sniff as zip; Markdown, logs and text files that contain HTML tags sniff as text/html.
+        // Always trust the extension for these, so a .log is never served or labelled as a web page.
+        if (in_array($extension, ['odt', 'ods', 'odp', 'md', 'markdown', 'log', 'txt'], true) || in_array($base, self::GENERIC_MIME_TYPES, true)) {
             return $known;
         }
 

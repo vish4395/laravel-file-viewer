@@ -106,7 +106,7 @@ class RendererRegistry
                 'application/xml', 'application/x-yaml', 'application/yaml', 'application/toml', 'application/sql',
                 'application/x-sh', 'application/x-httpd-php', 'application/x-php',
             ], [
-                'txt', 'log', 'md', 'markdown', 'json', 'xml', 'yml', 'yaml', 'toml', 'ini', 'conf', 'properties',
+                'txt', 'log', 'md', 'markdown', 'json', 'xml', 'xsd', 'xsl', 'xslt', 'rss', 'atom', 'wsdl', 'plist', 'kml', 'gpx', 'yml', 'yaml', 'toml', 'ini', 'conf', 'properties',
                 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'vue', 'html', 'htm', 'css', 'scss', 'less', 'php', 'py',
                 'rb', 'go', 'rs', 'java', 'kt', 'swift', 'c', 'h', 'cpp', 'hpp', 'cs', 'sql', 'sh', 'bash', 'ps1',
             ], 50),

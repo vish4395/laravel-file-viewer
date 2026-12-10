@@ -28,6 +28,10 @@ $initialCss = $defaultTheme === 'auto'
 $codeExtension = $extension ?? strtolower(pathinfo((string) parse_url($fileUrl, PHP_URL_PATH), PATHINFO_EXTENSION));
 $isMarkdown = in_array($codeExtension, ['md', 'markdown'], true);
 $isJson = $codeExtension === 'json';
+$isXml = in_array($codeExtension, ['xml', 'xsd', 'xsl', 'xslt', 'rss', 'atom', 'wsdl', 'plist', 'kml', 'gpx'], true);
+$isLog = $codeExtension === 'log';
+// JSON and XML share the tree view.
+$hasTree = $isJson || $isXml;
 ?>
 @extends('laravel-file-viewer::layouts.blank_app_no_logo')
 
@@ -55,8 +59,8 @@ $isJson = $codeExtension === 'json';
     .fv-code-scroll.is-auto pre[class*="language-"] { background: var(--fv-surface) !important; }
     .fv-code-scroll.is-wrapped pre[class*="language-"] { padding-left: 20px !important; }
     @media (max-width: 640px) { .fv-code-info, .fv-code-theme-label { display: none; } }
-@if ($isJson)
-    /* JSON: tree / code modes */
+@if ($hasTree)
+    /* JSON and XML: tree / code modes */
     .fv-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--fv-surface-2); margin-right: 6px; }
     .fv-seg button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--fv-muted); font: 500 12.5px var(--fv-font); cursor: pointer; }
     .fv-seg button:hover { color: var(--fv-text); }
@@ -93,6 +97,50 @@ $isJson = $codeExtension === 'json';
     @media (prefers-color-scheme: dark) { :root[data-fv-theme="system"] .fv-json-key { color: #c4b5fd; } :root[data-fv-theme="system"] .fv-json-string { color: #86efac; } :root[data-fv-theme="system"] .fv-json-number { color: #93c5fd; } :root[data-fv-theme="system"] .fv-json-boolean { color: #fdba74; } }
     .fv-json-error { margin: 24px; padding: 14px 16px; border-radius: 10px; background: color-mix(in srgb, var(--fv-danger) 10%, transparent); color: var(--fv-text); font: 13.5px/1.5 var(--fv-font); }
     @media (max-width: 640px) { .fv-json-search, .fv-json-search input { width: 100%; } .fv-seg span { display: none; } }
+@endif
+@if ($isLog)
+    /* Log: entries / raw modes */
+    .fv-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--fv-surface-2); margin-right: 6px; }
+    .fv-seg button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--fv-muted); font: 500 12.5px var(--fv-font); cursor: pointer; }
+    .fv-seg button:hover { color: var(--fv-text); }
+    .fv-seg button[aria-checked="true"] { background: var(--fv-surface); color: var(--fv-text); box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+    .fv-seg button:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: 1px; }
+    @media (max-width: 640px) { .fv-seg span { display: none; } }
+    #fv-code-stage.log-entries .fv-code-scroll { display: none; }
+    #fv-code-stage.log-raw .fv-log-pane { display: none; }
+    .fv-log-pane { position: absolute; inset: 44px 0 0 0; display: flex; flex-direction: column; background: var(--fv-surface); }
+    .fv-log-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--fv-border); flex-wrap: wrap; }
+    .fv-log-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--fv-border); background: var(--fv-surface); color: var(--fv-text); font: 600 11.5px/1 var(--fv-font); cursor: pointer; text-transform: uppercase; letter-spacing: .03em; }
+    .fv-log-chip b { font-weight: 500; color: var(--fv-muted); font-variant-numeric: tabular-nums; }
+    .fv-log-chip[aria-pressed="false"] { opacity: .45; }
+    .fv-log-chip:focus-visible, .fv-log-head:focus-visible { outline: 2px solid var(--fv-accent); outline-offset: 1px; }
+    .fv-log-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .fv-log-search { position: relative; margin-left: auto; }
+    .fv-log-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--fv-muted); }
+    .fv-log-search input { width: 220px; height: 30px; padding: 0 10px 0 30px; border-radius: 8px; border: 1px solid var(--fv-border); background: var(--fv-surface-2); color: var(--fv-text); font: 13px var(--fv-font); }
+    .fv-log-count { font-size: 12px; color: var(--fv-muted); font-variant-numeric: tabular-nums; }
+    .fv-log-list { flex: 1; overflow: auto; padding: 4px 0 40px; font: 12.5px/1.55 var(--fv-mono); }
+    .fv-log-entry { border-bottom: 1px solid var(--fv-border); }
+    .fv-log-head { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 6px 14px; border: 0; background: none; color: var(--fv-text); font: inherit; text-align: start; cursor: default; }
+    .fv-log-entry.has-more .fv-log-head { cursor: pointer; }
+    .fv-log-head:hover { background: var(--fv-surface-2); }
+    .fv-log-time { flex: 0 0 auto; color: var(--fv-muted); font-variant-numeric: tabular-nums; }
+    .fv-log-level { flex: 0 0 74px; font-weight: 700; font-size: 11px; text-transform: uppercase; }
+    .fv-log-msg { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
+    .fv-log-more { flex: 0 0 auto; color: var(--fv-muted); font-size: 11px; }
+    .fv-log-body { margin: 0 14px 8px 14px; padding: 8px 12px; border-radius: 8px; background: var(--fv-surface-2); white-space: pre-wrap; word-break: break-word; color: var(--fv-muted); max-height: 420px; overflow: auto; }
+    .fv-log-entry mark { background: rgba(250, 204, 21, .45); color: inherit; border-radius: 2px; }
+    .lv-emergency, .lv-alert, .lv-critical, .lv-fatal { color: #dc2626; }
+    .lv-error { color: #ef4444; }
+    .lv-warning { color: #d97706; }
+    .lv-notice { color: #0891b2; }
+    .lv-info { color: #2563eb; }
+    .lv-debug, .lv-trace { color: #64748b; }
+    .lv-other { color: var(--fv-muted); }
+    .fv-log-entry.lv-row-error, .fv-log-entry.lv-row-critical, .fv-log-entry.lv-row-emergency, .fv-log-entry.lv-row-alert, .fv-log-entry.lv-row-fatal { box-shadow: inset 3px 0 0 #ef4444; }
+    .fv-log-entry.lv-row-warning { box-shadow: inset 3px 0 0 #d97706; }
+    .fv-log-notice { padding: 8px 14px; font: 12.5px var(--fv-font); color: var(--fv-muted); }
+    @media (max-width: 640px) { .fv-log-search, .fv-log-search input { width: 100%; margin-left: 0; } .fv-log-time { display: none; } }
 @endif
 @if ($isMarkdown)
     /* Markdown: code / split / preview modes */
@@ -160,10 +208,16 @@ $isJson = $codeExtension === 'json';
                 <span class="fv-code-lang" id="lang-badge"></span>
                 <span class="fv-code-info" id="fv-code-info"></span>
                 <div class="fv-code-tools">
-                    @if ($isJson)
+                    @if ($hasTree)
                         <div class="fv-seg" role="radiogroup" aria-label="{{ __('View mode') }}" id="fv-json-modes" hidden>
                             <button type="button" role="radio" data-json="tree" aria-checked="false" data-tip="{{ __('Tree (T)') }}"><i class="fa-solid fa-sitemap" aria-hidden="true"></i><span>{{ __('Tree') }}</span></button>
                             <button type="button" role="radio" data-json="code" aria-checked="false" data-tip="{{ __('Source (T)') }}"><i class="fa-solid fa-code" aria-hidden="true"></i><span>{{ __('Code') }}</span></button>
+                        </div>
+                    @endif
+                    @if ($isLog)
+                        <div class="fv-seg" role="radiogroup" aria-label="{{ __('View mode') }}" id="fv-log-modes" hidden>
+                            <button type="button" role="radio" data-log="entries" aria-checked="false" data-tip="{{ __('Log entries (L)') }}"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>{{ __('Entries') }}</span></button>
+                            <button type="button" role="radio" data-log="raw" aria-checked="false" data-tip="{{ __('Raw text (L)') }}"><i class="fa-solid fa-align-left" aria-hidden="true"></i><span>{{ __('Raw') }}</span></button>
                         </div>
                     @endif
                     @if ($isMarkdown)
@@ -195,7 +249,7 @@ $isJson = $codeExtension === 'json';
                 <pre class="fv-code-gutter" id="fv-code-gutter" aria-hidden="true"></pre>
                 <pre id="text-preview" class="language-plaintext" tabindex="0"><code></code></pre>
             </div>
-            @if ($isJson)
+            @if ($hasTree)
                 <div class="fv-json-pane" id="fv-json-pane" hidden>
                     <div class="fv-json-bar">
                         <button type="button" class="fv-btn" data-jsonact="expand"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>{{ __('Expand all') }}</span></button>
@@ -207,7 +261,22 @@ $isJson = $codeExtension === 'json';
                         </label>
                         <span class="fv-json-count" id="fv-json-count" aria-live="polite"></span>
                     </div>
-                    <div class="fv-json-tree" id="fv-json-tree" role="tree" aria-label="{{ __('JSON tree') }}"></div>
+                    <div class="fv-json-tree" id="fv-json-tree" role="tree" aria-label="{{ $isXml ? __('XML tree') : __('JSON tree') }}"></div>
+                </div>
+            @endif
+            @if ($isLog)
+                <div class="fv-log-pane" id="fv-log-pane" hidden>
+                    <div class="fv-log-bar" id="fv-log-bar">
+                        <div id="fv-log-levels" role="group" aria-label="{{ __('Levels') }}" style="display:contents"></div>
+                        <label class="fv-log-search">
+                            <span class="fv-sr-only">{{ __('Search the log') }}</span>
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="fv-log-q" placeholder="{{ __('Search the log') }}" autocomplete="off">
+                        </label>
+                        <button type="button" class="fv-btn" id="fv-log-order" aria-pressed="true" data-tip="{{ __('Newest first') }}" aria-label="{{ __('Newest first') }}"><i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i></button>
+                        <span class="fv-log-count" id="fv-log-count" aria-live="polite"></span>
+                    </div>
+                    <div class="fv-log-list" id="fv-log-list" tabindex="0" aria-label="{{ __('Log entries') }}"></div>
                 </div>
             @endif
             @if ($isMarkdown)
@@ -371,6 +440,7 @@ $isJson = $codeExtension === 'json';
             syncColours();
             if (window.FileViewerMarkdown) window.FileViewerMarkdown(text);
             if (window.FileViewerJson) window.FileViewerJson(text);
+            if (window.FileViewerLog) window.FileViewerLog(text);
         })
         .catch(function () {
             UI.state(stage, 'error', {
@@ -382,10 +452,11 @@ $isJson = $codeExtension === 'json';
         });
 })();
 </script>
-@if ($isJson)
+@if ($hasTree)
 <script>
 (function () {
     var UI = window.FileViewerUI;
+    var IS_XML = @json($isXml);
     var stage = document.getElementById('fv-code-stage');
     var pane = document.getElementById('fv-json-pane');
     var treeEl = document.getElementById('fv-json-tree');
@@ -398,7 +469,7 @@ $isJson = $codeExtension === 'json';
     var MATCH_LIMIT = 500;
     var t = {
         items: @json(__('items')), item: @json(__('item')), keys: @json(__('keys')), key: @json(__('key')),
-        invalid: @json(__('This file is not valid JSON:')), matches: @json(__('matches')), none: @json(__('No matches'))
+        invalid: IS_XML ? @json(__('This file is not valid XML:')) : @json(__('This file is not valid JSON:')), matches: @json(__('matches')), none: @json(__('No matches'))
     };
     var data, mode = 'tree';
 
@@ -526,13 +597,50 @@ $isJson = $codeExtension === 'json';
         if (persist) { try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} }
     }
 
+    /*
+     * XML as a tree: { "root": { "@attr": "v", "#text": "...", "child": {...} or [{...}, ...] } }.
+     * Repeated sibling tags become arrays, so the order between different tags is not kept: Code
+     * mode shows the exact source. DOMParser never runs scripts or fetches external entities.
+     */
+    var XML_NODE_LIMIT = 200000;
+    function xmlToTree(text) {
+        var doc = new DOMParser().parseFromString(text, 'application/xml');
+        var err = doc.getElementsByTagName('parsererror')[0];
+        // Chrome wraps the parser message in boilerplate; keep only the message itself.
+        if (err) throw new Error(((err.querySelector('div') || err).textContent || '').trim().split('\n')[0].slice(0, 300));
+        var count = 0;
+        function convert(node) {
+            if (++count > XML_NODE_LIMIT) throw new Error(@json(__('This file is too large for the tree view.')));
+            var out = {}, text = '';
+            Array.prototype.forEach.call(node.attributes || [], function (a) { out['@' + a.name] = a.value; });
+            Array.prototype.forEach.call(node.childNodes, function (c) {
+                if (c.nodeType === 1) {
+                    var value = convert(c);
+                    if (Object.prototype.hasOwnProperty.call(out, c.nodeName)) {
+                        if (!Array.isArray(out[c.nodeName]) || !out[c.nodeName]._many) { out[c.nodeName] = [out[c.nodeName]]; out[c.nodeName]._many = true; }
+                        out[c.nodeName].push(value);
+                    } else out[c.nodeName] = value;
+                } else if (c.nodeType === 3 || c.nodeType === 4) text += c.nodeValue;
+            });
+            Object.keys(out).forEach(function (k) { if (Array.isArray(out[k])) delete out[k]._many; });
+            text = text.trim();
+            var keys = Object.keys(out);
+            if (!keys.length) return text;          // <a>text</a> → "text"
+            if (text) out['#text'] = text;
+            return out;
+        }
+        var tree = {};
+        tree[doc.documentElement.nodeName] = convert(doc.documentElement);
+        return tree;
+    }
+
     var root;
     window.FileViewerJson = function (text) {
         if (text.length > TREE_LIMIT) return;
         modes.hidden = false;
         pane.hidden = false;
         try {
-            data = JSON.parse(text);
+            data = IS_XML ? xmlToTree(text) : JSON.parse(text);
         } catch (e) {
             treeEl.appendChild(el('div', 'fv-json-error', t.invalid + ' ' + e.message));
             pane.querySelector('.fv-json-bar').hidden = true;
@@ -562,6 +670,183 @@ $isJson = $codeExtension === 'json';
     input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { search(input.value); }, 200); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); } });
     UI.keys({ t: function () { if (!modes.hidden && data !== undefined) setMode(mode === 'tree' ? 'code' : 'tree', true); } });
+})();
+</script>
+@endif
+@if ($isLog)
+<script>
+(function () {
+    var UI = window.FileViewerUI;
+    var stage = document.getElementById('fv-code-stage');
+    var pane = document.getElementById('fv-log-pane');
+    var list = document.getElementById('fv-log-list');
+    var levelsEl = document.getElementById('fv-log-levels');
+    var modes = document.getElementById('fv-log-modes');
+    var input = document.getElementById('fv-log-q');
+    var countEl = document.getElementById('fv-log-count');
+    var orderBtn = document.getElementById('fv-log-order');
+    var MODE_KEY = 'lfv_log_mode';
+    var PARSE_LIMIT = 8 * 1024 * 1024;   // larger logs: only the last 8 MB is parsed
+    var PAGE = 500;                      // entries rendered at a time
+    var t = {
+        entries: @json(__('entries')), entry: @json(__('entry')), none: @json(__('No matching entries')),
+        tail: @json(__('Showing the end of a large log (the last :size).')), more: @json(__('Show :n more')),
+        lines: @json(__('lines')), newest: @json(__('Newest first')), oldest: @json(__('Oldest first'))
+    };
+    var LEVELS = ['emergency', 'alert', 'critical', 'fatal', 'error', 'warning', 'notice', 'info', 'debug', 'trace'];
+    var ALIASES = { warn: 'warning', err: 'error', crit: 'critical', emerg: 'emergency', information: 'info', dbg: 'debug', severe: 'error' };
+    // [2026-12-10 10:00:00] env.LEVEL: …   |   2026-12-10T10:00:00.123Z LEVEL …   |   Dec 10 10:00:00 host …
+    var START = /^(?:\[(\d{4}-\d{2}-\d{2}[ T][\d:.,]+(?:[+-]\d{2}:?\d{2}|Z)?)\]|(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?)|([A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2}))/;
+    var LEVEL_RE = /\b(?:[a-z0-9_-]+\.)?(emergency|alert|critical|crit|fatal|error|err|severe|warning|warn|notice|info|information|debug|dbg|trace)\b/i;
+
+    var entries = [], counts = {}, active = {}, newestFirst = true, query = '', shown = PAGE, mode = 'entries';
+
+    function levelOf(text) {
+        var m = LEVEL_RE.exec(text.slice(0, 200));
+        if (!m) return 'other';
+        var l = m[1].toLowerCase();
+        return ALIASES[l] || l;
+    }
+
+    function parse(text) {
+        var lines = text.split(/\r?\n/), out = [], current = null, structured = 0;
+        for (var i = 0; i < Math.min(lines.length, 50); i++) if (START.test(lines[i])) structured++;
+        lines.forEach(function (line) {
+            var m = START.exec(line);
+            if (m || !structured || !current) {
+                if (!line && !current) return;
+                var rest = m ? line.slice(m[0].length).replace(/^[\s:\]-]+/, '') : line;
+                current = { time: m ? (m[1] || m[2] || m[3]) : '', level: levelOf(m ? rest : line), message: rest, body: [] };
+                current.message = current.message.replace(/^(?:[a-z0-9_-]+\.)?[A-Z]+:\s*/, '');
+                out.push(current);
+            } else {
+                current.body.push(line);
+            }
+        });
+        out.forEach(function (e) { while (e.body.length && !e.body[e.body.length - 1].trim()) e.body.pop(); e.search = (e.message + '\n' + e.body.join('\n')).toLowerCase(); });
+        return out;
+    }
+
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+
+    function highlight(node, text) {
+        if (!query) { node.textContent = text; return; }
+        var lower = text.toLowerCase(), i = 0, at;
+        while ((at = lower.indexOf(query, i)) !== -1) {
+            node.appendChild(document.createTextNode(text.slice(i, at)));
+            node.appendChild(el('mark', null, text.slice(at, at + query.length)));
+            i = at + query.length;
+        }
+        node.appendChild(document.createTextNode(text.slice(i)));
+    }
+
+    function filtered() {
+        var res = entries.filter(function (e) { return active[e.level] && (!query || e.search.indexOf(query) !== -1); });
+        return newestFirst ? res.reverse() : res;
+    }
+
+    function render() {
+        list.textContent = '';
+        if (tailNotice) list.appendChild(el('div', 'fv-log-notice', tailNotice));
+        var items = filtered();
+        countEl.textContent = items.length ? items.length.toLocaleString(document.documentElement.lang) + ' ' + (items.length === 1 ? t.entry : t.entries) : t.none;
+        var frag = document.createDocumentFragment();
+        items.slice(0, shown).forEach(function (e) {
+            var row = el('div', 'fv-log-entry lv-row-' + e.level);
+            var head = el('button', 'fv-log-head');
+            head.type = 'button';
+            if (e.time) head.appendChild(el('span', 'fv-log-time', e.time));
+            head.appendChild(el('span', 'fv-log-level lv-' + e.level, e.level === 'other' ? '·' : e.level));
+            var msg = el('span', 'fv-log-msg');
+            highlight(msg, e.message);
+            head.appendChild(msg);
+            if (e.body.length) {
+                row.classList.add('has-more');
+                head.setAttribute('aria-expanded', 'false');
+                head.appendChild(el('span', 'fv-log-more', '+' + e.body.length + ' ' + t.lines));
+                head.addEventListener('click', function () {
+                    var open = head.getAttribute('aria-expanded') !== 'true';
+                    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    if (open) { var b = el('pre', 'fv-log-body'); highlight(b, e.body.join('\n')); row.appendChild(b); }
+                    else if (row.lastChild.classList.contains('fv-log-body')) row.removeChild(row.lastChild);
+                });
+            }
+            row.appendChild(head);
+            frag.appendChild(row);
+        });
+        list.appendChild(frag);
+        if (items.length > shown) {
+            var more = el('button', 'fv-btn fv-btn--outline', t.more.replace(':n', Math.min(PAGE, items.length - shown).toLocaleString()));
+            more.type = 'button';
+            more.style.margin = '12px 14px';
+            more.addEventListener('click', function () { shown += PAGE; render(); });
+            list.appendChild(more);
+        }
+    }
+
+    function buildChips() {
+        LEVELS.concat(['other']).forEach(function (l) {
+            if (!counts[l]) return;
+            var chip = el('button', 'fv-log-chip');
+            chip.type = 'button';
+            chip.setAttribute('aria-pressed', 'true');
+            var dot = el('span', 'fv-log-dot lv-' + l);
+            chip.appendChild(dot);
+            chip.appendChild(document.createTextNode(l === 'other' ? '—' : l));
+            chip.appendChild(el('b', null, counts[l].toLocaleString(document.documentElement.lang)));
+            chip.addEventListener('click', function (ev) {
+                // Alt/Shift-click shows only this level.
+                if (ev.altKey || ev.shiftKey) Object.keys(active).forEach(function (k) { active[k] = k === l; });
+                else active[l] = !active[l];
+                levelsEl.querySelectorAll('.fv-log-chip').forEach(function (c) { c.setAttribute('aria-pressed', active[c._level] ? 'true' : 'false'); });
+                shown = PAGE;
+                render();
+            });
+            chip._level = l;
+            levelsEl.appendChild(chip);
+        });
+    }
+
+    function setMode(next, persist) {
+        mode = next;
+        stage.classList.toggle('log-entries', mode === 'entries');
+        stage.classList.toggle('log-raw', mode === 'raw');
+        modes.querySelectorAll('[data-log]').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-log') === mode ? 'true' : 'false'); });
+        if (persist) { try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} }
+    }
+
+    var tailNotice = '';
+    window.FileViewerLog = function (text) {
+        if (text.length > PARSE_LIMIT) {
+            text = text.slice(text.length - PARSE_LIMIT);
+            text = text.slice(text.indexOf('\n') + 1);
+            tailNotice = t.tail.replace(':size', '8 MB');
+        }
+        entries = parse(text);
+        entries.forEach(function (e) { counts[e.level] = (counts[e.level] || 0) + 1; active[e.level] = true; });
+        buildChips();
+        modes.hidden = false;
+        pane.hidden = false;
+        var saved = null;
+        try { saved = localStorage.getItem(MODE_KEY); } catch (e) {}
+        setMode(saved === 'raw' ? 'raw' : 'entries', false);
+        render();
+    };
+
+    modes.addEventListener('click', function (e) { var b = e.target.closest('[data-log]'); if (b) setMode(b.getAttribute('data-log'), true); });
+    orderBtn.addEventListener('click', function () {
+        newestFirst = !newestFirst;
+        orderBtn.setAttribute('aria-pressed', newestFirst ? 'true' : 'false');
+        var label = newestFirst ? t.newest : t.oldest;
+        orderBtn.setAttribute('aria-label', label);
+        orderBtn.setAttribute('data-tip', label);
+        orderBtn.querySelector('i').className = 'fa-solid ' + (newestFirst ? 'fa-arrow-down-wide-short' : 'fa-arrow-up-short-wide');
+        shown = PAGE;
+        render();
+    });
+    var timer;
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { query = input.value.trim().toLowerCase(); shown = PAGE; render(); }, 200); });
+    UI.keys({ l: function () { if (!modes.hidden) setMode(mode === 'entries' ? 'raw' : 'entries', true); } });
 })();
 </script>
 @endif
