@@ -45,6 +45,9 @@ class LaravelFileViewerServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'laravel-file-viewer');
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
+        // <script> for the in-page JavaScript API (window.FileViewer): modal, embeds, gallery, events.
+        Blade::directive('fileViewerScripts', fn () => '<script src="<?php echo e(asset(\'vendor/laravel-file-viewer/file-viewer/embed.js\')); ?>" defer></script>');
+
         Blade::componentNamespace('Vish4395\\LaravelFileViewer\\View\\Components', 'laravel-file-viewer');
 
         if ($this->app->runningInConsole()) {

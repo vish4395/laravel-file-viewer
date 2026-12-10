@@ -270,6 +270,7 @@
         wraps[current].classList.remove('is-current');
         wraps[current].setAttribute('aria-hidden', 'true');
         thumbButtons[current].setAttribute('aria-current', 'false');
+        if (index !== previous || !go.emitted) { go.emitted = true; UI.emit('page-change', { page: index + 1, pages: slides.length }); }
         current = index;
         wraps[current].classList.add('is-current');
         wraps[current].removeAttribute('aria-hidden');

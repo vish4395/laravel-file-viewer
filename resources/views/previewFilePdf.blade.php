@@ -247,6 +247,7 @@
             p.renderedAt = null;
         });
         syncZoomUI();
+        if (scale !== layoutPages.lastScale) { layoutPages.lastScale = scale; UI.emit('zoom-change', { zoom: Math.round(scale * 100) / 100, mode: typeof mode === 'number' ? 'custom' : mode }); }
         if (keepPage) scrollToPage(current, true);
         refreshVisible();
     }
@@ -303,6 +304,7 @@
     }
 
     function setCurrent(n) {
+        if (n !== current || !setCurrent.emitted) { setCurrent.emitted = true; UI.emit('page-change', { page: n, pages: pages.length }); }
         current = n;
         gotoInput.value = n;
         toolbar.querySelector('[data-pdf="prev"]').disabled = n <= 1;

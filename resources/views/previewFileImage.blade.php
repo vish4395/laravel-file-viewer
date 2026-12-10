@@ -128,6 +128,7 @@
             },
             zoomed: function (event) {
                 zoomLabel.textContent = Math.round(event.detail.ratio * 100) + '%';
+                UI.emit('zoom-change', { zoom: Math.round(event.detail.ratio * 100) / 100 });
             }
         });
         if (natural.w && natural.h) {

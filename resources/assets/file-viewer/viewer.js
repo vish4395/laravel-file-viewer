@@ -161,13 +161,42 @@
      * state(container, 'error', { title, text, retry: fn, download: url })
      * state(container, false) hides it.
      */
+    /* ---------- Events ----------
+     * emit('page-change', { page: 3, pages: 10 }) dispatches "viewer:page-change" on document and,
+     * when the viewer is embedded in a same-origin page (Blade component, FileViewer modal), posts
+     * it to the parent, where the FileViewer API re-dispatches it. Cross-origin parents get nothing.
+     */
+    var MESSAGE_TYPE = 'laravel-file-viewer';
+
+    function emit(name, detail) {
+        detail = detail || {};
+        document.dispatchEvent(new CustomEvent('viewer:' + name, { detail: detail }));
+        if (window.parent && window.parent !== window) {
+            try {
+                window.parent.postMessage({ type: MESSAGE_TYPE, event: name, detail: detail }, window.location.origin);
+            } catch (e) { /* detail not cloneable, or parent gone */ }
+        }
+    }
+
+    // Commands from the embedding page (same origin only).
+    window.addEventListener('message', function (event) {
+        if (event.source !== window.parent || event.origin !== window.location.origin) return;
+        var data = event.data;
+        if (!data || data.type !== MESSAGE_TYPE || !data.command) return;
+        if (data.command === 'theme') setTheme(data.value, false);
+        document.dispatchEvent(new CustomEvent('viewer:command', { detail: { command: data.command, value: data.value } }));
+    });
+
     function state(container, kind, options) {
         options = options || {};
         var box = container.querySelector(':scope > .fv-state');
         if (!kind) {
+            if (box && !box.hidden && box.classList.contains('fv-state--loading')) emit('loaded');
             if (box) box.hidden = true;
             return null;
         }
+        if (kind === 'loading') emit('loading');
+        if (kind === 'error') emit('error', { message: options.title || 'Preview failed' });
         if (!box) {
             box = el('div', { className: 'fv-state' });
             container.appendChild(box);
@@ -247,6 +276,8 @@
 
     function init() {
         setTheme(root.getAttribute('data-fv-theme') || 'system', false);
+        var title = document.querySelector('.fv-title');
+        emit('ready', { name: title ? title.textContent : document.title });
 
         document.addEventListener('click', function (event) {
             var btn = event.target.closest('[data-fv-action]');
@@ -291,7 +322,8 @@
         toggleFullscreen: toggleFullscreen,
         isFullscreen: function () { return !!fullscreenElement(); },
         fullscreenSupported: fullscreenSupported,
-        scrollWithin: scrollWithin
+        scrollWithin: scrollWithin,
+        emit: emit
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

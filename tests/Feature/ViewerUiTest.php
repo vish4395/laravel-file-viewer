@@ -2,6 +2,7 @@
 
 namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
+use Illuminate\Support\Facades\Blade;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
 use Vish4395\LaravelFileViewer\Tests\TestCase;
 
@@ -173,5 +174,27 @@ class ViewerUiTest extends TestCase
         $this->assertStringNotContainsString('allow-same-origin', $html);
         $this->assertStringNotContainsString('<script src="http://localhost/vendor/laravel-file-viewer/luckysheet/luckysheet.umd.js"', $html);
         $this->assertStringContainsString('id="fv-xls-find"', $html);
+    }
+
+    public function test_viewer_shell_emits_frontend_events_to_same_origin_parents_only(): void
+    {
+        $js = file_get_contents(dirname(__DIR__, 2).'/resources/assets/file-viewer/viewer.js');
+
+        $this->assertStringContainsString('postMessage({ type: MESSAGE_TYPE, event: name, detail: detail }, window.location.origin)', $js);
+        $this->assertStringContainsString('event.origin !== window.location.origin', $js);
+        $this->assertStringContainsString("UI.emit('page-change'", $this->render());
+    }
+
+    public function test_embed_script_directive_and_api(): void
+    {
+        $html = Blade::render('@fileViewerScripts');
+        $this->assertStringContainsString('vendor/laravel-file-viewer/file-viewer/embed.js', $html);
+
+        $js = file_get_contents(dirname(__DIR__, 2).'/resources/assets/file-viewer/embed.js');
+        foreach (['create:', 'open:', 'Viewer.prototype.close', 'Viewer.prototype.destroy', 'showModal()', "frame.src = 'about:blank'"] as $needle) {
+            $this->assertStringContainsString($needle, $js);
+        }
+        // Only http(s) sources are loaded into the iframe.
+        $this->assertStringContainsString("u.protocol === 'https:' || u.protocol === 'http:'", $js);
     }
 }

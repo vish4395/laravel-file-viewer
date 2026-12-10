@@ -205,6 +205,42 @@ Run `php artisan file-viewer:formats` to list the renderers active in your app, 
 
 ---
 
+## 🖥️ JavaScript API, modal and gallery
+
+Add `@fileViewerScripts` to your layout (after `php artisan file-viewer:install`) to get `window.FileViewer`. It has no dependencies and adds no global CSS: every viewer runs in an iframe.
+
+```blade
+{{-- Links open a modal; links sharing a group become a gallery with previous/next --}}
+<a href="{{ LaravelFileViewer::disk('s3')->file($a)->previewUrl() }}" data-file-viewer="docs">Report</a>
+<a href="{{ LaravelFileViewer::disk('s3')->file($b)->previewUrl() }}" data-file-viewer="docs">Invoice</a>
+```
+
+```js
+// Inline viewer
+const viewer = FileViewer.create({ container: '#preview', source: previewUrl, height: '600px' });
+viewer.on('page-change', e => console.log(e.detail.page, e.detail.pages));
+viewer.setTheme('dark');
+viewer.close();     // hide
+viewer.destroy();   // remove and free memory
+
+// Modal (also takes an array of URLs for a gallery)
+FileViewer.open(previewUrl);
+```
+
+The modal uses a native `<dialog>`: focus stays inside it, `Esc` or a click on the backdrop closes it, `←`/`→` move through a gallery, and focus returns to the link that opened it. Closing unloads the viewer, so media stops playing.
+
+**Frontend events.** Every viewer page dispatches `viewer:<name>` events on its `document`. Embedded viewers also post them to the parent page, where `FileViewer` re-dispatches them on the container (they bubble) and passes them to `viewer.on()` listeners. Only same-origin parents receive them.
+
+| Event | Detail |
+|---|---|
+| `ready` | `{ name }` (file name) |
+| `loading` / `loaded` | `{}` |
+| `error` | `{ message }` |
+| `page-change` | `{ page, pages }` (PDF pages, slides) |
+| `zoom-change` | `{ zoom, mode? }` (PDF, images) |
+| `file-change` | `{ index, total, source, title }` (gallery) |
+| `close` / `destroy` | `{}` (host side) |
+
 ## 📣 Events
 
 The package dispatches Laravel events you can listen to for audit logs or analytics. Nothing is stored by the package itself. Payloads never contain signed URLs, which grant access to the file.

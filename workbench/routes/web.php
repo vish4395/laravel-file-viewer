@@ -70,3 +70,11 @@ Route::get('/embed', fn () => view('demo::embed', [
     'files' => $sampleFiles(),
     'kinds' => $kinds,
 ]));
+
+// In-page JavaScript API demo: modal, gallery and an inline viewer with live events.
+Route::get('/js-api', fn () => view('demo::js-api', [
+    'files' => collect(['rich-paper.pdf', 'animated-deck.pptx', 'rich-demo.docx', 'photo-coast.jpg', 'photo-city.jpg'])
+        ->filter(fn ($p) => Storage::disk('samples')->exists($p))
+        ->map(fn ($p) => ['name' => $p, 'url' => LaravelFileViewer::disk('samples')->file($p)->previewUrl()])
+        ->values(),
+]));
