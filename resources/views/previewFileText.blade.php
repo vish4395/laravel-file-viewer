@@ -80,6 +80,9 @@ $hasTree = $isJson || $isXml;
     .fv-json-tree { flex: 1; overflow: auto; padding: 10px 8px 40px; font: 13px/1.7 var(--fv-mono); color: var(--fv-text); }
     .fv-json-tree ul { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 1px dashed var(--fv-border); margin-left: 7px; }
     .fv-json-tree > ul { border: 0; margin: 0; padding: 0; }
+    .fv-json-more { padding: 4px 0 4px 18px; }
+    .fv-json-more-btn { font: inherit; font-size: 12px; color: var(--fv-accent); background: transparent; border: 1px dashed var(--fv-border); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+    .fv-json-more-btn:hover, .fv-json-more-btn:focus-visible { border-color: var(--fv-accent); }
     .fv-json-row { display: flex; align-items: baseline; gap: 6px; padding: 0 6px; border-radius: 5px; white-space: nowrap; cursor: default; }
     .fv-json-row:hover { background: var(--fv-surface-2); }
     .fv-json-row.is-toggle { cursor: pointer; }
@@ -469,7 +472,8 @@ $hasTree = $isJson || $isXml;
     var MATCH_LIMIT = 500;
     var t = {
         items: @json(__('items')), item: @json(__('item')), keys: @json(__('keys')), key: @json(__('key')),
-        invalid: IS_XML ? @json(__('This file is not valid XML:')) : @json(__('This file is not valid JSON:')), matches: @json(__('matches')), none: @json(__('No matches'))
+        invalid: IS_XML ? @json(__('This file is not valid XML:')) : @json(__('This file is not valid JSON:')), matches: @json(__('matches')), none: @json(__('No matches')),
+        more: @json(__('Show :n more'))
     };
     var data, mode = 'tree';
 
@@ -506,21 +510,51 @@ $hasTree = $isJson || $isXml;
         return li;
     }
 
+    // Children are added PAGE at a time, so opening an array of 50,000 items stays light.
+    var PAGE = 500;
+    function total(li) { return li._keys ? li._keys.length : li._value.length; }
     function children(li) {
         if (li._list) return li._list;
         var ul = el('ul');
         ul.setAttribute('role', 'group');
         li._kids = {};
-        var v = li._value;
-        (Array.isArray(v) ? v.map(function (_, i) { return i; }) : Object.keys(v)).forEach(function (k) {
-            var child = makeNode(Array.isArray(v) ? null : k, v[k], li._path.concat([k]));
-            if (Array.isArray(v)) child._row.insertBefore(el('span', 'fv-json-sum', k + ':'), child._row.children[1]);
-            li._kids[k] = child;
-            ul.appendChild(child);
-        });
-        li.appendChild(ul);
+        li._keys = Array.isArray(li._value) ? null : Object.keys(li._value);
+        li._shown = 0;
         li._list = ul;
+        li.appendChild(ul);
+        renderMore(li, 0);
         return ul;
+    }
+    function renderMore(li, upTo) {
+        var v = li._value, end = Math.min(total(li), Math.max(li._shown + PAGE, upTo));
+        if (li._more) { li._more.remove(); li._more = null; }
+        var frag = document.createDocumentFragment();
+        for (var i = li._shown; i < end; i++) {
+            var k = li._keys ? li._keys[i] : i;
+            var child = makeNode(li._keys ? k : null, v[k], li._path.concat([k]));
+            if (!li._keys) child._row.insertBefore(el('span', 'fv-json-sum', k + ':'), child._row.children[1]);
+            li._kids[k] = child;
+            frag.appendChild(child);
+        }
+        li._list.appendChild(frag);
+        li._shown = end;
+        var left = total(li) - end;
+        if (left > 0) {
+            var more = el('li', 'fv-json-more');
+            var btn = el('button', 'fv-json-more-btn', t.more.replace(':n', Math.min(PAGE, left)));
+            btn.type = 'button';
+            btn.addEventListener('click', function () { renderMore(li, 0); });
+            more.appendChild(btn);
+            li._list.appendChild(more);
+            li._more = more;
+        }
+    }
+    function kid(li, k) {
+        if (!li._kids[k] && li._shown < total(li)) {
+            var index = li._keys ? li._keys.indexOf(String(k)) : Number(k);
+            if (index >= 0) renderMore(li, index + 1);
+        }
+        return li._kids[k];
     }
 
     function setOpen(li, open) {
@@ -535,7 +569,7 @@ $hasTree = $isJson || $isXml;
         (function walk(li) {
             if (budget-- <= 0 || !isBranch(li._value)) return;
             setOpen(li, true);
-            Array.prototype.forEach.call(li._list.children, walk);
+            Array.prototype.forEach.call(li._list.children, function (c) { if (c._row) walk(c); });
         })(root);
         if (budget <= 0) UI.toast(@json(__('Expanded the first :n rows')).replace(':n', EXPAND_ALL_LIMIT));
     }
@@ -550,7 +584,7 @@ $hasTree = $isJson || $isXml;
         var li = root;
         for (var i = 0; i < path.length; i++) {
             setOpen(li, true);
-            li = li._kids[path[i]];
+            li = kid(li, path[i]);
             if (!li) return null;
         }
         return li;
@@ -564,7 +598,7 @@ $hasTree = $isJson || $isXml;
         if (!q) { countEl.textContent = ''; return; }
         var found = [], visited = 0;
         (function walk(v, path) {
-            if (found.length >= MATCH_LIMIT || visited++ > 200000) return;
+            if (found.length >= MATCH_LIMIT || visited++ > 2500000) return;
             var last = path[path.length - 1];
             var keyHit = typeof last === 'string' && last.toLowerCase().indexOf(q) !== -1;
             var valueHit = !isBranch(v) && String(v).toLowerCase().indexOf(q) !== -1;
@@ -653,6 +687,7 @@ $hasTree = $isJson || $isXml;
         treeEl.appendChild(ul);
         setOpen(root, true);
         if (isBranch(data)) Array.prototype.forEach.call(root._list.children, function (li) {
+            if (!li._row) return;
             if (Array.isArray(data) ? data.length <= 20 : Object.keys(data).length <= 50) setOpen(li, true);
         });
         var saved = null;

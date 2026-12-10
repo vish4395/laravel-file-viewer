@@ -66,6 +66,7 @@ Upgrade guide: [UPGRADING.md](UPGRADING.md).
 - Workbench demo redesigned: a product-style home page with filters and search, and an embed page that shows the component inside a sample host application.
 
 ### Changed
+- **JSON tree on large files**: children are drawn 500 at a time with a "Show more" button, so opening a 50,000-item array creates about 2,600 page elements instead of 250,000. Search now covers the whole file (it stopped after 200,000 values before, and could report "No matches" for items near the end).
 - All viewer assets are self-hosted (Tailwind, Font Awesome, Prism, Luckysheet, PDF.js, Video.js, Viewer.js, js-beautify): no CDN requests.
 - Package routes now use the `web` middleware group (configurable) and controllers instead of closures; every package route is signed.
 - Legacy binary Office files (`.doc`, `.xls`, `.ppt`) and formats browsers cannot display (TIFF, HEIC, PSD, RAR, 7z, …) go to the download page instead of a viewer that cannot read them.

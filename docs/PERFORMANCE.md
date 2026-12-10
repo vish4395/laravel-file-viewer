@@ -28,7 +28,7 @@ The script is `build/browser-tests/perf.mjs`: start `composer serve`, put the fi
 | CSV (`sample.csv`) | 0.4 KB | 49 ms | 12 KB | 130 KB | 0.3 MB | 138 |
 | CSV, 100,000 rows | 4.7 MB | 76 ms | 12 KB | 130 KB | 4.9 MB | 35,068 ² |
 | JSON (`sample.json`) | small | 53 ms | 174 KB | 131 KB | 0.5 MB | 321 |
-| JSON, 50,000 items | 4.8 MB | 86 ms | 174 KB | 131 KB | 5.2 MB | **250,111** ³ |
+| JSON, 50,000 items | 4.8 MB | 86 ms | 174 KB | 131 KB | 5.2 MB | 250,111 → **2,613** ³ |
 | Log, 100,000 lines | 6.7 MB | 79 ms | 174 KB | 131 KB | 7.0 MB | 2,615 |
 | Markdown | small | 59 ms | 268 KB | 131 KB | 0.6 MB | 127 |
 | Image (JPG) | small | 47 ms | 49 KB | 137 KB | 0.4 MB | 83 |
@@ -44,7 +44,7 @@ The script is `build/browser-tests/perf.mjs`: start `composer serve`, put the fi
 
 ¹ The viewer reports `ready` before its content has finished drawing (DOCX and ODT render inside a frame; media players load lazily), so this time understates the visible render.
 ² The CSV viewer shows the first `csv_row_limit` (5,000) rows.
-³ The JSON tree builds a node for every value. Large files stay responsive in this test, but memory grows with the document; virtualizing the tree is the main open improvement.
+³ Before the fix of 2026-12-11 the tree drew all 50,000 top-level items when the file opened. It now adds children 500 at a time with a "Show 500 more" button (2,613 elements on open). Search and "Expand all" still reach every item; a search that lands near the end of a 50,000-item array takes about 1.3 s, because the rows before the match are drawn.
 
 JS heap size could not be measured meaningfully: Chromium reports bucketed values (10 MB for most pages) without special flags.
 
@@ -53,7 +53,7 @@ JS heap size could not be measured meaningfully: Chromium reports bucketed value
 - **Shared shell** (`viewer.css`, Tailwind, Font Awesome, `viewer.js`) costs about 130 KB of CSS and 12 KB of JS on every page. Each viewer loads only its own libraries.
 - **Heaviest pages**: XLSX (Luckysheet, about 4.2 MB of JS) and PDF (pdf.js, about 1.4 MB). Both are loaded only on their own pages.
 - **Large text files** (5–7 MB) open in under 100 ms of viewer time on this machine; most of the wait is the download.
-- **Opportunities**: gzip/brotli for `public/vendor` (a web server setting; cuts transfer roughly 3–4×), virtualizing the JSON tree, and a lighter spreadsheet engine before 4.0.
+- **Opportunities**: gzip/brotli for `public/vendor` (a web server setting; cuts transfer roughly 3–4×), and a lighter spreadsheet engine before 4.0.
 
 ## PHP: memory while streaming
 
