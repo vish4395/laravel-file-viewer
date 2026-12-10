@@ -20,3 +20,4 @@
 /resources/assets/file-viewer/** -linguist-vendored
 /AGENTS.md          export-ignore
 /llms.txt           export-ignore
+/phpstan.neon.dist  export-ignore
