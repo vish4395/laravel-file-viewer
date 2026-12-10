@@ -14,6 +14,9 @@ use Vish4395\LaravelFileViewer\Security\PathGuard;
 
 class LaravelFileViewer
 {
+    /** Disk name used for remote URL sources in events, the gate and preview URLs. */
+    public const REMOTE = '@remote';
+
     /**
      * Render the preview page for a file on a storage disk.
      *
@@ -92,6 +95,69 @@ class LaravelFileViewer
     }
 
     /**
+     * Preview a file from a remote URL, fetched and relayed by the server. Requires remote.enabled;
+     * see the remote config for the checks every URL passes. The gate receives ('@remote', $url).
+     */
+    public static function remote(string $url): PendingPreview
+    {
+        return static::disk(self::REMOTE)->file($url);
+    }
+
+    protected static function makeRemoteFile(string $fileName, string $url, array $fileData, ?int $expiresInMinutes): PreviewFile
+    {
+        Events\PreviewRequested::dispatch(self::REMOTE, $url);
+
+        if (! Security\RemoteUrlGuard::enabled()) {
+            Events\PreviewDenied::dispatch(self::REMOTE, $url, Events\PreviewDenied::REASON_DISK_NOT_ALLOWED, 'preview');
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        if (app(Security\RemoteUrlGuard::class)->check($url) === null) {
+            Events\PreviewDenied::dispatch(self::REMOTE, $url, Events\PreviewDenied::REASON_INVALID_PATH, 'preview');
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        static::authorize(self::REMOTE, $url, 'preview');
+
+        $info = app(Remote\RemoteSource::class)->inspect($url);
+        if ($info === null) {
+            Events\PreviewDenied::dispatch(self::REMOTE, $url, Events\PreviewDenied::REASON_NOT_FOUND, 'preview');
+            abort(404, __('file_not_found_or_deleted'));
+        }
+
+        $max = (int) config('laravel-file-viewer.remote.max_size', 50 * 1024 * 1024);
+        abort_if($max > 0 && $info['size'] > $max, 413);
+
+        $urlPath = rawurldecode((string) parse_url($url, PHP_URL_PATH));
+        // No name given (the builder passes the URL's raw last segment): use the decoded file name.
+        $rawBase = basename((string) parse_url($url, PHP_URL_PATH));
+        $name = $fileName !== '' && $fileName !== $url && $fileName !== $rawBase ? $fileName : (basename($urlPath) ?: 'file');
+        $typeSource = PreviewFile::extensionOf($urlPath) !== '' ? $urlPath : $name;
+
+        return new PreviewFile(
+            name: $name,
+            path: $url,
+            disk: self::REMOTE,
+            url: static::remoteStreamUrl($url, $name, false, $expiresInMinutes),
+            downloadUrl: static::remoteStreamUrl($url, $name, true, $expiresInMinutes),
+            mimeType: PreviewFile::resolveMimeType(strtolower(trim((string) strtok((string) $info['type'], ';'))) ?: 'application/octet-stream', $typeSource),
+            extension: PreviewFile::extensionOf($typeSource),
+            size: $info['size'],
+            lastModified: $info['lastModified'],
+            fileData: static::normalizeFileData($fileData),
+        );
+    }
+
+    public static function remoteStreamUrl(string $url, ?string $name = null, bool $download = false, ?int $expiresInMinutes = null): string
+    {
+        return URL::temporarySignedRoute('laravel-file-viewer.remote', static::expiry($expiresInMinutes), array_filter([
+            'url' => $url,
+            'name' => $name !== null && $name !== '' ? $name : null,
+            'download' => $download ? 1 : null,
+        ], fn ($value) => $value !== null));
+    }
+
+    /**
      * Register how application identifiers become files, for LaravelFileViewer::find($id).
      *
      * @param  callable(mixed): (PendingPreview|array{disk?: string|null, path: string, name?: string|null}|null)  $resolver
@@ -153,6 +219,11 @@ class LaravelFileViewer
     public static function makeFile(string $fileName, string $filePath, ?string $fileUrl = null, ?string $disk = null, array $fileData = [], ?int $expiresInMinutes = null): PreviewFile
     {
         $disk = $disk ?? (string) config('laravel-file-viewer.default_disk', 'public');
+
+        if ($disk === self::REMOTE) {
+            return static::makeRemoteFile($fileName, $filePath, $fileData, $expiresInMinutes);
+        }
+
         $path = static::guard($disk, $filePath, 'preview');
         $storage = Storage::disk($disk);
 

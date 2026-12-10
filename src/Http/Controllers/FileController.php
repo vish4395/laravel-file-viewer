@@ -26,7 +26,7 @@ class FileController
      * Types a browser displays without running scripts. Every other type is served with a
      * sandbox CSP, so opening the stream URL directly can never execute script on the app's origin.
      */
-    private static function isPassive(string $mime): bool
+    public static function isPassive(string $mime): bool
     {
         if ($mime === 'image/svg+xml' || str_contains($mime, 'xml')) {
             return false;

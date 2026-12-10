@@ -142,6 +142,24 @@ For your own links or iframes, `LaravelFileViewer::disk('s3')->file($path)->prev
 
 ---
 
+## 📦 File sources and storage
+
+| Source | API | Notes |
+|---|---|---|
+| Disk + path | `LaravelFileViewer::disk('s3')->file($path)` | Any Laravel disk. The default; checked by path rules, the disk allowlist and the gate. |
+| Upload or local file | `LaravelFileViewer::fromFile($request->file('doc'))` (any `SplFileInfo`) | Copied as a stream to `sources.temporary_disk` so the viewer can load it after the request; schedule `php artisan file-viewer:clear-cache` to delete copies older than `sources.temporary_ttl` hours. |
+| Your own identifiers | `LaravelFileViewer::find($document)` | Register a resolver with `LaravelFileViewer::resolveFilesUsing(fn ($doc) => ['disk' => 's3', 'path' => $doc->path, 'name' => $doc->name])` or a `Contracts\FileResolver` class in `sources.resolver`. |
+| Remote URL | `LaravelFileViewer::remote('https://…')` | **Off by default** (`remote.enabled`). The server fetches and relays the file; see below. |
+| Your own URL | `->url($publicUrl)` | The browser loads the file from your URL directly; the package does not fetch it. |
+
+**How files are served.** Local disks: `BinaryFileResponse` with range requests (video seeking), `ETag` and `Last-Modified` (304 replies). Other disks (S3, R2, MinIO, SFTP, FTP, Azure, GCS, custom adapters): streamed in chunks through PHP with `ETag`/`Last-Modified`, and with range requests when the adapter's stream can seek; or, with `stream.use_temporary_urls`, a redirect to the storage service's own short-lived URL, which is the better choice for large videos on S3-like storage (needs CORS on the bucket).
+
+**What has been tested.** Local disks and the non-local code path (with Flysystem's in-memory adapter, including the temporary-URL redirect) are covered by the test suite. Real S3, R2, MinIO, SFTP, FTP, Azure Blob and Google Cloud Storage have **not** been integration-tested; they go through the same Laravel filesystem API, so they are expected to work, but check your own setup.
+
+**Remote URLs.** Enable with `FILE_VIEWER_REMOTE_ENABLED=true` and, ideally, limit hosts with `FILE_VIEWER_REMOTE_HOSTS=docs.example.com,*.cdn.example.com`. Every URL and every redirect is checked: http/https only, no `user:password@`, ports 80/443, the host allowlist, and the host must resolve only to public addresses: localhost, private networks, link-local and cloud metadata (`169.254.169.254`), carrier-grade NAT and IPv6 equivalents are refused. The connection goes to the address that was checked, so a DNS answer that changes in between cannot reach your network. Files are relayed in chunks (never loaded into memory), cut off at `remote.max_size` (50 MB), and served with the type their extension implies, never the remote server's claim alone. The gate receives `'@remote'` as the disk and the URL as the path. Requires `ext-curl`.
+
+---
+
 ## 🔐 Private files and authorization
 
 Package URLs are signed with your `APP_KEY` and expire, so nobody can change the path or reuse a link forever. A signed link still works for anyone who has it until it expires. To check access on **every** request, so that revoked access takes effect immediately, define a gate and name it in the config:

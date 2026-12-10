@@ -86,3 +86,10 @@ Route::get('/js-api', fn () => view('demo::js-api', [
 Route::get('/gallery', fn () => LaravelFileViewer::disk('samples')
     ->name('Sample gallery')
     ->gallery(['rich-paper.pdf', 'photo-coast.jpg', 'animated-deck.pptx', 'rich-demo.docx', '../secret.txt', 'missing.pdf']));
+
+// Remote URL source demo: /remote?url=https://…. Remote sources are off by default; the demo app
+// enables them for every request (the stream route checks the setting again).
+config(['laravel-file-viewer.remote.enabled' => true]);
+Route::get('/remote', function () {
+    return LaravelFileViewer::remote((string) request('url'))->metadata(['Source' => 'remote URL']);
+});

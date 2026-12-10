@@ -724,6 +724,8 @@ Provide clear, discoverable, typed APIs and complete usage documentation.
 
 ## 11. File Sources and Storage Integration
 
+> **Status (2026-12-10): done.** Disk + path, `fromFile()` (UploadedFile/SplFileInfo), `find()` with a resolver, and remote URLs behind an off-by-default SSRF-safe relay. Local and non-local disk paths are tested (Flysystem in-memory adapter); real S3/R2/MinIO/SFTP/FTP/Azure/GCS are not integration-tested and the README says so.
+
 Support Laravel filesystem disks.
 
 ### Mandatory storage support

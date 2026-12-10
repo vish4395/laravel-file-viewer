@@ -26,6 +26,9 @@
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "phpunit/phpunit": "^11.0|^12.0"
     },
+    "suggest": {
+        "ext-curl": "Required for remote URL sources (LaravelFileViewer::remote())"
+    },
     "autoload": {
         "psr-4": {
             "Vish4395\\LaravelFileViewer\\": "src"

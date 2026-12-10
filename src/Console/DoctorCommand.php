@@ -234,6 +234,16 @@ class DoctorCommand extends Command
             $this->caution('google_viewer_fallback', 'on: unsupported files are sent to Google; their URLs must be public');
         }
 
+        if (data_get($config, 'remote.enabled')) {
+            if (! function_exists('curl_init')) {
+                $this->problem('remote.enabled', 'remote sources need the curl PHP extension');
+            } elseif (! array_filter((array) data_get($config, 'remote.allowed_hosts', []))) {
+                $this->caution('remote.enabled', 'on without remote.allowed_hosts: any public host can be fetched. List the hosts you trust');
+            } else {
+                $this->pass('remote.enabled', 'on, hosts: '.implode(', ', (array) data_get($config, 'remote.allowed_hosts')));
+            }
+        }
+
         if (data_get($config, 'pptx.google_fonts')) {
             $this->caution('pptx.google_fonts', 'on: viewers\' IP addresses are sent to Google Fonts');
         }

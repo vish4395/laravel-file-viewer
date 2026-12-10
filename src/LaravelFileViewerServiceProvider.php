@@ -14,6 +14,7 @@ class LaravelFileViewerServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/config.php', 'laravel-file-viewer');
 
         $this->app->singleton('laravel-file-viewer', fn () => new LaravelFileViewer);
+        $this->app->bindIf(Remote\RemoteTransport::class, Remote\CurlTransport::class);
 
         $this->app->singleton(RendererRegistry::class, function ($app) {
             $registry = new RendererRegistry;

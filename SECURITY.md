@@ -22,3 +22,17 @@ Please email **vishal@newai.in** instead of opening a public issue. Include the 
 - Version 2.x and earlier versions of 3.0 previews were vulnerable to script injection from crafted DOCX, XLSX and PPTX files. Upgrade if users can upload documents.
 - All viewer assets are self-hosted. No file or URL is sent to a third party unless you enable `google_viewer_fallback`, which shares the file URL with Google.
 - Hiding the download button does not prevent downloading: anything the browser can display, the user can save.
+
+### Remote URL sources
+
+`LaravelFileViewer::remote()` makes the server fetch a URL, which is a classic server-side request
+forgery (SSRF) risk, so it is off unless `remote.enabled` is true. When on, `Security\RemoteUrlGuard`
+checks every URL and every redirect: http/https only, no credentials in the URL, allowed ports (80/443),
+the optional host allowlist, and every DNS answer must be a public address (loopback, private,
+link-local/cloud metadata, carrier-grade NAT, reserved, multicast and their IPv4-mapped/NAT64 forms are
+refused). The cURL transport connects to the checked address (`CURLOPT_RESOLVE`), so DNS rebinding cannot
+redirect it, with proxies and redirects disabled at the cURL level and TLS verified against the host
+name. Bodies are relayed in chunks and cut off at `remote.max_size`. The response type comes from the
+URL's extension, with `nosniff` and a sandbox CSP for active types, so a remote server cannot make its
+file render as a page on your origin. Keep an allowlist of hosts when you can.
+

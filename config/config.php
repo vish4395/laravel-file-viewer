@@ -76,6 +76,23 @@ return [
         'resolver' => null,
     ],
 
+    /*
+     * Remote URLs (LaravelFileViewer::remote($url)): the server fetches the file and relays it, for
+     * files on other servers that the browser cannot load directly (no CORS, or private to your network
+     * edge). Off by default. When on, every URL and redirect is checked: http(s) only, allowed ports,
+     * allowed_hosts when set ('docs.example.com', '*.example.com'; empty = any public host), and the
+     * host must resolve to public addresses only (no localhost, private networks or cloud metadata).
+     * Files are streamed in chunks and cut off at max_size bytes.
+     */
+    'remote' => [
+        'enabled' => env('FILE_VIEWER_REMOTE_ENABLED', false),
+        'allowed_hosts' => array_values(array_filter(explode(',', (string) env('FILE_VIEWER_REMOTE_HOSTS', '')))),
+        'allowed_ports' => [80, 443],
+        'max_size' => (int) env('FILE_VIEWER_REMOTE_MAX_SIZE', 50 * 1024 * 1024),
+        'timeout' => 15,
+        'max_redirects' => 3,
+    ],
+
     'renderers' => [
         // Classes implementing Vish4395\LaravelFileViewer\Contracts\Renderer.
         'register' => [],
