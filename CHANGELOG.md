@@ -2,7 +2,7 @@
 
 All notable changes to `laravel-file-viewer` are documented in this file. The project follows [Semantic Versioning](https://semver.org/).
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2026-12-10
 
 Upgrade guide: [UPGRADING.md](UPGRADING.md).
 
