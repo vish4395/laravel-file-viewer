@@ -42,6 +42,12 @@ If the project maintainer has any additional requirements, you will find them li
 
 - **Code style**: Laravel Pint with the `laravel` preset. Run `composer format` before committing; CI runs `composer lint`.
 
+- **Static analysis**: `composer analyse` (PHPStan level 6) must pass.
+
+- **Built and vendored files**: don't edit `resources/assets/` by hand. `viewer.js` and `embed.js` are built from `build/file-viewer/src` (`npm ci && npm run build` there).
+
+- **Commit messages**: Conventional Commits with a scope, e.g. `fix(archive): ...`.
+
 - **Add tests!** - Your patch won't be accepted if it doesn't have tests. Run them with `composer test`. To try a change in a browser, put sample files in `workbench/samples` and run `composer serve`.
 
 - **Document any change in behaviour** - Make sure the `README.md` and any other relevant documentation are kept up-to-date.
