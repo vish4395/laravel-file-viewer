@@ -11,7 +11,7 @@ I maintain a package that shows files from a Laravel disk as a preview page, and
 - All viewer scripts are self-hosted
 - Rendering happens in the browser, so PHP never parses documents
 
-Honest limits: legacy .doc/.xls/.ppt need LibreOffice conversion (optional), OpenDocument keeps content rather than exact layout, and I have not yet tested against every cloud storage provider.
+Honest limits: legacy .doc/.xls/.ppt need LibreOffice conversion (optional), OpenDocument keeps content rather than exact layout, and I have not yet tested it against real cloud storage such as S3 or R2.
 
 Demo GIF: https://raw.githubusercontent.com/vish4395/laravel-file-viewer/master/docs/screenshots/demo.gif
 Repo: https://github.com/vish4395/laravel-file-viewer
