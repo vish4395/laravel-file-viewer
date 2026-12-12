@@ -245,7 +245,7 @@ Schedule `php artisan file-viewer:clear-cache` (for example hourly) to remove te
 | Remote URL | `LaravelFileViewer::remote('https://…')` | **Off by default** (`remote.enabled`). The server fetches and relays the file; see below. |
 | Your own URL | `->url($publicUrl)` | The browser loads the file from your URL directly; the package does not fetch it. |
 
-**How files are served.** Local disks: `BinaryFileResponse` with range requests (video seeking), `ETag` and `Last-Modified` (304 replies). Other disks (S3, R2, MinIO, SFTP, FTP, Azure, GCS, custom adapters): streamed in chunks through PHP with `ETag`/`Last-Modified`, and with range requests when the adapter's stream can seek; or, with `stream.use_temporary_urls`, a redirect to the storage service's own short-lived URL, which is the better choice for large videos on S3-like storage (needs CORS on the bucket).
+**How files are served.** Local disks: `BinaryFileResponse` with range requests (video seeking), `ETag` and `Last-Modified` (304 replies). Other disks (S3, R2, MinIO, SFTP, FTP, Azure, GCS, custom adapters): streamed in chunks through PHP with `ETag`/`Last-Modified`, and with range requests when the adapter's stream can seek; or, with `stream.use_temporary_urls`, a redirect to the storage service's own short-lived URL, which is the better choice for large videos and large PDFs on S3-like storage, since the storage service then answers range requests and no PHP worker is held for the transfer (needs CORS on the bucket).
 
 **What has been tested.** Local disks and the non-local code path (with Flysystem's in-memory adapter, including the temporary-URL redirect) are covered by the test suite. Real S3, R2, MinIO, SFTP, FTP, Azure Blob and Google Cloud Storage have **not** been integration-tested; they go through the same Laravel filesystem API, so they are expected to work, but check your own setup.
 
@@ -470,7 +470,7 @@ Prompts to try with your agent:
 Install the package, run `php artisan file-viewer:install`, and return `LaravelFileViewer::disk('public')->file('docs/report.pdf')->render()` from a route or controller. The same call works for DOCX, XLSX, PPTX, CSV, images, video and the other [supported types](#-supported-file-types); the right viewer is picked from the file type.
 
 ### Can I preview private files stored on Amazon S3?
-Yes. The package streams the file through a signed URL that expires (60 minutes by default), so the bucket and the file stay private. For large videos you can redirect to S3's own temporary URL instead with `stream.use_temporary_urls`.
+Yes. The package streams the file through a signed URL that expires (60 minutes by default), so the bucket and the file stay private. For large videos or PDFs you can redirect to S3's own temporary URL instead with `stream.use_temporary_urls`. For sensitive files, shorten the link lifetime with `FILE_VIEWER_URL_EXPIRY=5`.
 
 ### How do I stop users from opening files they shouldn't see?
 Authorize in your controller as usual, and also define a gate and set `authorization.gate`. The gate is checked again on every file and stream request, so revoking access takes effect at once, even for links already shared. See [Private files and authorization](#-private-files-and-authorization).
