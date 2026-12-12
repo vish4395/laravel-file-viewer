@@ -1,0 +1,28 @@
+name: Bug report
+description: Something does not preview or behave as documented
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versions
+      placeholder: Package 3.0.0, Laravel 12, PHP 8.4
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: File type and storage disk
+      placeholder: pptx on s3
+  - type: textarea
+    attributes:
+      label: Output of `php artisan file-viewer:doctor`
+      render: shell
+  - type: textarea
+    attributes:
+      label: Browser console or Laravel log errors
+      description: Remove signed URLs and private data. Attach a sample file only if it is safe to publish.
