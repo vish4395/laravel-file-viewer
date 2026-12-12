@@ -26,6 +26,7 @@ Run `php artisan file-viewer:formats` to list the viewers active in your app.
 | 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, statistics |
 | Email | `eml`, `msg` | postal-mime / msgreader: headers, sanitized HTML, plain text, attachments; remote images blocked until allowed |
 | eBooks | `epub` | epub.js: contents, search, font size, light/sepia/dark, progress |
+| Jupyter notebook | `ipynb` | Cells and outputs (Markdown, code, stream, error, HTML and images); output HTML is sanitized with DOMPurify and remote images wait for consent |
 | Maps | `geojson`, `gpx`, `kml` | Leaflet: shapes and a feature list on a plain grid; a tile map only with `maps.tiles` |
 
 ## With conversion
@@ -56,7 +57,7 @@ Other files (`rar`, `7z`, `exe`, …, and the formats above when conversion is o
 - **ODF previews are content-faithful, not layout-faithful**: text, headings, formatting, lists, tables, images and cells come through; page size, margins, headers, footers, text boxes and positioned images do not. Use PDF when the exact layout matters.
 - **3D models** use only data embedded in the file. Textures, `.bin` and `.mtl` files the model refers to are never fetched, so prefer GLB.
 - **MSG** (Outlook) has not been tested with a real Outlook file yet. EML has.
-- The 3D, email, eBook and map scripts load only on their own pages.
+- The 3D, email, eBook, notebook and map scripts load only on their own pages.
 
 ## Turning viewers off
 
@@ -67,6 +68,6 @@ Other files (`rar`, `7z`, `exe`, …, and the formats above when conversion is o
 ],
 ```
 
-Built-in names: `pdf`, `docx`, `xlsx`, `pptx`, `odf`, `csv`, `archive`, `image`, `video`, `audio`, `text`, `epub`, `email`, `model`, `map`. Disabled types get the download page. To change how a type is shown, see [Custom renderers](custom-renderers.md).
+Built-in names: `pdf`, `docx`, `xlsx`, `pptx`, `odf`, `csv`, `archive`, `image`, `video`, `audio`, `text`, `epub`, `notebook`, `email`, `model`, `map`. Disabled types get the download page. To change how a type is shown, see [Custom renderers](custom-renderers.md).
 
 Next: [Conversion and thumbnails](conversion-and-thumbnails.md)

@@ -32,7 +32,7 @@ An empty list (the default) allows every configured disk. Other disks get a 404.
 | Others | Streamed in chunks through PHP with `ETag`/`Last-Modified`, and range requests when the adapter's stream can seek |
 | Others, with `stream.use_temporary_urls` | Redirect to the storage service's own short-lived URL (`stream.temporary_url_expiry` minutes, default 5) |
 
-The temporary-URL redirect is the better choice for large videos on S3-like storage, because PHP does not relay the bytes. The bucket then needs a CORS rule that allows your app's origin, since the viewers fetch the file with JavaScript.
+The temporary-URL redirect is the better choice for large videos **and large PDFs** on S3-like storage, because PHP does not relay the bytes. Streams from S3-style adapters usually can't seek, so through PHP the whole file is sent (`Accept-Ranges: none`) and a PHP worker is busy for the whole transfer; with the redirect, the storage service answers range requests itself, so PDF.js can load just the pages it needs. The bucket then needs a CORS rule that allows your app's origin, since the viewers fetch the file with JavaScript.
 
 > [!NOTE]
 > Local disks and the non-local code path (with Flysystem's in-memory adapter) are covered by the test suite. Real S3, R2, MinIO, SFTP, FTP, Azure and GCS have not been integration-tested; they go through the same Laravel filesystem API, so check your own setup.

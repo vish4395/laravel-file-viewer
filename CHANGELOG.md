@@ -6,6 +6,7 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 
 ### Added
 - **German interface language**: the viewer now ships a German (`de`) translation, picked automatically for German locales (`de_AT`, `de-DE`, ...) and with `->locale('de')`.
+- **Jupyter notebook viewer** (`ipynb`): renders Markdown, code cells with execution counts, and text, HTML or image outputs. Output HTML is sanitized with DOMPurify, and remote images load only after the user allows them.
 
 ## [3.0.1] - 2026-12-12
 
