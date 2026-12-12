@@ -25,11 +25,13 @@ short-lived capability: create it per request, for the current user, and don't c
 | Inertia + Vue 3 | Illustrative | Written against Inertia 2 / Vue 3, not run in CI |
 | Inertia + React | Illustrative | Written against Inertia 2 / React 18+, not run in CI |
 | Filament 3 | Illustrative | Written against the Filament 3 actions API, not run in CI |
-| Laravel Nova 4/5 | Illustrative | Written against the Nova action API, not run in CI |
+| Laravel Nova 4/5 | Docs-checked | Corrected against the official Nova 4 and Nova 5 action docs; the documented class is exercised against a stubbed Nova action API in `tests/Feature/NovaExampleTest.php` and the signed URL it returns is followed through the real preview route; not run in a licensed Nova app |
 
 Illustrative examples use only the package's public API (the three building blocks above), which is
-covered by tests; what is not tested is the surrounding framework code. Report a problem with one of
-them as an issue and it will be fixed or marked.
+covered by tests; what is not tested is the surrounding framework code. The Nova example has been
+checked as far as that allows without a paid Nova licence: against the published Nova 4/5 docs and
+against a stub of the documented action API. It has not been run inside Nova itself, so it stays
+below Blade's Verified. Report a problem with one of them as an issue and it will be fixed or marked.
 
 ---
 
@@ -226,33 +228,60 @@ Filament's panel CSS is not affected: the viewer runs in the iframe.
 
 ---
 
-## Laravel Nova (illustrative)
+## Laravel Nova 4/5 (docs-checked)
 
-Open the preview in a new tab from an action:
+Open the preview in a new tab from an action. Define the action, then register it on the resource:
 
 ```php
-use Laravel\Nova\Actions\Action;
-use Laravel\Nova\Fields\ActionFields;
+// app/Nova/Actions/PreviewFile.php
 use Illuminate\Support\Collection;
+use Laravel\Nova\Actions\Action;
+use Laravel\Nova\Actions\ActionResponse;
+use Laravel\Nova\Fields\ActionFields;
+use Vish4395\LaravelFileViewer\LaravelFileViewer;
 
 class PreviewFile extends Action
 {
-    public $showInline = true;
-    public $withoutConfirmation = true;
-
     public function handle(ActionFields $fields, Collection $models)
     {
+        if ($models->count() !== 1) {
+            return ActionResponse::danger('Preview one file at a time.');
+        }
+
         $document = $models->first();
         abort_unless(auth()->user()->can('view', $document), 403);
 
-        return Action::openInNewTab(
+        return ActionResponse::openInNewTab(
             LaravelFileViewer::disk('s3')->file($document->path)->name($document->name)->previewUrl()
         );
     }
 }
 ```
 
-The preview page is a full page of its own, so no Nova assets are involved.
+```php
+// app/Nova/Document.php, in actions()
+use Laravel\Nova\Http\Requests\NovaRequest;
+
+// ...
+
+public function actions(NovaRequest $request): array
+{
+    return [
+        Actions\PreviewFile::make()->showInline()->withoutConfirmation()->sole(),
+    ];
+}
+```
+
+`showInline()` puts the action on each index row (it also appears on the detail page),
+`withoutConfirmation()` skips the confirmation modal, and `sole()` offers it only when a single
+file is selected; the `count() !== 1` guard in `handle()` covers the empty case (`sole()` needs
+Nova 4.26 or later). Mind the two similarly named Nova methods: `Action::openInNewTab($name, $url)`
+creates a static action at registration time, while `handle()` returns the response
+`ActionResponse::openInNewTab($url)`.
+
+The preview page is a full page of its own, so no Nova assets are involved. As at the top of this
+page, also set the `authorization.gate` config: it re-checks access when the signed preview URL is
+opened, whatever the action did.
 
 ---
 
