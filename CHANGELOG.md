@@ -8,7 +8,7 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 
 - `file-viewer:install` now ends with a one-line link to star the repository.
 
-## [3.0.0] - 2026-12-11
+## [3.0.0] - 2026-12-10
 
 Upgrade guide: [UPGRADING.md](UPGRADING.md).
 
