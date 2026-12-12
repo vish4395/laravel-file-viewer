@@ -112,7 +112,7 @@ class AssetsTest extends TestCase
         $this->assertStringContainsString('loaders/DRACOLoader.js', $entry, 'build/extra-viewers entry must import DRACOLoader');
         $this->assertStringContainsString('DRACOLoader, OBJLoader', $entry, 'build/extra-viewers entry must export DRACOLoader on window.FV3D');
         $build = (string) file_get_contents(self::ROOT.'/build/extra-viewers/build.mjs');
-        $this->assertStringContainsString("examples/jsm/libs/draco", $build, 'build.mjs must copy the Draco decoder from three');
+        $this->assertStringContainsString('examples/jsm/libs/draco', $build, 'build.mjs must copy the Draco decoder from three');
         $this->assertStringContainsString('draco_wasm_wrapper.js', $build);
 
         $view = (string) file_get_contents(self::ROOT.'/resources/views/previewFile3d.blade.php');
