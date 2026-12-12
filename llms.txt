@@ -1,6 +1,6 @@
 # Laravel File Viewer
 
-> Laravel package (vish4395/laravel-file-viewer) that shows a browser preview of any file on a Laravel storage disk: PDF, Word (DOCX), Excel (XLSX), PowerPoint (PPTX), OpenDocument, CSV, images, video, audio, code, Markdown, JSON, XML, logs, ZIP archives, 3D models (GLB/GLTF/OBJ/STL), email (EML/MSG), EPUB eBooks and maps (GeoJSON/GPX/KML). Supports PHP 8.2+ and Laravel 11, 12 and 13. MIT licensed. Self-hosted: no CDN or third-party viewer.
+> Laravel package (vish4395/laravel-file-viewer) that shows a browser preview of any file on a Laravel storage disk: PDF, Word (DOCX), Excel (XLSX), PowerPoint (PPTX), OpenDocument, CSV, images, video, audio, code, Markdown, JSON, XML, logs, ZIP archives, 3D models (GLB/GLTF/OBJ/STL, including Draco-compressed GLB/GLTF), email (EML/MSG), EPUB eBooks and maps (GeoJSON/GPX/KML). Supports PHP 8.2+ and Laravel 11, 12 and 13. MIT licensed. Self-hosted: no CDN or third-party viewer.
 
 Install: `composer require vish4395/laravel-file-viewer` then `php artisan file-viewer:install`.
 

@@ -151,6 +151,21 @@ class ViewerUiTest extends TestCase
         $this->assertStringContainsString('var GOOGLE_FONTS = true;', $this->render('b.pptx', $deck));
     }
 
+    public function test_3d_viewer_wires_the_vendored_draco_decoder(): void
+    {
+        $model = (string) file_get_contents(dirname(__DIR__).'/Browser/fixtures/cube-draco.glb');
+        $html = $this->render('cube-draco.glb', $model);
+
+        $this->assertStringContainsString('var DRACO_ENABLED = true;', $html);
+        // @json() escapes slashes, hence the backslashes in the expected value.
+        $this->assertStringContainsString('extra-viewers\\/draco', $html);
+        $this->assertStringContainsString('setDRACOLoader', $html);
+        $this->assertStringContainsString('extra-viewers/three.min.js', $html);
+
+        config()->set('laravel-file-viewer.model.draco', false);
+        $this->assertStringContainsString('var DRACO_ENABLED = false;', $this->render('cube-draco.glb', $model));
+    }
+
     public function test_archives_over_the_size_limit_are_not_downloaded(): void
     {
         config()->set('laravel-file-viewer.archive.max_size', 10);

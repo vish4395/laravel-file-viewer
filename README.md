@@ -322,7 +322,7 @@ Streaming from a local disk supports HTTP range requests (video seeking), `ETag`
 | Code and text | `txt`, `log`, `md`, `json`, `xml`, `yml`, `toml`, `ini`, `php`, `js`, `ts`, `py`, `sql`, `sh`, … | Prism.js highlighting, theme picker, formatter for JSON/JS/HTML/CSS/XML |
 | ZIP | `zip` | File tree with search (JSZip) |
 | Logs and XML | `log`; `xml`, `xsd`, `xsl`, `rss`, `atom`, `wsdl`, `plist` | Log entries with level filters; XML tree with search |
-| 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, model statistics. Files a model refers to (textures, `.bin`, `.mtl`) are never fetched |
+| 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, model statistics. Draco-compressed GLB/GLTF (`KHR_draco_mesh_compression`) decode with the vendored Draco decoder, fetched from your own app only when such a model is opened (`model.draco` turns it off). Files a model refers to (textures, `.bin`, `.mtl`) are never fetched |
 | Email | `eml`, `msg` | postal-mime / msgreader: sender, recipients, date, sanitized HTML in a script-free frame, plain text, attachments. Remote images and tracking pixels load only on request |
 | eBooks | `epub` | epub.js: contents, search, font size, light/sepia/dark, progress. Scripts, forms and remote resources are stripped from every chapter |
 | Maps | `geojson`, `gpx`, `kml` | Leaflet: shapes on a plain grid with a feature list. A tile background appears only if you set `maps.tiles`, because tiles send coordinates to the provider |

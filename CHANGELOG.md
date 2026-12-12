@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-file-viewer` are documented in this file. The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Draco-compressed 3D models**: GLB/GLTF files using `KHR_draco_mesh_compression` now open in the 3D viewer. The decoder ships with three.js 0.181.2 (gltf variant, Apache-2.0) under `resources/assets/extra-viewers/draco/`, is served from your own app (no CDN) and downloads only when a Draco model is opened. Turn it off with `model.draco` (`FILE_VIEWER_MODEL_DRACO=false`); Draco models then show the error state. Re-run `php artisan file-viewer:install` after updating so the decoder files are published.
+
 ## [3.0.0] - 2026-12-10
 
 Upgrade guide: [UPGRADING.md](UPGRADING.md).

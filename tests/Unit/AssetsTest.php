@@ -93,6 +93,40 @@ class AssetsTest extends TestCase
         }
     }
 
+    public function test_draco_decoder_is_vendored_for_the_3d_viewer(): void
+    {
+        // KHR_draco_mesh_compression models need the decoder three.js ships (gltf variant,
+        // three@0.181.2); it is copied by build/extra-viewers/build.mjs, never loaded from a CDN.
+        foreach (['draco_decoder.js', 'draco_decoder.wasm', 'draco_wasm_wrapper.js'] as $file) {
+            $this->assertFileExists(self::ROOT."/resources/assets/extra-viewers/draco/{$file}");
+        }
+
+        $this->assertFileExists(self::ROOT.'/resources/assets/extra-viewers/LICENSE-draco');
+
+        $bundle = (string) file_get_contents(self::ROOT.'/resources/assets/extra-viewers/three.min.js');
+        $this->assertStringContainsString('DRACOLoader:', $bundle, 'three.min.js must export DRACOLoader (rebuild build/extra-viewers)');
+
+        $view = (string) file_get_contents(self::ROOT.'/resources/views/previewFile3d.blade.php');
+        $this->assertStringContainsString('setDRACOLoader', $view);
+        $this->assertStringContainsString("asset('vendor/laravel-file-viewer/extra-viewers/draco')", $view, 'the decoder path must be a first-party asset, not a CDN');
+        $this->assertStringContainsString("config('laravel-file-viewer.model.draco', true)", $view);
+    }
+
+    public function test_draco_browser_fixture_is_draco_compressed(): void
+    {
+        $file = self::ROOT.'/tests/Browser/fixtures/cube-draco.glb';
+        $data = (string) file_get_contents($file);
+
+        $this->assertSame('glTF', substr($data, 0, 4));
+        $jsonLength = unpack('V', substr($data, 12, 4))[1];
+        $json = json_decode(substr($data, 20, $jsonLength), true);
+
+        $this->assertSame(['KHR_draco_mesh_compression'], $json['extensionsRequired'] ?? null);
+        $this->assertSame(['KHR_draco_mesh_compression'], $json['extensionsUsed'] ?? null);
+        $this->assertSame(0, $json['meshes'][0]['primitives'][0]['extensions']['KHR_draco_mesh_compression']['attributes']['POSITION'] ?? null);
+        $this->assertGreaterThan(0, $json['buffers'][0]['byteLength'] ?? 0);
+    }
+
     public function test_pptxjs_carries_the_documented_local_patches(): void
     {
         $source = file_get_contents(self::ROOT.'/resources/assets/officetohtml/PPTXjs/js/pptxjs.js');

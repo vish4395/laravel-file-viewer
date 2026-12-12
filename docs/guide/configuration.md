@@ -78,6 +78,7 @@ See [Conversion and thumbnails](conversion-and-thumbnails.md#settings) for `conv
 | `archive.max_entries` | `FILE_VIEWER_ARCHIVE_MAX_ENTRIES` | `5000` | Entries listed (`0` = no limit) |
 | `model.max_size` | `FILE_VIEWER_MODEL_MAX_SIZE` | 100 MB | 3D models above this are not rendered |
 | `model.max_vertices` | | 5,000,000 | |
+| `model.draco` | `FILE_VIEWER_MODEL_DRACO` | `true` | Decode Draco-compressed models (`KHR_draco_mesh_compression`) with the vendored decoder, loaded only for such models. `false` makes them show the error state |
 | `maps.tiles` | `FILE_VIEWER_MAP_TILES` | `null` | Tile URL template, e.g. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`; none = plain grid, nothing sent anywhere |
 | `maps.attribution` | `FILE_VIEWER_MAP_ATTRIBUTION` | `''` | Tile attribution (required by most providers) |
 | `maps.max_size` | | 20 MB | |

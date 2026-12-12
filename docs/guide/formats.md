@@ -23,7 +23,7 @@ Run `php artisan file-viewer:formats` to list the viewers active in your app.
 | Logs | `log` | Log entries with level filters and search |
 | XML | `xml`, `xsd`, `xsl`, `rss`, `atom`, `wsdl`, `plist` | Collapsible tree with search, or highlighted source |
 | ZIP | `zip` | File tree with search (JSZip), never extracted on the server |
-| 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, statistics |
+| 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, statistics. Draco-compressed GLB/GLTF is decoded with the vendored Draco decoder (loaded on demand; `model.draco` turns it off) |
 | Email | `eml`, `msg` | postal-mime / msgreader: headers, sanitized HTML, plain text, attachments; remote images blocked until allowed |
 | eBooks | `epub` | epub.js: contents, search, font size, light/sepia/dark, progress |
 | Maps | `geojson`, `gpx`, `kml` | Leaflet: shapes and a feature list on a plain grid; a tile map only with `maps.tiles` |
@@ -54,7 +54,7 @@ Other files (`rar`, `7z`, `exe`, …, and the formats above when conversion is o
 
 - **Legacy Office** (`.doc`, `.xls`, `.ppt`) is a binary format the browser libraries cannot read. Enable conversion to preview it.
 - **ODF previews are content-faithful, not layout-faithful**: text, headings, formatting, lists, tables, images and cells come through; page size, margins, headers, footers, text boxes and positioned images do not. Use PDF when the exact layout matters.
-- **3D models** use only data embedded in the file. Textures, `.bin` and `.mtl` files the model refers to are never fetched, so prefer GLB.
+- **3D models** use only data embedded in the file. Textures, `.bin` and `.mtl` files the model refers to are never fetched, so prefer GLB. The one exception is the package's own Draco decoder (`extra-viewers/draco/`), which the viewer fetches from your app only when the model uses `KHR_draco_mesh_compression`.
 - **MSG** (Outlook) has not been tested with a real Outlook file yet. EML has.
 - The 3D, email, eBook and map scripts load only on their own pages.
 

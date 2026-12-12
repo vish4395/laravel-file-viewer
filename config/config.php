@@ -155,9 +155,14 @@ return [
 
     // 3D models (GLB, GLTF, OBJ, STL): files above max_size bytes or max_vertices are not rendered.
     // Files a model refers to (textures, .bin, .mtl) are never fetched; only embedded data is used.
+    // draco: decode Draco-compressed models (KHR_draco_mesh_compression) with the vendored decoder
+    // in resources/assets/extra-viewers/draco/, fetched from your own app only when such a model is
+    // opened. Turn it off if your Content-Security-Policy forbids WebAssembly; Draco models then
+    // show the error state instead of rendering.
     'model' => [
         'max_size' => (int) env('FILE_VIEWER_MODEL_MAX_SIZE', 100 * 1024 * 1024),
         'max_vertices' => 5_000_000,
+        'draco' => env('FILE_VIEWER_MODEL_DRACO', true),
     ],
 
     /*
