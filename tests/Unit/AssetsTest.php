@@ -106,6 +106,15 @@ class AssetsTest extends TestCase
         $bundle = (string) file_get_contents(self::ROOT.'/resources/assets/extra-viewers/three.min.js');
         $this->assertStringContainsString('DRACOLoader:', $bundle, 'three.min.js must export DRACOLoader (rebuild build/extra-viewers)');
 
+        // The bundle must be reproducible: the build entry exports DRACOLoader and build.mjs
+        // copies the glTF decoder, so a rebuild cannot silently drop Draco support.
+        $entry = (string) file_get_contents(self::ROOT.'/build/extra-viewers/entries/three.js');
+        $this->assertStringContainsString('loaders/DRACOLoader.js', $entry, 'build/extra-viewers entry must import DRACOLoader');
+        $this->assertStringContainsString('DRACOLoader, OBJLoader', $entry, 'build/extra-viewers entry must export DRACOLoader on window.FV3D');
+        $build = (string) file_get_contents(self::ROOT.'/build/extra-viewers/build.mjs');
+        $this->assertStringContainsString("examples/jsm/libs/draco", $build, 'build.mjs must copy the Draco decoder from three');
+        $this->assertStringContainsString('draco_wasm_wrapper.js', $build);
+
         $view = (string) file_get_contents(self::ROOT.'/resources/views/previewFile3d.blade.php');
         $this->assertStringContainsString('setDRACOLoader', $view);
         $this->assertStringContainsString("asset('vendor/laravel-file-viewer/extra-viewers/draco')", $view, 'the decoder path must be a first-party asset, not a CDN');
