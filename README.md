@@ -325,10 +325,11 @@ Streaming from a local disk supports HTTP range requests (video seeking), `ETag`
 | 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, model statistics. Files a model refers to (textures, `.bin`, `.mtl`) are never fetched |
 | Email | `eml`, `msg` | postal-mime / msgreader: sender, recipients, date, sanitized HTML in a script-free frame, plain text, attachments. Remote images and tracking pixels load only on request |
 | eBooks | `epub` | epub.js: contents, search, font size, light/sepia/dark, progress. Scripts, forms and remote resources are stripped from every chapter |
+| Jupyter notebook | `ipynb` | Cells and outputs: Markdown, code with execution counts, stream, error, HTML and image results. Output HTML is sanitized with DOMPurify; remote images load only on request |
 | Maps | `geojson`, `gpx`, `kml` | Leaflet: shapes on a plain grid with a feature list. A tile background appears only if you set `maps.tiles`, because tiles send coordinates to the provider |
 | Everything else | `doc`, `xls`, `ppt`, `rar`, `7z`, `tiff`, `heic`, … | Download page (or Google Docs viewer if enabled); with [conversion](#-conversion-and-thumbnails-optional) enabled, legacy Office files, more video/audio formats and TIFF/HEIC/PSD are converted for preview |
 
-Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser libraries cannot read, so they get the download page unless conversion (LibreOffice) is enabled. The 3D, email, eBook and map scripts load only on their own pages; disable any viewer with `renderers.disable` (`model`, `email`, `epub`, `map`).
+Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser libraries cannot read, so they get the download page unless conversion (LibreOffice) is enabled. The 3D, email, eBook, notebook and map scripts load only on their own pages; disable any viewer with `renderers.disable` (`model`, `email`, `epub`, `notebook`, `map`).
 
 > **Tested with:** generated GLB/GLTF/OBJ/STL models, an EML with a tracking pixel, script, form and inline image, a three-chapter EPUB with a script and a remote image, and GeoJSON/GPX/KML files, in Chromium and WebKit. **MSG has not been tested with a real Outlook file.**
 
