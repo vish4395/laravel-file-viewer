@@ -33,6 +33,7 @@ All are served from your app: no CDN. Each keeps its upstream folder layout and 
 | [marked](https://github.com/markedjs/marked) | 18.4.1 | MIT | Markdown | 60 KB |
 | [DOMPurify](https://github.com/cure53/DOMPurify) | 3.5.1 | Apache-2.0 / MPL-2.0 | Markdown, email, EPUB sanitizing | 32 KB |
 | [three.js](https://github.com/mrdoob/three.js) | 0.181.2 | MIT | 3D | in `three.min.js` |
+| [Draco decoder](https://github.com/google/draco) (from three.js, gltf variant) | three.js 0.181.2 | Apache-2.0 | 3D (`KHR_draco_mesh_compression`) | in `draco/` (wasm + JS fallback, ~750 KB, loaded only for Draco models) |
 | [postal-mime](https://github.com/postalsys/postal-mime) | 4.2.1 | MIT-0 | EML | |
 | [msgreader](https://github.com/HiraokaHyperTools/msgreader) | 1.29.0 | Apache-2.0 | MSG | |
 | [epub.js](https://github.com/futurepress/epub.js) | 0.3.93 | BSD-2-Clause | EPUB | |
@@ -66,6 +67,7 @@ All licences permit commercial use. MPL-2.0 files (mtx-decompressor, DOMPurify's
 - **PDF.js 3.11.174 is affected by CVE-2024-4367.** Every `getDocument()` call passes `isEvalSupported: false`, which closes it; `AssetsTest` fails if a view omits it. Upgrading to PDF.js 4.x is planned.
 - **jQuery** runs only on the PPTX page. It was upgraded from 3.3.1 to 3.7.1 (fixes CVE-2020-11022 and CVE-2020-11023); `AssetsTest` fails if `jquery.min.js` is older than 3.5.0. The file is the npm `jquery@3.7.1` `dist/jquery.min.js`, matching the official SRI hash `sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=`.
 - All HTML from documents (Markdown, email, EPUB) passes through DOMPurify and is shown in sandboxed frames where applicable.
+- The Draco decoder runs in a Web Worker created from the vendored files, only for Draco-compressed models. Its WebAssembly build needs `wasm-unsafe-eval` in a strict app Content-Security-Policy (see [Troubleshooting](guide/troubleshooting.md#content-security-policy-errors)); set `model.draco` to `false` to turn Draco decoding off entirely.
 
 ## Updating
 

@@ -46,7 +46,8 @@ README screenshots in `docs/screenshots/` are captures of the current interface 
 |---|---|---|
 | Gallery swipe between files | **Done** | Swipes are read inside each file's frame; viewers with their own gestures keep them |
 | Plural forms (Russian, Arabic, …) | **Done** | `FileViewerUI.plural()` with `Intl.PluralRules`; keys like `one: file\|other: files` |
-| Draco/KTX2 3D models | Future | Vendor three.js decoders, load on demand, allow `wasm-unsafe-eval` on the 3D page only |
+| Draco 3D models | **Done** | three.js gltf-variant Draco decoder vendored under `extra-viewers/draco/` (three 0.181.2, Apache-2.0), loaded on demand by `DRACOLoader`; `model.draco` turns it off. A strict app CSP needs `wasm-unsafe-eval` on the 3D page for the wasm build |
+| KTX2 3D models | Future | Vendor the three.js KTX2/Basis decoder the same way, load on demand, allow `wasm-unsafe-eval` on the 3D page only |
 | TAR / GZ listing | Future (good first issue) | Pure JavaScript, no new risk |
 | `.ai` (PDF-compatible) | Future | Route files starting with `%PDF` to the PDF viewer |
 | AI features | Future, separate package | Opt-in add-on so the core sends nothing to third parties |

@@ -64,6 +64,8 @@ The first conversion of a file can take several seconds (LibreOffice starts up e
 
 The viewer pages use inline scripts and styles, web workers and `blob:`/`data:` URLs, all from your own origin. If your app adds a strict Content-Security-Policy to every response, either leave the package routes out of it (they run in the `routes.middleware` group, so you can give them their own group), or allow those sources there. External hosts are needed only if you turned on Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) or map tiles (your tile host).
 
+Draco-compressed 3D models additionally compile WebAssembly in a worker, which a strict policy blocks unless `script-src` also allows `'wasm-unsafe-eval'` (for example `script-src 'self' 'wasm-unsafe-eval'`). That allowance is only needed on the 3D preview route. If you cannot allow it, set `model.draco` to `false` and Draco models show the error state instead.
+
 ## Thumbnails return 404
 
 That is the expected answer when no thumbnail can be made: show an icon. For PDFs, videos and documents, conversion must be on and `pdftoppm`, FFmpeg or LibreOffice installed. With `conversion.queue`, the first request queues the work and the thumbnail appears once the job has run.

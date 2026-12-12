@@ -64,6 +64,8 @@
     var ext = @json(strtolower((string) $extension));
     var downloadUrl = @json(($viewer['download'] ?? true) ? ($downloadUrl ?? $fileUrl) : null);
     var MAX_VERTICES = @json((int) config('laravel-file-viewer.model.max_vertices', 5_000_000));
+    var DRACO_ENABLED = @json((bool) config('laravel-file-viewer.model.draco', true));
+    var DRACO_PATH = @json(asset('vendor/laravel-file-viewer/extra-viewers/draco'));
     var t = {
         loading: @json(__('Loading model…')),
         failed: @json(__('This model could not be displayed')),
@@ -123,6 +125,9 @@
     var manager = new THREE.LoadingManager();
     manager.setURLModifier(function (url) {
         if (/^(data|blob):/i.test(url)) return url;
+        // The vendored Draco decoder (first-party assets, same origin): DRACOLoader fetches it through
+        // this manager, but only when a Draco-compressed model is opened.
+        if (url.indexOf(DRACO_PATH) === 0) return url;
         blocked++;
         return 'data:application/octet-stream;base64,';
     });
@@ -187,7 +192,14 @@
     function parse(buffer) {
         return new Promise(function (resolve, reject) {
             if (ext === 'glb' || ext === 'gltf') {
-                new V.GLTFLoader(manager).parse(buffer, '', function (gltf) { resolve({ object: gltf.scene, clips: gltf.animations || [] }); }, reject);
+                var loader = new V.GLTFLoader(manager);
+                if (DRACO_ENABLED && V.DRACOLoader) {
+                    // No preload(): the decoder downloads only if the model actually uses Draco.
+                    var dracoLoader = new V.DRACOLoader(manager);
+                    dracoLoader.setDecoderPath(DRACO_PATH + '/');
+                    loader.setDRACOLoader(dracoLoader);
+                }
+                loader.parse(buffer, '', function (gltf) { resolve({ object: gltf.scene, clips: gltf.animations || [] }); }, reject);
             } else if (ext === 'stl') {
                 var geometry = new V.STLLoader(manager).parse(buffer);
                 geometry.computeVertexNormals();
