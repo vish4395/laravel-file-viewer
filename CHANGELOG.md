@@ -7,6 +7,12 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 ### Added
 - **Jupyter notebook viewer** (`ipynb`): renders Markdown, code cells with execution counts, and text, HTML or image outputs. Output HTML is sanitized with DOMPurify, and remote images load only after the user allows them.
 
+## [3.0.1] - 2026-12-12
+
+### Changed
+
+- `file-viewer:install` now ends with a one-line link to star the repository.
+
 ## [3.0.0] - 2026-12-10
 
 Upgrade guide: [UPGRADING.md](UPGRADING.md).

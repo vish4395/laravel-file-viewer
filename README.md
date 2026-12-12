@@ -21,7 +21,7 @@ From any storage disk, private by default, fully self-hosted.
 
 **[Documentation](docs/README.md)** · **[Quick start](#-quick-start)** · **[Formats](#-supported-file-types)** · **[Screenshots](#-screenshots)** · **[Configuration](#%EF%B8%8F-configuration)** · **[AI agents](#-use-it-with-ai-coding-agents)** · **[FAQ](#-faq)**
 
-<img src="docs/brand/og-image.png" alt="Laravel File Viewer previewing a PDF and a PowerPoint presentation" width="100%">
+<img src="docs/screenshots/demo.gif" alt="Demo: a PDF in Laravel File Viewer, switching to dark mode, then a PowerPoint deck and a Word document" width="100%">
 
 </div>
 
@@ -567,12 +567,6 @@ If you discover any security issues, please email [vishal@newai.in](mailto:visha
 ## 📄 License
 
 MIT. See [License File](LICENSE.md) for details.
-
----
-
-## 🎬 Demo
-
-https://user-images.githubusercontent.com/12929023/210215225-000507cf-d8f4-4e5b-b7ad-ad6a2276ac93.mp4
 
 ---
 
