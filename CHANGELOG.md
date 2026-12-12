@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-file-viewer` are documented in this file. The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **German interface language**: the viewer now ships a German (`de`) translation, picked automatically for German locales (`de_AT`, `de-DE`, ...) and with `->locale('de')`.
+
 ## [3.0.0] - 2026-12-10
 
 Upgrade guide: [UPGRADING.md](UPGRADING.md).

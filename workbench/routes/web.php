@@ -78,7 +78,7 @@ Route::get('/embed', fn () => view('demo::embed', [
 
 // In-page JavaScript API demo: modal, gallery and an inline viewer with live events.
 Route::get('/languages', function () {
-    $languages = ['en' => 'English', 'zh_CN' => '中文 (简体)', 'hi' => 'हिन्दी', 'es' => 'Español', 'ar' => 'العربية', 'fr' => 'Français', 'bn' => 'বাংলা', 'pt_BR' => 'Português (Brasil)', 'ru' => 'Русский', 'id' => 'Bahasa Indonesia'];
+    $languages = ['en' => 'English', 'zh_CN' => '中文 (简体)', 'hi' => 'हिन्दी', 'es' => 'Español', 'ar' => 'العربية', 'fr' => 'Français', 'bn' => 'বাংলা', 'pt_BR' => 'Português (Brasil)', 'ru' => 'Русский', 'id' => 'Bahasa Indonesia', 'de' => 'Deutsch'];
     $files = collect(['rich-paper.pdf', 'animated-deck.pptx', 'sales.xlsx', 'rich-demo.docx', 'laravel.log', 'update.eml', 'tiny-book.epub', 'photo-coast.jpg', 'sample.rar'])
         ->filter(fn ($p) => Storage::disk('samples')->exists($p))->values()->all();
     $current = array_key_exists((string) request('locale'), $languages) ? (string) request('locale') : 'ar';

@@ -19,7 +19,7 @@
 <body>
 <main>
     <h1>Interface languages</h1>
-    <p class="muted">The 10 most-spoken languages ship with the package. Pick a language and a file; the preview uses <code>->locale('{{ $current }}')</code>. <a href="/">← Back</a></p>
+    <p class="muted">The 11 most-spoken languages ship with the package. Pick a language and a file; the preview uses <code>->locale('{{ $current }}')</code>. <a href="/">← Back</a></p>
     <div class="row">
         @foreach ($languages as $code => $label)
             <a class="lang" href="?locale={{ $code }}&path={{ urlencode($path) }}" @if ($code === $current) aria-current="true" @endif>{{ $label }}</a>
