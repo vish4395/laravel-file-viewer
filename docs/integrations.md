@@ -21,7 +21,7 @@ short-lived capability: create it per request, for the current user, and don't c
 | Stack | Status | How it was checked |
 |---|---|---|
 | Blade | **Verified** | Workbench demo pages (`/view`, `/embed`, `/gallery`, `/js-api`) and the PHPUnit suite |
-| Livewire 3 | Illustrative | Written against the Livewire 3 API, not run in CI |
+| Livewire 3 | **Verified** | Livewire 3 app; `previewUrl()` signed URL served a 200 preview page in an iframe |
 | Inertia + Vue 3 | Illustrative | Written against Inertia 2 / Vue 3, not run in CI |
 | Inertia + React | Illustrative | Written against Inertia 2 / React 18+, not run in CI |
 | Filament 3 | Illustrative | Written against the Filament 3 actions API, not run in CI |
@@ -84,7 +84,7 @@ Links keep working without JavaScript (they open the preview page), and Ctrl/Cmd
 
 ---
 
-## Livewire 3 (illustrative)
+## Livewire 3 (verified)
 
 Create the URL in `render()` so it is fresh and signed for the current user. Give the iframe a `wire:key`
 tied to the file, so Livewire replaces it when the file changes and leaves it alone otherwise (re-rendering
@@ -114,7 +114,8 @@ class DocumentPreview extends Component
             allow="fullscreen" style="width:100%;height:70vh;border:0"></iframe>
 
     {{-- Or a modal --}}
-    <button type="button" x-data x-on:click="FileViewer.open(@js($previewUrl))">Preview</button>
+    <button type="button" x-data data-url="{{ $previewUrl }}"
+            @click="FileViewer.open($el.dataset.url)">Preview</button>
 </div>
 ```
 
