@@ -25,13 +25,13 @@ short-lived capability: create it per request, for the current user, and don't c
 | Inertia + Vue 3 | Illustrative | Written against Inertia 2 / Vue 3, not run in CI |
 | Inertia + React | Illustrative | Written against Inertia 2 / React 18+, not run in CI |
 | Filament 3 | Illustrative | Written against the Filament 3 actions API, not run in CI |
-| Laravel Nova 4/5 | Docs-checked | Corrected against the official Nova 4 and Nova 5 action docs; the documented class is exercised against a stubbed Nova action API in `tests/Feature/NovaExampleTest.php` and the signed URL it returns is followed through the real preview route; not run in a licensed Nova app |
+| Laravel Nova 4/5 | Docs-checked | Corrected against the official Nova 4 and Nova 5 action docs; not run in a licensed Nova app |
 
 Illustrative examples use only the package's public API (the three building blocks above), which is
-covered by tests; what is not tested is the surrounding framework code. The Nova example has been
-checked as far as that allows without a paid Nova licence: against the published Nova 4/5 docs and
-against a stub of the documented action API. It has not been run inside Nova itself, so it stays
-below Blade's Verified. Report a problem with one of them as an issue and it will be fixed or marked.
+covered by tests; what is not tested is the surrounding framework code. The Nova example is
+docs-checked against the published Nova 4/5 docs only — it has not been run inside a licensed Nova
+app, so it stays below Blade's Verified. Report a problem with one of them as an issue and it will
+be fixed or marked.
 
 ---
 
