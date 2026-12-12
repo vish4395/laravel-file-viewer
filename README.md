@@ -19,7 +19,7 @@ From any storage disk, private by default, fully self-hosted.
 [![License](https://img.shields.io/github/license/vish4395/laravel-file-viewer?style=for-the-badge&color=111827)](LICENSE.md)
 [![GitHub Stars](https://img.shields.io/github/stars/vish4395/laravel-file-viewer?style=for-the-badge&color=F0263F)](https://github.com/vish4395/laravel-file-viewer/stargazers)
 
-**[Documentation](docs/README.md)** · **[Quick start](#-quick-start)** · **[Formats](#-supported-file-types)** · **[Screenshots](#-screenshots)** · **[Configuration](#%EF%B8%8F-configuration)** · **[AI agents](#-use-it-with-ai-coding-agents)** · **[FAQ](#-faq)**
+**[Live demo](https://file-viewer.newai.in/)** · **[Documentation](docs/README.md)** · **[Quick start](#-quick-start)** · **[Formats](#-supported-file-types)** · **[Screenshots](#-screenshots)** · **[Configuration](#%EF%B8%8F-configuration)** · **[AI agents](#-use-it-with-ai-coding-agents)** · **[FAQ](#-faq)**
 
 <img src="docs/screenshots/demo.gif" alt="Demo: a PDF in Laravel File Viewer, switching to dark mode, then a PowerPoint deck and a Word document" width="100%">
 
