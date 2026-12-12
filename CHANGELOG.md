@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-file-viewer` are documented in this file. The project follows [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] - 2026-12-12
+
+### Changed
+
+- `file-viewer:install` now ends with a one-line link to star the repository.
+
 ## [Unreleased]
 
 ### Added
