@@ -47,7 +47,7 @@ It works with PHP 8.2+ and Laravel 11, 12 and 13. Files are streamed through sig
 - 🧩 Extensible: register your own renderers, replace or disable built-in ones
 - ✨ Fluent API, the classic `show()` method, and an embeddable Blade component
 - 🏠 Fully self-hosted: every script, style and font ships with the package; no CDN, no third-party viewer unless you opt in
-- 🌍 Interface in the **10 most-spoken languages** (English, Chinese, Hindi, Spanish, Arabic with right-to-left layout, French, Bengali, Portuguese, Russian, Indonesian)
+- 🌍 Interface in the **11 most-spoken languages** (English, Chinese, Hindi, Spanish, Arabic with right-to-left layout, French, Bengali, Portuguese, Russian, Indonesian, German)
 - 🎨 Modern interface with **light, dark and system themes**, keyboard shortcuts, loading and error states, and a configurable accent colour
 - 🔍 Rich viewers: PDF with thumbnails, outline, search, zoom and printing; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV and spreadsheet tables; code with line numbers; Markdown with a split source / rendered preview; JSON and XML trees; a log viewer with level filters
 - 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen, theme)
@@ -152,7 +152,7 @@ Watermark placeholders: `:name` and `:email` (the logged-in user), `:date`, `:ti
 
 ### Language
 
-The interface follows your app's locale (`App::setLocale()`), using Laravel's JSON translations. The 10 most-spoken languages ship with the package:
+The interface follows your app's locale (`App::setLocale()`), using Laravel's JSON translations. The 11 most-spoken languages ship with the package:
 
 | Language | Locale | | Language | Locale |
 |---|---|---|---|---|
@@ -161,6 +161,7 @@ The interface follows your app's locale (`App::setLocale()`), using Laravel's JS
 | Hindi | `hi` | | Portuguese (Brazil) | `pt_BR` |
 | Spanish | `es` | | Russian | `ru` |
 | Arabic (right-to-left) | `ar` | | Indonesian | `id` |
+| German | `de` | | | |
 
 The closest translation is picked automatically: an app set to `pt` or `pt_PT` gets `pt_BR`, `es_MX` gets `es`, and `zh` gets `zh_CN` (Traditional Chinese is never shown as Simplified). Use `->locale('ar')` (or `locale="ar"` on the component) to pick a language for one preview. To translate into another language or change wording, run `php artisan vendor:publish --tag=lang --provider="Vish4395\LaravelFileViewer\LaravelFileViewerServiceProvider"` and add `lang/vendor/laravel-file-viewer/{locale}.json` (copy `hi.json` for the full list of strings), or put the keys in your app's own `lang/{locale}.json`. Right-to-left locales (Arabic, Hebrew, Persian, Urdu, …) get `dir="rtl"`; the layout mirrors and numbers keep their direction. Document content is never translated, and some controls drawn by third-party libraries (the spreadsheet grid's own menus, for example) stay in English.
 

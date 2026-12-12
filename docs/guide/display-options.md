@@ -69,6 +69,7 @@ The interface follows your app's locale (`App::setLocale()`) using Laravel's JSO
 | Hindi | `hi` | | Portuguese (Brazil) | `pt_BR` |
 | Spanish | `es` | | Russian | `ru` |
 | Arabic (right-to-left) | `ar` | | Indonesian | `id` |
+| German | `de` | | | |
 
 Pick a language for one preview with `->locale('fr')` or `locale="fr"` on the component.
 
