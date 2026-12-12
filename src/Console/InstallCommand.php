@@ -28,6 +28,7 @@ class InstallCommand extends Command
         }
 
         $this->components->info('Laravel File Viewer is installed. Re-run this command after every package update to refresh the assets.');
+        $this->line('  If it saves you time, a star helps others find it: https://github.com/vish4395/laravel-file-viewer');
 
         return self::SUCCESS;
     }

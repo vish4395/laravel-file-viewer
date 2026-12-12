@@ -1,0 +1,12 @@
+name: Feature request
+description: A format, option or integration you would like
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What would you like the package to do?
