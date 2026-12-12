@@ -116,7 +116,8 @@ class DocumentPreview extends Component
             allow="fullscreen" style="width:100%;height:70vh;border:0"></iframe>
 
     {{-- Or a modal --}}
-    <button type="button" x-data x-on:click="FileViewer.open(@js($previewUrl))">Preview</button>
+    <button type="button" x-data data-url="{{ $previewUrl }}"
+            @click="FileViewer.open($el.dataset.url)">Preview</button>
 </div>
 ```
 
