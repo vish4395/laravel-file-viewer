@@ -27,6 +27,7 @@ class RendererResolutionTest extends TestCase
             'eml' => ['mail.eml', "From: a@example.com\r\nSubject: Hi\r\n\r\nBody", 'previewFileEmail'],
             'msg' => ['mail.msg', "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1", 'previewFileEmail'],
             'epub' => ['book.epub', 'PK', 'previewFileEpub'],
+            'ipynb' => ['notebook.ipynb', '{"nbformat":4,"nbformat_minor":5,"metadata":{},"cells":[{"cell_type":"markdown","metadata":{},"source":["# Title"]},{"cell_type":"code","metadata":{},"execution_count":1,"source":["print(1)"],"outputs":[{"output_type":"stream","name":"stdout","text":["1\\n"]}]}]}', 'previewFileNotebook'],
             'geojson' => ['places.geojson', '{"type":"FeatureCollection","features":[]}', 'previewFileMap'],
             'gpx' => ['run.gpx', '<?xml version="1.0"?><gpx/>', 'previewFileMap'],
             'kml' => ['route.kml', '<?xml version="1.0"?><kml/>', 'previewFileMap'],

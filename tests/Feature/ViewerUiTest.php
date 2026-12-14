@@ -116,6 +116,29 @@ class ViewerUiTest extends TestCase
         $this->assertStringNotContainsString('marked.umd.js', $html);
     }
 
+    public function test_notebook_viewer_renders_cells_and_sanitizes_output_html(): void
+    {
+        $notebook = json_encode([
+            'nbformat' => 4,
+            'nbformat_minor' => 5,
+            'metadata' => ['kernelspec' => ['language' => 'python']],
+            'cells' => [
+                ['cell_type' => 'markdown', 'metadata' => [], 'source' => ['# Title']],
+                ['cell_type' => 'code', 'metadata' => [], 'execution_count' => 1, 'source' => ['print(1)'], 'outputs' => [
+                    ['output_type' => 'execute_result', 'metadata' => [], 'execution_count' => 1, 'data' => ['text/html' => '<b>one</b>', 'text/plain' => ['one']]],
+                ]],
+            ],
+        ]);
+
+        $html = $this->render('analysis.ipynb', (string) $notebook);
+
+        $this->assertStringContainsString('vendor/laravel-file-viewer/dompurify/dist/purify.min.js', $html);
+        $this->assertStringContainsString('vendor/laravel-file-viewer/marked/lib/marked.umd.js', $html);
+        $this->assertStringContainsString('DOMPurify.sanitize(', $html);
+        $this->assertStringContainsString("data['text/html']", $html);
+        $this->assertSame('application/x-ipynb+json', PreviewFile::resolveMimeType('application/json', 'analysis.ipynb'));
+    }
+
     public function test_pptx_viewer_loads_the_embedded_font_decoder(): void
     {
         $html = $this->render('deck.pptx', $this->zipBytes(['ppt/presentation.xml' => '<p:presentation/>']));

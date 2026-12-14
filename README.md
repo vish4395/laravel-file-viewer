@@ -19,7 +19,7 @@ From any storage disk, private by default, fully self-hosted.
 [![License](https://img.shields.io/github/license/vish4395/laravel-file-viewer?style=for-the-badge&color=111827)](LICENSE.md)
 [![GitHub Stars](https://img.shields.io/github/stars/vish4395/laravel-file-viewer?style=for-the-badge&color=F0263F)](https://github.com/vish4395/laravel-file-viewer/stargazers)
 
-**[Documentation](docs/README.md)** · **[Quick start](#-quick-start)** · **[Formats](#-supported-file-types)** · **[Screenshots](#-screenshots)** · **[Configuration](#%EF%B8%8F-configuration)** · **[AI agents](#-use-it-with-ai-coding-agents)** · **[FAQ](#-faq)**
+**[Live demo](https://file-viewer.newai.in/)** · **[Documentation](docs/README.md)** · **[Quick start](#-quick-start)** · **[Formats](#-supported-file-types)** · **[Screenshots](#-screenshots)** · **[Configuration](#%EF%B8%8F-configuration)** · **[AI agents](#-use-it-with-ai-coding-agents)** · **[FAQ](#-faq)**
 
 <img src="docs/screenshots/demo.gif" alt="Demo: a PDF in Laravel File Viewer, switching to dark mode, then a PowerPoint deck and a Word document" width="100%">
 
@@ -47,7 +47,7 @@ It works with PHP 8.2+ and Laravel 11, 12 and 13. Files are streamed through sig
 - 🧩 Extensible: register your own renderers, replace or disable built-in ones
 - ✨ Fluent API, the classic `show()` method, and an embeddable Blade component
 - 🏠 Fully self-hosted: every script, style and font ships with the package; no CDN, no third-party viewer unless you opt in
-- 🌍 Interface in the **10 most-spoken languages** (English, Chinese, Hindi, Spanish, Arabic with right-to-left layout, French, Bengali, Portuguese, Russian, Indonesian)
+- 🌍 Interface in the **11 most-spoken languages** (English, Chinese, Hindi, Spanish, Arabic with right-to-left layout, French, Bengali, Portuguese, Russian, Indonesian, German)
 - 🎨 Modern interface with **light, dark and system themes**, keyboard shortcuts, loading and error states, and a configurable accent colour
 - 🔍 Rich viewers: PDF with thumbnails, outline, search, zoom and printing; images with zoom, rotate and flip; a PowerPoint presenter with thumbnails and slideshow mode; sortable, filterable CSV and spreadsheet tables; code with line numbers; Markdown with a split source / rendered preview; JSON and XML trees; a log viewer with level filters
 - 🔧 Configurable toolbar (download, open in new tab, copy link, fullscreen, theme)
@@ -152,7 +152,7 @@ Watermark placeholders: `:name` and `:email` (the logged-in user), `:date`, `:ti
 
 ### Language
 
-The interface follows your app's locale (`App::setLocale()`), using Laravel's JSON translations. The 10 most-spoken languages ship with the package:
+The interface follows your app's locale (`App::setLocale()`), using Laravel's JSON translations. The 11 most-spoken languages ship with the package:
 
 | Language | Locale | | Language | Locale |
 |---|---|---|---|---|
@@ -161,6 +161,7 @@ The interface follows your app's locale (`App::setLocale()`), using Laravel's JS
 | Hindi | `hi` | | Portuguese (Brazil) | `pt_BR` |
 | Spanish | `es` | | Russian | `ru` |
 | Arabic (right-to-left) | `ar` | | Indonesian | `id` |
+| German | `de` | | | |
 
 The closest translation is picked automatically: an app set to `pt` or `pt_PT` gets `pt_BR`, `es_MX` gets `es`, and `zh` gets `zh_CN` (Traditional Chinese is never shown as Simplified). Use `->locale('ar')` (or `locale="ar"` on the component) to pick a language for one preview. To translate into another language or change wording, run `php artisan vendor:publish --tag=lang --provider="Vish4395\LaravelFileViewer\LaravelFileViewerServiceProvider"` and add `lang/vendor/laravel-file-viewer/{locale}.json` (copy `hi.json` for the full list of strings), or put the keys in your app's own `lang/{locale}.json`. Right-to-left locales (Arabic, Hebrew, Persian, Urdu, …) get `dir="rtl"`; the layout mirrors and numbers keep their direction. Document content is never translated, and some controls drawn by third-party libraries (the spreadsheet grid's own menus, for example) stay in English.
 
@@ -245,7 +246,7 @@ Schedule `php artisan file-viewer:clear-cache` (for example hourly) to remove te
 | Remote URL | `LaravelFileViewer::remote('https://…')` | **Off by default** (`remote.enabled`). The server fetches and relays the file; see below. |
 | Your own URL | `->url($publicUrl)` | The browser loads the file from your URL directly; the package does not fetch it. |
 
-**How files are served.** Local disks: `BinaryFileResponse` with range requests (video seeking), `ETag` and `Last-Modified` (304 replies). Other disks (S3, R2, MinIO, SFTP, FTP, Azure, GCS, custom adapters): streamed in chunks through PHP with `ETag`/`Last-Modified`, and with range requests when the adapter's stream can seek; or, with `stream.use_temporary_urls`, a redirect to the storage service's own short-lived URL, which is the better choice for large videos on S3-like storage (needs CORS on the bucket).
+**How files are served.** Local disks: `BinaryFileResponse` with range requests (video seeking), `ETag` and `Last-Modified` (304 replies). Other disks (S3, R2, MinIO, SFTP, FTP, Azure, GCS, custom adapters): streamed in chunks through PHP with `ETag`/`Last-Modified`, and with range requests when the adapter's stream can seek; or, with `stream.use_temporary_urls`, a redirect to the storage service's own short-lived URL, which is the better choice for large videos and large PDFs on S3-like storage, since the storage service then answers range requests and no PHP worker is held for the transfer (needs CORS on the bucket).
 
 **What has been tested.** Local disks and the non-local code path (with Flysystem's in-memory adapter, including the temporary-URL redirect) are covered by the test suite. Real S3, R2, MinIO, SFTP, FTP, Azure Blob and Google Cloud Storage have **not** been integration-tested; they go through the same Laravel filesystem API, so they are expected to work, but check your own setup.
 
@@ -325,10 +326,11 @@ Streaming from a local disk supports HTTP range requests (video seeking), `ETag`
 | 3D models | `glb`, `gltf`, `obj`, `stl` | three.js: orbit, zoom, pan, auto-rotate, wireframe, lighting presets, background, animations, model statistics. Draco-compressed GLB/GLTF (`KHR_draco_mesh_compression`) decode with the vendored Draco decoder, fetched from your own app only when such a model is opened (`model.draco` turns it off). Files a model refers to (textures, `.bin`, `.mtl`) are never fetched |
 | Email | `eml`, `msg` | postal-mime / msgreader: sender, recipients, date, sanitized HTML in a script-free frame, plain text, attachments. Remote images and tracking pixels load only on request |
 | eBooks | `epub` | epub.js: contents, search, font size, light/sepia/dark, progress. Scripts, forms and remote resources are stripped from every chapter |
+| Jupyter notebook | `ipynb` | Cells and outputs: Markdown, code with execution counts, stream, error, HTML and image results. Output HTML is sanitized with DOMPurify; remote images load only on request |
 | Maps | `geojson`, `gpx`, `kml` | Leaflet: shapes on a plain grid with a feature list. A tile background appears only if you set `maps.tiles`, because tiles send coordinates to the provider |
 | Everything else | `doc`, `xls`, `ppt`, `rar`, `7z`, `tiff`, `heic`, … | Download page (or Google Docs viewer if enabled); with [conversion](#-conversion-and-thumbnails-optional) enabled, legacy Office files, more video/audio formats and TIFF/HEIC/PSD are converted for preview |
 
-Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser libraries cannot read, so they get the download page unless conversion (LibreOffice) is enabled. The 3D, email, eBook and map scripts load only on their own pages; disable any viewer with `renderers.disable` (`model`, `email`, `epub`, `map`).
+Legacy Office formats (`.doc`, `.xls`, `.ppt`) are binary formats the browser libraries cannot read, so they get the download page unless conversion (LibreOffice) is enabled. The 3D, email, eBook, notebook and map scripts load only on their own pages; disable any viewer with `renderers.disable` (`model`, `email`, `epub`, `notebook`, `map`).
 
 > **Tested with:** generated GLB/GLTF/OBJ/STL models, an EML with a tracking pixel, script, form and inline image, a three-chapter EPUB with a script and a remote image, and GeoJSON/GPX/KML files, in Chromium and WebKit. **MSG has not been tested with a real Outlook file.**
 
@@ -470,7 +472,7 @@ Prompts to try with your agent:
 Install the package, run `php artisan file-viewer:install`, and return `LaravelFileViewer::disk('public')->file('docs/report.pdf')->render()` from a route or controller. The same call works for DOCX, XLSX, PPTX, CSV, images, video and the other [supported types](#-supported-file-types); the right viewer is picked from the file type.
 
 ### Can I preview private files stored on Amazon S3?
-Yes. The package streams the file through a signed URL that expires (60 minutes by default), so the bucket and the file stay private. For large videos you can redirect to S3's own temporary URL instead with `stream.use_temporary_urls`.
+Yes. The package streams the file through a signed URL that expires (60 minutes by default), so the bucket and the file stay private. For large videos or PDFs you can redirect to S3's own temporary URL instead with `stream.use_temporary_urls`. For sensitive files, shorten the link lifetime with `FILE_VIEWER_URL_EXPIRY=5`.
 
 ### How do I stop users from opening files they shouldn't see?
 Authorize in your controller as usual, and also define a gate and set `authorization.gate`. The gate is checked again on every file and stream request, so revoking access takes effect at once, even for links already shared. See [Private files and authorization](#-private-files-and-authorization).

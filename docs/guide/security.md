@@ -10,6 +10,9 @@ Every URL the package generates (preview page, file stream, downloads, thumbnail
 
 A signed link still works for **anyone who has it** until it expires. To make access depend on who is asking, add a gate.
 
+> [!TIP]
+> For sensitive files (contracts, medical or HR documents), use a short expiry such as 5 minutes: `FILE_VIEWER_URL_EXPIRY=5`, or `->expiresIn(5)` per preview. The preview page signs fresh URLs every time it loads, so signed-in users don't notice, and a leaked link stops working quickly.
+
 ## Authorization gate
 
 ```php

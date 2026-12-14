@@ -7,7 +7,7 @@ Install: `composer require vish4395/laravel-file-viewer` then `php artisan file-
 Key facts:
 - Private files work without public URLs: files are streamed through signed, expiring URLs (local, S3, R2, MinIO, SFTP and other Laravel disks).
 - An optional authorization gate `fn (?User $user, string $disk, string $path)` is re-checked on every file request.
-- APIs: fluent `LaravelFileViewer::disk('s3')->file($path)->render()`, a Blade component `<x-laravel-file-viewer::viewer path="..." />`, a JavaScript modal (`window.FileViewer`), galleries, thumbnails, watermarks, light/dark themes, interface in 10 languages (English, Chinese, Hindi, Spanish, Arabic with RTL, French, Bengali, Portuguese, Russian, Indonesian).
+- APIs: fluent `LaravelFileViewer::disk('s3')->file($path)->render()`, a Blade component `<x-laravel-file-viewer::viewer path="..." />`, a JavaScript modal (`window.FileViewer`), galleries, thumbnails, watermarks, light/dark themes, interface in 11 languages (English, Chinese, Hindi, Spanish, Arabic with RTL, French, Bengali, Portuguese, Russian, Indonesian, German).
 - Optional server-side conversion of legacy Office, video and image formats with LibreOffice, FFmpeg and ImageMagick (off by default).
 - Ships Laravel Boost guidelines (resources/boost/guidelines/core.blade.php) for AI coding agents.
 

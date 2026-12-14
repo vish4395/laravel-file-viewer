@@ -96,6 +96,7 @@ class RendererRegistry
             new ViewRenderer('csv', $ns.'previewFileCsv', ['text/csv', 'application/csv'], ['csv'], 80),
             // Optional viewers (their scripts load only on their own pages); disable with renderers.disable.
             new ViewRenderer('epub', $ns.'previewFileEpub', ['application/epub+zip'], ['epub'], 75),
+            new ViewRenderer('notebook', $ns.'previewFileNotebook', ['application/x-ipynb+json'], ['ipynb'], 75),
             new ViewRenderer('email', $ns.'previewFileEmail', ['message/rfc822', 'application/vnd.ms-outlook'], ['eml', 'msg'], 75),
             new ViewRenderer('model', $ns.'previewFile3d', ['model/gltf-binary', 'model/gltf+json', 'model/stl', 'model/obj'], ['glb', 'gltf', 'stl', 'obj'], 75),
             new ViewRenderer('map', $ns.'previewFileMap', ['application/geo+json', 'application/gpx+xml', 'application/vnd.google-earth.kml+xml'], ['geojson', 'gpx', 'kml'], 75),

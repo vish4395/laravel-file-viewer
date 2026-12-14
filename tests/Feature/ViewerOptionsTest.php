@@ -146,9 +146,9 @@ class ViewerOptionsTest extends TestCase
         LaravelFileViewer::disk('public')->gallery(['a.pdf'])->render();
     }
 
-    public function test_the_ten_most_spoken_languages_ship(): void
+    public function test_the_eleven_most_spoken_languages_ship(): void
     {
-        foreach (['en', 'zh_CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt_BR', 'ru', 'id'] as $locale) {
+        foreach (['en', 'zh_CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt_BR', 'ru', 'id', 'de'] as $locale) {
             $this->assertContains($locale, ViewerOptions::translatedLocales(), $locale);
         }
     }
@@ -160,7 +160,7 @@ class ViewerOptionsTest extends TestCase
             'es_MX' => 'es', 'es-AR' => 'es', 'fr_CA' => 'fr', 'ar_EG' => 'ar',
             'zh' => 'zh_CN', 'zh-CN' => 'zh_CN', 'zh_Hans' => 'zh_CN',
             'zh_TW' => 'zh_TW', 'zh-Hant' => 'zh-Hant',   // Traditional Chinese is never shown as Simplified
-            'en_US' => 'en_US', 'en' => 'en', 'de' => 'de', 'hi' => 'hi',
+            'en_US' => 'en_US', 'en' => 'en', 'de' => 'de', 'de_AT' => 'de', 'de-DE' => 'de', 'hi' => 'hi',
         ];
 
         foreach ($cases as $given => $expected) {
@@ -183,5 +183,13 @@ class ViewerOptionsTest extends TestCase
 
         $this->assertStringContainsString('dir="rtl"', $html);
         $this->assertStringContainsString('تنزيل', $html);
+    }
+
+    public function test_german_renders_translated(): void
+    {
+        $html = $this->renderFluent(fn ($p) => $p->locale('de'));
+
+        $this->assertStringContainsString('lang="de"', $html);
+        $this->assertStringContainsString('Herunterladen', $html);
     }
 }
