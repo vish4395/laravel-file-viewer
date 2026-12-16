@@ -189,8 +189,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 try { window[name].getItem('x'); } catch (e) { Object.defineProperty(window, name, { value: memory(), configurable: true }); }
             });
         };
-        return '<!doctype html><html><head><meta charset="utf-8"><script>(' + storageShim.toString() + ')();<\/script>' + head + '<style>' + fontCss + 'html,body{margin:0;height:100%;}#luckysheet{position:absolute;inset:0;}</style></head>'
-            + '<body><div id="luckysheet"></div>' + scripts + '<script>(' + boot.toString() + ')();<\/script></body></html>';
+        return '<!doctype html><html><head><meta charset="utf-8"><script>(' + storageShim.toString() + ')();<\/script>' + head + '<style>' + fontCss + 'html,body{margin:0;height:100%;}#luckysheet{position:absolute;inset:0;}<\/style><\/head>'
+            + '<body><div id="luckysheet"></div>' + scripts + '<script>(' + boot.toString() + ')();<\/script><\/body><\/html>';
     }
 
     var sheets = null, frameReady = false;

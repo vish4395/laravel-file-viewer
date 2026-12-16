@@ -16,6 +16,22 @@ class ViewerUiTest extends TestCase
         return LaravelFileViewer::show($path, $path)->render();
     }
 
+    public function test_pages_have_one_closing_head_and_body_tag_so_injected_scripts_cannot_land_inside_viewer_code(): void
+    {
+        $pages = [
+            'a.pdf' => $this->pdfBytes(),
+            'book.xlsx' => $this->zipBytes(['xl/workbook.xml' => '<workbook/>']),
+            'notes.txt' => 'hello',
+        ];
+
+        foreach ($pages as $path => $contents) {
+            $html = $this->render($path, $contents);
+
+            $this->assertSame(1, substr_count($html, '</head>'), $path.' has more than one </head>');
+            $this->assertSame(1, substr_count($html, '</body>'), $path.' has more than one </body>');
+        }
+    }
+
     public function test_viewer_pages_load_the_shared_shell(): void
     {
         $html = $this->render();

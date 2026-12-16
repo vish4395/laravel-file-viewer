@@ -9,6 +9,9 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 - **German interface language**: the viewer now ships a German (`de`) translation, picked automatically for German locales (`de_AT`, `de-DE`, ...) and with `->locale('de')`.
 - **Jupyter notebook viewer** (`ipynb`): renders Markdown, code cells with execution counts, and text, HTML or image outputs. Output HTML is sanitized with DOMPurify, and remote images load only after the user allows them.
 
+### Fixed
+- **Excel preview breaking when a middleware injects a script before `</head>`** (for example Laravel Boost's browser logger or a debug toolbar): the spreadsheet frame's HTML string no longer contains literal `</head>`, `</body>`, `</style>` or `</html>`, so a string replace on the response cannot land inside the viewer's inline script. A test now checks that viewer pages contain one `</head>` and one `</body>`.
+
 ## [3.0.1] - 2026-12-12
 
 ### Changed
