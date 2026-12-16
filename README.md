@@ -554,6 +554,7 @@ If you discover any security issues, please email [vishal@newai.in](mailto:visha
 ## 👏 Credits
 
 - [Vishal Sharma](https://github.com/vish4395)
+- [Flávio Martil](https://github.com/flaviomartil): German translation, Draco-compressed 3D models, the Jupyter notebook viewer, and the verified Livewire and Nova examples
 - [VolodymyrBaydalka/docxjs](https://github.com/VolodymyrBaydalka/docxjs)
 - [mtx-decompressor](https://github.com/ChristopherVR/mtx-decompressor) (MPL-2.0, a port of libeot) to load fonts embedded in PowerPoint files
 - [marked](https://github.com/markedjs/marked) (MIT) and [DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 / MPL-2.0) for the Markdown preview
