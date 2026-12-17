@@ -125,12 +125,52 @@
     var manager = new THREE.LoadingManager();
     manager.setURLModifier(function (url) {
         if (/^(data|blob):/i.test(url)) return url;
-        // The vendored Draco decoder (first-party assets, same origin): DRACOLoader fetches it through
-        // this manager, but only when a Draco-compressed model is opened.
-        if (url.indexOf(DRACO_PATH) === 0) return url;
         blocked++;
         return 'data:application/octet-stream;base64,';
     });
+
+    // The vendored Draco decoder (first-party assets, same origin) loads through its own manager, which
+    // allows exactly these three files. No URL from the model ever reaches it, so a model cannot use the
+    // decoder folder as a prefix (`draco/../../...`) to make the viewer fetch other same-origin URLs.
+    var DRACO_FILES = ['draco_decoder.js', 'draco_decoder.wasm', 'draco_wasm_wrapper.js'].map(function (f) { return DRACO_PATH + '/' + f; });
+    var dracoManager = new THREE.LoadingManager();
+    dracoManager.setURLModifier(function (url) {
+        return DRACO_FILES.indexOf(url) !== -1 ? url : 'data:application/octet-stream;base64,';
+    });
+
+    function tooComplex() {
+        var e = new Error('Too many vertices');
+        e.tooComplex = true;
+        return e;
+    }
+
+    // Vertices the glTF declares for its Draco-compressed primitives (the POSITION accessor's count,
+    // which the KHR_draco_mesh_compression spec requires). Checked before anything is decoded, so a tiny
+    // file that expands to a huge mesh is refused without downloading or running the decoder.
+    function dracoDeclaredVertices(buffer) {
+        var json;
+        try {
+            var bytes = new Uint8Array(buffer), view = new DataView(buffer);
+            if (bytes.length >= 20 && view.getUint32(0, true) === 0x46546C67) {
+                // GLB: 12-byte header, then the JSON chunk (length, type 'JSON', data).
+                if (view.getUint32(16, true) !== 0x4E4F534A) return 0;
+                json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + view.getUint32(12, true))));
+            } else {
+                json = JSON.parse(new TextDecoder().decode(bytes));
+            }
+        } catch (e) {
+            return 0;
+        }
+        var total = 0, accessors = json.accessors || [];
+        (json.meshes || []).forEach(function (mesh) {
+            (mesh.primitives || []).forEach(function (p) {
+                if (!p.extensions || !p.extensions.KHR_draco_mesh_compression || !p.attributes) return;
+                var a = accessors[p.attributes.POSITION];
+                total += a && Number(a.count) > 0 ? Number(a.count) : 0;
+            });
+        });
+        return total;
+    }
 
     var model, mixer, clock = new THREE.Clock(), home = null, wireframe = false;
 
@@ -194,9 +234,21 @@
             if (ext === 'glb' || ext === 'gltf') {
                 var loader = new V.GLTFLoader(manager);
                 if (DRACO_ENABLED && V.DRACOLoader) {
+                    if (dracoDeclaredVertices(buffer) > MAX_VERTICES) { reject(tooComplex()); return; }
                     // No preload(): the decoder downloads only if the model actually uses Draco.
-                    var dracoLoader = new V.DRACOLoader(manager);
+                    var dracoLoader = new V.DRACOLoader(dracoManager);
                     dracoLoader.setDecoderPath(DRACO_PATH + '/');
+                    // Declared counts can lie: also count what the decoder really produced, and stop
+                    // before the scene is built once the total passes the limit.
+                    var decoded = 0, decodeGeometry = dracoLoader.decodeGeometry.bind(dracoLoader);
+                    dracoLoader.decodeGeometry = function (buf, config) {
+                        return decodeGeometry(buf, config).then(function (geometry) {
+                            var position = geometry.getAttribute('position');
+                            decoded += position ? position.count : 0;
+                            if (decoded > MAX_VERTICES) { geometry.dispose(); throw tooComplex(); }
+                            return geometry;
+                        });
+                    };
                     loader.setDRACOLoader(dracoLoader);
                 }
                 loader.parse(buffer, '', function (gltf) { resolve({ object: gltf.scene, clips: gltf.animations || [] }); }, reject);
@@ -255,7 +307,7 @@
         UI.state(stage, false);
         toolbar.hidden = false;
         render();
-    }).catch(function () { fail(); });
+    }).catch(function (e) { if (e && e.tooComplex) fail(t.failed, t.tooComplex); else fail(); });
 
     function toggle(name, on) {
         var b = toolbar.querySelector('[data-3d="' + name + '"]');
