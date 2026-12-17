@@ -5,6 +5,7 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 ## [Unreleased]
 
 ### Added
+- **`LaravelFileViewer::allows($disk, $path)`**: runs the same checks as a preview (safe path, allowed disk, gate, file exists) and returns `true`/`false` instead of a 403/404, without firing events. Use it to show or hide preview links and buttons; the signed routes still check every request. Pass `checkExists: false` to skip the storage call.
 - **Draco-compressed 3D models**: GLB/GLTF files using `KHR_draco_mesh_compression` now open in the 3D viewer. The decoder ships with three.js 0.181.2 (gltf variant, Apache-2.0) under `resources/assets/extra-viewers/draco/`, is served from your own app (no CDN) and downloads only when a Draco model is opened. Turn it off with `model.draco` (`FILE_VIEWER_MODEL_DRACO=false`); Draco models then show the error state. Re-run `php artisan file-viewer:install` after updating so the decoder files are published.
 - **German interface language**: the viewer now ships a German (`de`) translation, picked automatically for German locales (`de_AT`, `de-DE`, ...) and with `->locale('de')`.
 - **Jupyter notebook viewer** (`ipynb`): renders Markdown, code cells with execution counts, and text, HTML or image outputs. Output HTML is sanitized with DOMPurify, and remote images load only after the user allows them.

@@ -24,6 +24,7 @@ short-lived capability: create it per request, for the current user, and don't c
 | Livewire 3 | Illustrative | Written against the Livewire 3 API, not run in CI |
 | Inertia + Vue 3 | Illustrative | Written against Inertia 2 / Vue 3, not run in CI |
 | Inertia + React | Illustrative | Written against Inertia 2 / React 18+, not run in CI |
+| Filament 4 and 5 | Tested | Separate package [`vish4395/laravel-file-viewer-filament`](https://github.com/vish4395/laravel-file-viewer-filament), tested in CI on Filament 4.15+ and 5 |
 | Filament 3 | Illustrative | Written against the Filament 3 actions API, not run in CI |
 | Laravel Nova 4/5 | Docs-checked | Corrected against the official Nova 4 and Nova 5 action docs; not run in a licensed Nova app |
 
@@ -199,6 +200,25 @@ React 18 Strict Mode mounts effects twice in development; the cleanup above dest
 only one iframe remains.
 
 ---
+
+## Filament 4 and 5
+
+Use the plugin [`vish4395/laravel-file-viewer-filament`](https://github.com/vish4395/laravel-file-viewer-filament). It adds a table action, an infolist entry and a thumbnail column:
+
+```bash
+composer require vish4395/laravel-file-viewer-filament
+```
+
+```php
+use Vish4395\LaravelFileViewerFilament\Actions\PreviewFileAction;
+use Vish4395\LaravelFileViewerFilament\Infolists\FilePreviewEntry;
+
+PreviewFileAction::make()->disk('s3')->path(fn (Document $record) => $record->file_path);
+
+FilePreviewEntry::make('file_path')->disk('s3')->height('600px');
+```
+
+The action and the entry are hidden when `LaravelFileViewer::allows()` refuses the file, and the preview routes check the gate again on every request.
 
 ## Filament 3 (illustrative)
 
