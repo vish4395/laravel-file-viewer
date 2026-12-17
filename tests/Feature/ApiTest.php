@@ -2,12 +2,14 @@
 
 namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Vish4395\LaravelFileViewer\Contracts\Renderer;
 use Vish4395\LaravelFileViewer\Events\PreviewAuthorized;
 use Vish4395\LaravelFileViewer\Events\PreviewDenied;
@@ -295,6 +297,16 @@ class ApiTest extends TestCase
         foreach ($events as $event) {
             Event::assertNotDispatched($event);
         }
+    }
+
+    public function test_allows_is_false_when_the_storage_check_fails(): void
+    {
+        $disk = \Mockery::mock(Filesystem::class);
+        $disk->shouldReceive('exists')->andThrow(new \RuntimeException('S3 unreachable'));
+        Storage::set('public', $disk);
+
+        $this->assertFalse(LaravelFileViewer::allows('public', 'a.pdf'));
+        $this->assertTrue(LaravelFileViewer::allows('public', 'a.pdf', checkExists: false));
     }
 
     public function test_doctor_fails_on_an_undefined_gate_and_unknown_disk(): void
