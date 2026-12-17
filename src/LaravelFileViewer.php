@@ -483,7 +483,7 @@ class LaravelFileViewer
     /**
      * Whether the current user may preview a file: the same checks as guard() (path safety,
      * disk allowlist, gate and, unless $checkExists is false, existence), answered as a bool
-     * instead of a 403/404 and without dispatching events. Use it to show or hide links and
+     * instead of a 403/404 and without dispatching events. A storage error counts as false. Use it to show or hide links and
      * buttons; the preview and file routes still run guard() on every request.
      */
     public static function allows(string $disk, string $path, bool $checkExists = true): bool
@@ -500,7 +500,16 @@ class LaravelFileViewer
             return false;
         }
 
-        return ! $checkExists || Storage::disk($disk)->exists($normalized);
+        if (! $checkExists) {
+            return true;
+        }
+
+        try {
+            return Storage::disk($disk)->exists($normalized);
+        } catch (\Throwable) {
+            // A storage error (network, credentials, misconfigured disk) means the file cannot be shown.
+            return false;
+        }
     }
 
     /**
