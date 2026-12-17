@@ -10,6 +10,7 @@ All notable changes to `laravel-file-viewer` are documented in this file. The pr
 - **Jupyter notebook viewer** (`ipynb`): renders Markdown, code cells with execution counts, and text, HTML or image outputs. Output HTML is sanitized with DOMPurify, and remote images load only after the user allows them.
 
 ### Fixed
+- **3D viewer, Draco models (security)**: a model could name a URL starting with the Draco decoder folder (`…/draco/../../any/route`) to make the viewer send a same-origin request with the user's cookies; the decoder now loads through its own loader that allows only its three files. `model.max_vertices` is now checked before a Draco model is decoded (from the counts the file declares) and again as each mesh is decoded, so a small file that expands to a huge mesh no longer freezes the browser tab.
 - **Excel preview breaking when a middleware injects a script before `</head>`** (for example Laravel Boost's browser logger or a debug toolbar): the spreadsheet frame's HTML string no longer contains literal `</head>`, `</body>`, `</style>` or `</html>`, so a string replace on the response cannot land inside the viewer's inline script. A test now checks that viewer pages contain one `</head>` and one `</body>`.
 
 ## [3.0.1] - 2026-12-12
