@@ -239,13 +239,21 @@
                     var dracoLoader = new V.DRACOLoader(dracoManager);
                     dracoLoader.setDecoderPath(DRACO_PATH + '/');
                     // Declared counts can lie: also count what the decoder really produced, and stop
-                    // before the scene is built once the total passes the limit.
+                    // before the scene is built once the total passes the limit. Each mesh is decoded
+                    // inside three.js's worker before it can be counted, so decode one mesh at a time and
+                    // stop the workers on the first overflow: a lying file costs at most one mesh's decode
+                    // (bounded by the decoder's WebAssembly memory), never the GPU upload or rendering.
+                    dracoLoader.setWorkerLimit(1);
                     var decoded = 0, decodeGeometry = dracoLoader.decodeGeometry.bind(dracoLoader);
                     dracoLoader.decodeGeometry = function (buf, config) {
                         return decodeGeometry(buf, config).then(function (geometry) {
                             var position = geometry.getAttribute('position');
                             decoded += position ? position.count : 0;
-                            if (decoded > MAX_VERTICES) { geometry.dispose(); throw tooComplex(); }
+                            if (decoded > MAX_VERTICES) {
+                                geometry.dispose();
+                                dracoLoader.dispose();
+                                throw tooComplex();
+                            }
                             return geometry;
                         });
                     };
