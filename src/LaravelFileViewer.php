@@ -481,6 +481,29 @@ class LaravelFileViewer
     }
 
     /**
+     * Whether the current user may preview a file: the same checks as guard() (path safety,
+     * disk allowlist, gate and, unless $checkExists is false, existence), answered as a bool
+     * instead of a 403/404 and without dispatching events. Use it to show or hide links and
+     * buttons; the preview and file routes still run guard() on every request.
+     */
+    public static function allows(string $disk, string $path, bool $checkExists = true): bool
+    {
+        $normalized = PathGuard::check($path);
+
+        if ($normalized === null || ! PathGuard::allowsDisk($disk)) {
+            return false;
+        }
+
+        $gate = config('laravel-file-viewer.authorization.gate');
+
+        if (is_string($gate) && $gate !== '' && ! Gate::allows($gate, [$disk, $normalized])) {
+            return false;
+        }
+
+        return ! $checkExists || Storage::disk($disk)->exists($normalized);
+    }
+
+    /**
      * Apply the configured authorization gate. The gate receives ($user, $disk, $path).
      */
     public static function authorize(string $disk, string $path, string $context = 'preview'): void

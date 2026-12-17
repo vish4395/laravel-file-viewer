@@ -274,6 +274,16 @@ The gate runs when the preview is rendered and on every file, preview and stream
 
 The package also always refuses paths containing `..`, null bytes, segments starting with a dot (`.env`, `.git/…`) and the extensions listed in `security.denied_extensions` (`env`, `pem`, `key`, `p12`, `pfx`, …), whatever disk they are on.
 
+To decide whether to show a preview link or button, ask the same checks without a 403:
+
+```php
+@if (LaravelFileViewer::allows('s3', $document->path))
+    <a href="{{ LaravelFileViewer::disk('s3')->file($document->path)->previewUrl() }}">Preview</a>
+@endif
+```
+
+`allows()` returns `false` for unsafe paths, disks that aren't allowed, a denied gate or a missing file (`checkExists: false` skips the storage call). It only controls what you show: the signed routes still check every request.
+
 ---
 
 ## ⚙️ Configuration
