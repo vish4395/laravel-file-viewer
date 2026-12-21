@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 const FILES = [
     'outline-test.pdf', 'letter.docx', 'sales.xlsx', 'animated-deck.pptx', 'gradient.png', 'tone.wav',
     'sample.csv', 'rich-data.json', 'readme.md', 'catalog.xml', 'laravel.log', 'nested.zip',
-    'cube.glb', 'cube.gltf', 'pyramid.stl', 'tetra.obj', 'update.eml', 'tiny-book.epub', 'places.geojson', 'run.gpx', 'route.kml',
+    'cube.glb', 'cube-draco.glb', 'cube.gltf', 'pyramid.stl', 'tetra.obj', 'update.eml', 'tiny-book.epub', 'places.geojson', 'run.gpx', 'route.kml',
 ];
 
 async function waitForViewer(page) {
@@ -146,6 +146,38 @@ test('3D: model statistics and blocked external texture', async ({ page }) => {
     await skipWithoutWebGL(page, 'cube.gltf');
     await expect(page.locator('#fv-3d-info')).toContainText('12');
     await expect(page.locator('#fv-3d-info')).toContainText('1');
+});
+
+test('3D: the Draco decoder loads only its own files', async ({ page }) => {
+    const requests = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto('/view?path=cube-draco.glb');
+    await skipWithoutWebGL(page, 'cube-draco.glb');
+    await waitForViewer(page);
+    const decoder = requests.filter((u) => u.includes('/extra-viewers/draco/'));
+    expect(decoder.length).toBeGreaterThan(0);
+    for (const url of decoder) {
+        expect(url).toMatch(/\/extra-viewers\/draco\/(draco_decoder\.js|draco_decoder\.wasm|draco_wasm_wrapper\.js)$/);
+    }
+});
+
+test('3D: a model URI that starts with the decoder folder cannot escape it', async ({ page }) => {
+    const requests = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto('/view?path=draco-escape.gltf');
+    await skipWithoutWebGL(page, 'draco-escape.gltf');
+    await waitForViewer(page);
+    expect(requests.filter((u) => u.includes('draco-escape-probe'))).toEqual([]);
+    await expect(page.locator('#fv-3d-info')).toContainText('1 external file');
+});
+
+test('3D: a Draco model declaring too many vertices is refused before decoding', async ({ page }) => {
+    const requests = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto('/view?path=draco-too-many.glb');
+    await skipWithoutWebGL(page, 'draco-too-many.glb');
+    await expect(page.locator('.fv-state--error:not([hidden])')).toContainText('more vertices', { timeout: 30_000 });
+    expect(requests.filter((u) => u.includes('/extra-viewers/draco/'))).toEqual([]);
 });
 
 test('gallery: a horizontal swipe switches files, except where the viewer owns the gesture', async ({ page, browserName }) => {
