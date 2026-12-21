@@ -2,11 +2,18 @@
 
 namespace Vish4395\LaravelFileViewer\Tests\Feature;
 
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\View\View;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Vish4395\LaravelFileViewer\Contracts\Renderer;
+use Vish4395\LaravelFileViewer\Events\PreviewAuthorized;
+use Vish4395\LaravelFileViewer\Events\PreviewDenied;
+use Vish4395\LaravelFileViewer\Events\PreviewRequested;
 use Vish4395\LaravelFileViewer\LaravelFileViewer;
 use Vish4395\LaravelFileViewer\LaravelFileViewerFacade;
 use Vish4395\LaravelFileViewer\PreviewFile;
@@ -265,6 +272,41 @@ class ApiTest extends TestCase
         if (! $existed) {
             $this->app['files']->deleteDirectory($published);
         }
+    }
+
+    public function test_allows_answers_the_access_checks_without_aborting(): void
+    {
+        $this->putFile('a.pdf', $this->pdfBytes());
+        $this->putFile('secret.pdf', $this->pdfBytes());
+        $events = [PreviewRequested::class, PreviewAuthorized::class, PreviewDenied::class];
+        Event::fake($events);
+
+        $this->assertTrue(LaravelFileViewer::allows('public', 'a.pdf'));
+        $this->assertFalse(LaravelFileViewer::allows('public', 'missing.pdf'));
+        $this->assertTrue(LaravelFileViewer::allows('public', 'missing.pdf', checkExists: false));
+        $this->assertFalse(LaravelFileViewer::allows('public', '../a.pdf'));
+        $this->assertFalse(LaravelFileViewer::allows('public', '.env'));
+
+        Gate::define('view-file', fn ($user, string $disk, string $path) => $path !== 'secret.pdf');
+        config(['laravel-file-viewer.authorization.gate' => 'view-file']);
+        $this->be(new User);
+
+        $this->assertTrue(LaravelFileViewer::allows('public', 'a.pdf'));
+        $this->assertFalse(LaravelFileViewer::allows('public', 'secret.pdf'));
+
+        foreach ($events as $event) {
+            Event::assertNotDispatched($event);
+        }
+    }
+
+    public function test_allows_is_false_when_the_storage_check_fails(): void
+    {
+        $disk = \Mockery::mock(Filesystem::class);
+        $disk->shouldReceive('exists')->andThrow(new \RuntimeException('S3 unreachable'));
+        Storage::set('public', $disk);
+
+        $this->assertFalse(LaravelFileViewer::allows('public', 'a.pdf'));
+        $this->assertTrue(LaravelFileViewer::allows('public', 'a.pdf', checkExists: false));
     }
 
     public function test_doctor_fails_on_an_undefined_gate_and_unknown_disk(): void
