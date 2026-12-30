@@ -117,7 +117,7 @@ Watermark placeholders: `:name` and `:email` (the logged-in user), `:date`, `:ti
 
 ### Language
 
-The interface follows your app's locale and ships in 11 languages (English, Chinese, Hindi, Spanish, Arabic with right-to-left layout, French, Bengali, Portuguese, Russian, Indonesian, German). Use `->locale('ar')` for one preview, or publish the translations to add your own. → [Display options](docs/guide/display-options.md)
+The interface follows your app's locale and ships in 12 languages (English, Chinese, Hindi, Spanish, Arabic with right-to-left layout, French, Bengali, Portuguese, Russian, Indonesian, German, Japanese). Use `->locale('ar')` for one preview, or publish the translations to add your own. → [Display options](docs/guide/display-options.md)
 
 ### Classic `show()` (v1/v2 compatible)
 
@@ -155,7 +155,7 @@ For your own links or iframes, `LaravelFileViewer::disk('s3')->file($path)->prev
 - **Fully self-hosted:** every script, style and font ships with the package. No CDN, and no Google or Microsoft viewer unless you opt in.
 - **Rich viewers:** PDF thumbnails, outline, search and print; a PowerPoint presenter with slideshow; sortable, filterable spreadsheets; image zoom and rotate; Markdown split view; JSON/XML trees; log level filters.
 - **Polished interface:** light, dark and system themes, keyboard shortcuts, loading and error states, a configurable accent colour and toolbar.
-- **11 languages**, including Arabic with right-to-left layout.
+- **12 languages**, including Arabic with right-to-left layout.
 - **Three ways in:** a fluent API, the classic `show()` method and an embeddable Blade component, plus a JavaScript modal and gallery.
 - **Extensible:** add your own renderers, or replace and disable built-in ones.
 

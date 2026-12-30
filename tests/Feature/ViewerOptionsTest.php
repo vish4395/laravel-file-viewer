@@ -146,9 +146,9 @@ class ViewerOptionsTest extends TestCase
         LaravelFileViewer::disk('public')->gallery(['a.pdf'])->render();
     }
 
-    public function test_the_eleven_most_spoken_languages_ship(): void
+    public function test_the_twelve_most_spoken_languages_ship(): void
     {
-        foreach (['en', 'zh_CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt_BR', 'ru', 'id', 'de'] as $locale) {
+        foreach (['en', 'zh_CN', 'hi', 'es', 'ar', 'fr', 'bn', 'pt_BR', 'ru', 'id', 'de', 'ja'] as $locale) {
             $this->assertContains($locale, ViewerOptions::translatedLocales(), $locale);
         }
     }
@@ -161,6 +161,7 @@ class ViewerOptionsTest extends TestCase
             'zh' => 'zh_CN', 'zh-CN' => 'zh_CN', 'zh_Hans' => 'zh_CN',
             'zh_TW' => 'zh_TW', 'zh-Hant' => 'zh-Hant',   // Traditional Chinese is never shown as Simplified
             'en_US' => 'en_US', 'en' => 'en', 'de' => 'de', 'de_AT' => 'de', 'de-DE' => 'de', 'hi' => 'hi',
+            'ja' => 'ja', 'ja_JP' => 'ja', 'ja-JP' => 'ja',
         ];
 
         foreach ($cases as $given => $expected) {
@@ -191,5 +192,13 @@ class ViewerOptionsTest extends TestCase
 
         $this->assertStringContainsString('lang="de"', $html);
         $this->assertStringContainsString('Herunterladen', $html);
+    }
+
+    public function test_japanese_renders_translated(): void
+    {
+        $html = $this->renderFluent(fn ($p) => $p->locale('ja'));
+
+        $this->assertStringContainsString('lang="ja"', $html);
+        $this->assertStringContainsString('ダウンロード', $html);
     }
 }
